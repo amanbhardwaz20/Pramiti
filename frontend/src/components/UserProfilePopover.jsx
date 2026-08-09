@@ -1,0 +1,185 @@
+import React, { useState } from 'react';
+import { User, Settings, Shield, HelpCircle, LogOut, X } from 'lucide-react';
+import { supabase } from '../config/supabaseClient';
+import AdminConsoleModal from './admin/AdminConsoleModal';
+import PreferencesModal from './PreferencesModal';
+
+export default function UserProfilePopover({ user, onClose, onLogout, onModalOpenChange }) {
+  const [activeModal, setActiveModalState] = useState(null); // 'profile' | 'settings' | 'admin' | 'help'
+
+  const setActiveModal = (modal) => {
+    setActiveModalState(modal);
+    if (onModalOpenChange) {
+      onModalOpenChange(modal !== null);
+    }
+  };
+
+  const userEmail = user?.email || 'amankumarmishra341@gmail.com';
+  const userName = user?.user_metadata?.full_name || userEmail.split('@')[0] || 'Aman Mishra';
+  
+  const isSuperAdmin = userEmail === 'amankumarmishra341@gmail.com' || 
+                       userEmail === 'amanbhardwaj20@gmail.com' || 
+                       user?.app_metadata?.role === 'super_admin' || 
+                       user?.role === 'super_admin';
+
+  const handleSignOut = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch (e) {
+      console.warn('Sign out error:', e);
+    }
+    onLogout && onLogout();
+  };
+
+  const handleCloseModal = () => {
+    setActiveModal(null);
+  };
+
+  return (
+    <>
+      {/* Popover Dropdown Container */}
+      <div className="absolute bottom-16 left-3 w-64 rounded-xl bg-[#111827]/90 backdrop-blur-xl border border-[#334155] shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150 text-[#F8FAFC]">
+        <div className="px-3 py-2 border-b border-[#334155] mb-1">
+          <div className="text-xs font-semibold text-white truncate">{userName}</div>
+          <div className="text-[11px] text-[#94A3B8] truncate">{userEmail}</div>
+        </div>
+
+        <div className="space-y-0.5 text-xs">
+          <button
+            onClick={() => setActiveModal('profile')}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
+          >
+            <User className="w-4 h-4 text-[#818CF8]" />
+            <span>Profile & Account</span>
+          </button>
+
+          <button
+            onClick={() => setActiveModal('settings')}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
+          >
+            <Settings className="w-4 h-4 text-[#94A3B8]" />
+            <span>Settings & Preferences</span>
+          </button>
+
+          {isSuperAdmin && (
+            <button
+              onClick={() => setActiveModal('admin')}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#6366F1]/10 hover:bg-[#6366F1]/20 text-[#818CF8] transition-colors border border-[#6366F1]/20 cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5">
+                <Shield className="w-4 h-4 text-[#10B981]" />
+                <span className="font-medium">Admin Console</span>
+              </div>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#10B981]/20 text-[#10B981] font-semibold">
+                Super Admin
+              </span>
+            </button>
+          )}
+
+          <button
+            onClick={() => setActiveModal('help')}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
+          >
+            <HelpCircle className="w-4 h-4 text-amber-400" />
+            <span>Help & Keyboard Shortcuts</span>
+          </button>
+        </div>
+
+        <div className="border-t border-[#334155] mt-1.5 pt-1.5">
+          <button
+            onClick={handleSignOut}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-rose-500/10 text-rose-400 hover:text-rose-300 transition-colors text-xs font-medium cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Log out</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Admin Console Modal Overlay */}
+      {activeModal === 'admin' && (
+        <AdminConsoleModal user={user} onClose={handleCloseModal} />
+      )}
+
+      {/* Interactive Preferences Modal Overlay */}
+      {activeModal === 'settings' && (
+        <PreferencesModal onClose={handleCloseModal} />
+      )}
+
+      {/* Other Info Modals */}
+      {activeModal && activeModal !== 'admin' && activeModal !== 'settings' && (
+        <div className="fixed inset-0 bg-[#090D16]/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[#111827] border border-[#334155] shadow-2xl p-6 relative text-[#F8FAFC]">
+            <button
+              onClick={handleCloseModal}
+              className="absolute top-4 right-4 text-[#94A3B8] hover:text-white p-1 rounded-lg hover:bg-[#1E293B] cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* Profile Modal */}
+            {activeModal === 'profile' && (
+              <div>
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="w-12 h-12 rounded-xl bg-[#6366F1] flex items-center justify-center text-white font-bold text-lg shadow-md shadow-[#6366F1]/30">
+                    {userName.split(' ').map(n => n[0]).filter(Boolean).join('').substring(0, 2).toUpperCase() || 'U'}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg text-white">{userName}</h3>
+                    <p className="text-xs text-[#94A3B8]">{userEmail}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-3 text-xs bg-[#1E293B] p-4 rounded-xl border border-[#334155]">
+                  {isSuperAdmin && (
+                    <div className="flex justify-between py-1 border-b border-[#334155]">
+                      <span className="text-[#94A3B8]">Account Plan</span>
+                      <span className="text-indigo-400 font-medium">Super Admin</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between py-1 border-b border-[#334155]">
+                    <span className="text-[#94A3B8]">Provider Priority</span>
+                    <span className="font-mono text-[#CBD5E1]">Groq ➔ Gemini ➔ OpenRouter</span>
+                  </div>
+                  <div className="flex justify-between py-1">
+                    <span className="text-[#94A3B8]">Data Policy</span>
+                    <span className="text-[#CBD5E1]">7-Day Auto Purge Active</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Help Modal */}
+            {activeModal === 'help' && (
+              <div>
+                <h3 className="font-bold text-lg text-white mb-4 flex items-center gap-2">
+                  <HelpCircle className="w-5 h-5 text-amber-400" /> Shortcuts & Guidance
+                </h3>
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between items-center bg-[#1E293B] p-2.5 rounded-lg border border-[#334155]">
+                    <span>New Chat Thread</span>
+                    <kbd className="px-2 py-0.5 rounded bg-[#111827] border border-[#334155] text-[#CBD5E1] font-mono text-[10px]">
+                      Ctrl + N
+                    </kbd>
+                  </div>
+                  <div className="flex justify-between items-center bg-[#1E293B] p-2.5 rounded-lg border border-[#334155]">
+                    <span>Send Message</span>
+                    <kbd className="px-2 py-0.5 rounded bg-[#111827] border border-[#334155] text-[#CBD5E1] font-mono text-[10px]">
+                      Enter
+                    </kbd>
+                  </div>
+                  <div className="flex justify-between items-center bg-[#1E293B] p-2.5 rounded-lg border border-[#334155]">
+                    <span>New Line in Prompt</span>
+                    <kbd className="px-2 py-0.5 rounded bg-[#111827] border border-[#334155] text-[#CBD5E1] font-mono text-[10px]">
+                      Shift + Enter
+                    </kbd>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
