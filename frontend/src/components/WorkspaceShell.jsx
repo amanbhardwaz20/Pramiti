@@ -7,7 +7,7 @@ import OfflineBanner from './OfflineBanner';
 import { useChatStream } from '../hooks/useChatStream';
 import { supabase } from '../config/supabaseClient';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
 export default function WorkspaceShell({ user, onLogout }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -93,7 +93,7 @@ export default function WorkspaceShell({ user, onLogout }) {
     );
 
     try {
-      const titleRes = await fetch(`${BACKEND_URL}/api/chat/auto-title`, {
+      const titleRes = await fetch(`${API_BASE_URL}/api/chat/auto-title`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ initialPrompt })

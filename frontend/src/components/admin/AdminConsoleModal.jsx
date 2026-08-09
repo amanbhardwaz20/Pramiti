@@ -14,7 +14,7 @@ import {
   Clock
 } from 'lucide-react';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
 export default function AdminConsoleModal({ user, onClose }) {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'users' | 'inspector' | 'retention'
@@ -48,21 +48,21 @@ export default function AdminConsoleModal({ user, onClose }) {
     setLoading(true);
     try {
       // 1. Fetch Metrics
-      const mRes = await fetch(`${BACKEND_URL}/api/admin/metrics`);
+      const mRes = await fetch(`${API_BASE_URL}/api/admin/metrics`);
       if (mRes.ok) {
         const mData = await mRes.json();
         if (mData.metrics) setMetrics(mData.metrics);
       }
 
       // 2. Fetch Users
-      const uRes = await fetch(`${BACKEND_URL}/api/admin/users`);
+      const uRes = await fetch(`${API_BASE_URL}/api/admin/users`);
       if (uRes.ok) {
         const uData = await uRes.json();
         if (uData.users) setUserList(uData.users);
       }
 
       // 3. Fetch Logs
-      const lRes = await fetch(`${BACKEND_URL}/api/admin/logs`);
+      const lRes = await fetch(`${API_BASE_URL}/api/admin/logs`);
       if (lRes.ok) {
         const lData = await lRes.json();
         if (lData.logs) setLogs(lData.logs);
@@ -78,7 +78,7 @@ export default function AdminConsoleModal({ user, onClose }) {
     if (targetUser.email === 'amankumarmishra341@gmail.com') return;
 
     try {
-      const res = await fetch(`${BACKEND_URL}/api/admin/delegate-role`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/delegate-role`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -101,7 +101,7 @@ export default function AdminConsoleModal({ user, onClose }) {
   const handleManualPurge = async () => {
     setIsPurging(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/api/admin/purge-expired`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/purge-expired`, {
         method: 'POST'
       });
       const data = await res.json();

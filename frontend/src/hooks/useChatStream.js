@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { supabase } from '../config/supabaseClient';
 import { formatPromptWithAttachments } from '../utils/fileExtractor';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
 export function useChatStream({ activeThreadId, user, activePersona = 'general_assistant', activeModel = 'meta-llama/llama-3.3-70b-instruct', onAutoTitle }) {
   const [messages, setMessages] = useState([]);
@@ -129,7 +129,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
         payloadPrompt = `[System Instructions Directives: ${customPrompt.trim()}]\n\n${formattedPrompt}`;
       }
 
-      const response = await fetch(`${BACKEND_URL}/api/chat/completion`, {
+      const response = await fetch(`${API_BASE_URL}/api/chat/completion`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: abortControllerRef.current.signal,
