@@ -129,9 +129,16 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
         payloadPrompt = `[System Instructions Directives: ${customPrompt.trim()}]\n\n${formattedPrompt}`;
       }
 
+      // Fetch active session token for Bearer authentication
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+
       const response = await fetch(`${API_BASE_URL}/api/chat/completion`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': token ? `Bearer ${token}` : ''
+        },
         signal: abortControllerRef.current.signal,
         body: JSON.stringify({
           prompt: payloadPrompt,
@@ -143,6 +150,14 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           threadId: activeThreadId
         })
       });
+
+      // Handle 401 Unauthorized (expired session) by signing out gracefully
+      if (response.status === 401) {
+        console.warn('[ChatStream] Session unauthorized (401). Signing out user...');
+        await supabase.auth.signOut();
+        window.location.reload();
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(`Server error: HTTP ${response.status}`);
