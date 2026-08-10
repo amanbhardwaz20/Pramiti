@@ -54,97 +54,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     setActiveThreadId(initialId);
   }, []);
 
-  // 2. Fetch threads from Supabase when user is authenticated
-  const fetchThreads = useCallback(async () => {
-    if (!user?.id) return;
-    try {
-      const { data: dbThreads, error: dbErr } = await supabase
-        .from('threads')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
-
-      if (!dbErr && dbThreads) {
-        // Retrieve thread IDs that actually contain user messages
-        const { data: msgRows } = await supabase
-          .from('messages')
-          .select('thread_id')
-          .eq('user_id', user.id);
-
-        const activeMsgSet = new Set((msgRows || []).map(m => m.thread_id));
-
-        // Purge empty database threads (threads with 0 messages titled 'New Chat')
-        const emptyDbThreads = dbThreads.filter(t => !activeMsgSet.has(t.id) && (t.title === 'New Chat' || !t.title));
-        if (emptyDbThreads.length > 0) {
-          const emptyIds = emptyDbThreads.map(t => t.id);
-          supabase.from('threads').delete().in('id', emptyIds).catch(() => {});
-        }
-
-        const validThreads = dbThreads.filter(t => activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
-
-        setThreads(prev => {
-          const mapPrev = new Map(prev.map(p => [p.id, p]));
-          return validThreads.map(t => {
-            const existing = mapPrev.get(t.id);
-            const title = (t.title && t.title !== 'New Chat') 
-              ? t.title 
-              : (existing?.title && existing.title !== 'New Chat' ? existing.title : (t.title || 'New Chat'));
-            return {
-              id: t.id,
-              title,
-              group: 'Today'
-            };
-          });
-        });
-
-        if (validThreads.length > 0) {
-          setActiveThreadId(prev => (prev && validThreads.some(f => f.id === prev) ? prev : validThreads[0].id));
-        }
-      }
-    } catch (err) {
-      console.warn('Error fetching threads:', err);
-    }
-  }, [user?.id]);
-
-  useEffect(() => {
-    fetchThreads();
-  }, [fetchThreads]);
-
-  // 3. Sync active threads array to localStorage
-  useEffect(() => {
-    if (threads && threads.length > 0) {
-      try {
-        localStorage.setItem('pramiti_saved_threads', JSON.stringify(threads));
-      } catch (e) {
-        console.warn('Error saving threads to localStorage:', e);
-      }
-    }
-  }, [threads]);
-
-  // Helper: Delete active thread if it has < 1 query / message
-  const cleanupActiveIfEmpty = useCallback(async () => {
-    if (!activeThreadId) return;
-
-    const hasUserMsg = messages.some(m => m.role === 'user' && m.content && m.content.trim().length > 0);
-    if (!hasUserMsg) {
-      const emptyId = activeThreadId;
-      setThreads(prev => prev.filter(t => t.id !== emptyId));
-      try {
-        localStorage.removeItem(`pramiti_msgs_${emptyId}`);
-      } catch (_) {}
-
-      if (user?.id) {
-        try {
-          await supabase.from('messages').delete().eq('thread_id', emptyId);
-          await supabase.from('threads').delete().eq('id', emptyId);
-        } catch (e) {
-          console.warn('Notice cleaning empty thread:', e);
-        }
-      }
-    }
-  }, [activeThreadId, messages, user?.id]);
-
-  // Handle Dynamic Auto-Titling
+  // 2. Handle Dynamic Auto-Titling
   const handleAutoTitle = useCallback(async (targetThreadId, initialPromptOrTitle, isDirectTitle = false) => {
     if (!targetThreadId || !initialPromptOrTitle) return;
 
@@ -208,6 +118,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     }
   }, [user?.id]);
 
+  // 3. Initialize streaming hook and messages state
   const {
     messages,
     setMessages,
@@ -216,6 +127,96 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     sendMessage,
     stopStreaming
   } = useChatStream({ activeThreadId, user, activePersona, activeModel, onAutoTitle: handleAutoTitle, isInspectionMode: readOnlyMode });
+
+  // 4. Helper: Delete active thread if it has < 1 query / message (Declared AFTER messages)
+  const cleanupActiveIfEmpty = useCallback(async () => {
+    if (!activeThreadId) return;
+
+    const hasUserMsg = Array.isArray(messages) && messages.some(m => m.role === 'user' && m.content && m.content.trim().length > 0);
+    if (!hasUserMsg) {
+      const emptyId = activeThreadId;
+      setThreads(prev => prev.filter(t => t.id !== emptyId));
+      try {
+        localStorage.removeItem(`pramiti_msgs_${emptyId}`);
+      } catch (_) {}
+
+      if (user?.id) {
+        try {
+          await supabase.from('messages').delete().eq('thread_id', emptyId);
+          await supabase.from('threads').delete().eq('id', emptyId);
+        } catch (e) {
+          console.warn('Notice cleaning empty thread:', e);
+        }
+      }
+    }
+  }, [activeThreadId, messages, user?.id]);
+
+  // 5. Fetch threads from Supabase when user is authenticated
+  const fetchThreads = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const { data: dbThreads, error: dbErr } = await supabase
+        .from('threads')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+
+      if (!dbErr && dbThreads) {
+        // Retrieve thread IDs that actually contain user messages
+        const { data: msgRows } = await supabase
+          .from('messages')
+          .select('thread_id')
+          .eq('user_id', user.id);
+
+        const activeMsgSet = new Set((msgRows || []).map(m => m.thread_id));
+
+        // Purge empty database threads (threads with 0 messages titled 'New Chat')
+        const emptyDbThreads = dbThreads.filter(t => !activeMsgSet.has(t.id) && (t.title === 'New Chat' || !t.title));
+        if (emptyDbThreads.length > 0) {
+          const emptyIds = emptyDbThreads.map(t => t.id);
+          supabase.from('threads').delete().in('id', emptyIds).catch(() => {});
+        }
+
+        const validThreads = dbThreads.filter(t => activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
+
+        setThreads(prev => {
+          const mapPrev = new Map(prev.map(p => [p.id, p]));
+          return validThreads.map(t => {
+            const existing = mapPrev.get(t.id);
+            const title = (t.title && t.title !== 'New Chat') 
+              ? t.title 
+              : (existing?.title && existing.title !== 'New Chat' ? existing.title : (t.title || 'New Chat'));
+            return {
+              id: t.id,
+              title,
+              group: 'Today'
+            };
+          });
+        });
+
+        if (validThreads.length > 0) {
+          setActiveThreadId(prev => (prev && validThreads.some(f => f.id === prev) ? prev : validThreads[0].id));
+        }
+      }
+    } catch (err) {
+      console.warn('Error fetching threads:', err);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    fetchThreads();
+  }, [fetchThreads]);
+
+  // 6. Sync active threads array to localStorage
+  useEffect(() => {
+    if (threads && threads.length > 0) {
+      try {
+        localStorage.setItem('pramiti_saved_threads', JSON.stringify(threads));
+      } catch (e) {
+        console.warn('Error saving threads to localStorage:', e);
+      }
+    }
+  }, [threads]);
 
   // Handle + New Chat button click
   const handleNewThread = async () => {
