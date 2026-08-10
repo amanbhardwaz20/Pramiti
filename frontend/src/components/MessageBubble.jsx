@@ -45,9 +45,11 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
       {isAssistant ? (
         <div className="flex items-start gap-3 w-full justify-start relative my-2">
           {/* Assistant AI Avatar */}
-          <div className="w-8 h-8 rounded-xl bg-[#6366F1] flex items-center justify-center font-bold text-white text-xs shadow-md shadow-[#6366F1]/30 flex-shrink-0 mt-0.5">
-            P
-          </div>
+          <img
+            src="/pramiti-logo.png"
+            alt="Pramiti AI"
+            className="w-8 h-8 rounded-xl object-cover shadow-md shadow-indigo-500/30 border border-indigo-500/30 flex-shrink-0 mt-0.5"
+          />
 
           {/* Assistant Content Block */}
           <div className="flex-1 min-w-0 max-w-full">

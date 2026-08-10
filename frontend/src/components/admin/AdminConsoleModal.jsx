@@ -21,7 +21,7 @@ export default function AdminConsoleModal({ user, onClose }) {
         {/* Close Button Header Strip */}
         <div className="flex items-center justify-between px-6 py-3 border-b border-gray-800 bg-[#161b22]">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+            <img src="/pramiti-logo.png" alt="Pramiti Logo" className="w-5 h-5 rounded-lg object-cover shadow-sm border border-indigo-500/30" />
             <span className="text-xs font-bold text-white tracking-tight">Pramiti Super Admin Console</span>
           </div>
           <button

@@ -33,12 +33,22 @@ export default function Sidebar({
       {/* Top Header & Logo */}
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          {(!isCollapsed || sidebarOpen) && (
+          {(!isCollapsed || sidebarOpen) ? (
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#6366F1] text-white font-bold text-sm flex items-center justify-center shadow-md shadow-[#6366F1]/20">
-                P
-              </div>
+              <img
+                src="/pramiti-logo.png"
+                alt="Pramiti Logo"
+                className="w-8 h-8 rounded-xl object-cover shadow-md shadow-indigo-500/30 border border-indigo-500/30"
+              />
               <span className="font-bold text-base text-[#F8FAFC] tracking-tight">Pramiti</span>
+            </div>
+          ) : (
+            <div className="hidden md:flex justify-center w-full mb-1">
+              <img
+                src="/pramiti-logo.png"
+                alt="Pramiti Logo"
+                className="w-8 h-8 rounded-xl object-cover shadow-md shadow-indigo-500/30 border border-indigo-500/30"
+              />
             </div>
           )}
 

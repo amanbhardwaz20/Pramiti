@@ -7,9 +7,11 @@ export default function LandingPage({ onGoogleSignIn }) {
       {/* Header Bar */}
       <header className="w-full max-w-7xl mx-auto px-6 py-5 flex items-center justify-between border-b border-[#334155]/60">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#6366F1] text-white font-bold text-lg flex items-center justify-center shadow-lg shadow-[#6366F1]/30">
-            P
-          </div>
+          <img
+            src="/pramiti-logo.png"
+            alt="Pramiti Logo"
+            className="w-10 h-10 rounded-2xl object-cover shadow-lg shadow-indigo-500/30 border border-indigo-500/30"
+          />
           <span className="text-xl font-bold tracking-tight text-[#F8FAFC]">Pramiti</span>
         </div>
 
@@ -28,7 +30,12 @@ export default function LandingPage({ onGoogleSignIn }) {
       </header>
 
       {/* Hero Section */}
-      <main className="flex-1 max-w-5xl mx-auto px-6 pt-16 pb-20 flex flex-col items-center text-center">
+      <main className="flex-1 max-w-5xl mx-auto px-6 pt-12 pb-20 flex flex-col items-center text-center">
+        {/* Brand App Logo Showcase */}
+        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden shadow-2xl shadow-indigo-500/30 border border-indigo-500/40 mb-6 p-1 bg-gradient-to-b from-indigo-500/30 via-purple-500/20 to-pink-500/30 transform hover:scale-105 transition-transform">
+          <img src="/pramiti-logo.png" alt="Pramiti AI Logo" className="w-full h-full object-cover rounded-2xl" />
+        </div>
+
         {/* Feature Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#111827] border border-[#334155] text-[#818CF8] text-xs font-semibold mb-8 shadow-sm">
           <Zap className="w-3.5 h-3.5 text-[#818CF8]"/>
