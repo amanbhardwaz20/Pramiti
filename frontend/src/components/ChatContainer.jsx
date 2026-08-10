@@ -45,14 +45,14 @@ export default function ChatContainer({
       {/* Empty State Welcome Screen featuring Pramiti Logo */}
       {safeMessages.length === 0 && !isStreaming && (
         <div className="flex flex-col items-center justify-center my-auto py-12 px-4 text-center select-none animate-in fade-in duration-300">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden shadow-2xl shadow-[#9E0047]/30 border border-[#D82B6B]/40 mb-6 p-1 bg-gradient-to-b from-[#9E0047]/30 via-[#D82B6B]/20 to-rose-400/30 transform hover:scale-105 transition-all">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden shadow-2xl border border-[var(--border-color)] mb-6 p-1 bg-[var(--secondary-bg)] transform hover:scale-105 transition-all">
             <img src="/pramiti-logo.png" alt="Pramiti AI Logo" className="w-full h-full object-cover rounded-2xl" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight mb-2">
-            Welcome to <span className="bg-gradient-to-r from-[#9E0047] via-[#D82B6B] to-rose-500 bg-clip-text text-transparent">Pramiti AI</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
+            Welcome to <span className="text-[var(--primary-hover)]">Pramiti AI</span>
           </h2>
-          <p className="text-xs sm:text-sm text-gray-600 max-w-md leading-relaxed">
-            Your developer AI assistant created by <span className="text-[#9E0047] font-semibold">Aman Mishra</span>. Ask questions, generate code, analyze architectures, or attach files to start.
+          <p className="text-xs sm:text-sm text-gray-300 max-w-md leading-relaxed">
+            Your developer AI assistant created by <span className="text-[var(--badge-text)] font-semibold">Aman Mishra</span>. Ask questions, generate code, analyze architectures, or attach files to start.
           </p>
         </div>
       )}

@@ -106,11 +106,11 @@ export default function Header({
   const PersonaIcon = currentPersona.icon;
 
   return (
-    <header className="h-14 border-b border-[#800039] bg-[#9E0047] text-white shadow-md w-full flex items-center justify-between gap-2 px-3 sm:px-4 shrink-0 z-30 select-none relative overflow-visible" role="banner">
+    <header className="h-14 border-b border-[var(--border-color)] bg-[var(--bg-card)] text-white shadow-md w-full flex items-center justify-between gap-2 px-3 sm:px-4 shrink-0 z-30 select-none relative overflow-visible" role="banner">
       {/* Mobile Hamburger Button */}
       <button
         onClick={onToggleSidebar}
-        className="p-1.5 rounded-lg hover:bg-[#800039] text-white transition-colors cursor-pointer md:hidden flex-shrink-0"
+        className="p-1.5 rounded-lg hover:bg-[var(--secondary-bg)] text-white transition-colors cursor-pointer md:hidden flex-shrink-0"
         aria-label="Open Sidebar Navigation Menu"
         title="Open Navigation Menu"
       >
@@ -120,8 +120,8 @@ export default function Header({
       {/* Container for Dropdown Selectors or Primary Title/Breadcrumb */}
       {!showChatSelectors ? (
         <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
-          <span className="px-3 py-1.5 rounded-xl bg-white/20 text-white border border-white/30 flex items-center gap-2 font-mono">
-            <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+          <span className="px-3 py-1.5 rounded-xl bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--border-color)] flex items-center gap-2 font-mono">
+            <span className="w-2 h-2 rounded-full bg-[var(--primary-hover)] animate-pulse" />
             <span>Pramiti Admin System</span>
           </span>
         </div>
@@ -135,16 +135,16 @@ export default function Header({
             aria-expanded={personaOpen}
             aria-haspopup="true"
             aria-label={`Current persona: ${currentPersona.label}. Click to select AI Persona`}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white/15 hover:bg-white/25 border border-white/20 rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-white transition-all shadow-sm font-medium"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
           >
-            <PersonaIcon className="w-4 h-4 text-rose-200 flex-shrink-0" aria-hidden="true" />
+            <PersonaIcon className="w-4 h-4 text-[var(--badge-text)] flex-shrink-0" aria-hidden="true" />
             <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">Persona: {currentPersona.label}</span>
-            <ChevronDown className={`w-3.5 h-3.5 text-rose-200 flex-shrink-0 transition-transform ${personaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            <ChevronDown className={`w-3.5 h-3.5 text-[var(--badge-text)] flex-shrink-0 transition-transform ${personaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
           {personaOpen && (
-            <div className="absolute top-full left-0 mt-2 z-50 w-64 bg-[#1F2937] border border-[#D82B6B]/40 rounded-xl p-2 shadow-2xl flex flex-col gap-1 text-xs" role="menu" aria-label="AI Persona Options">
-              <div className="text-[10px] font-bold text-[#D82B6B] uppercase tracking-wider px-2.5 py-1">
+            <div className="absolute top-full left-0 mt-2 z-50 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 shadow-2xl flex flex-col gap-1 text-xs" role="menu" aria-label="AI Persona Options">
+              <div className="text-[10px] font-bold text-[var(--badge-text)] uppercase tracking-wider px-2.5 py-1">
                 Select AI Persona
               </div>
               {personas.map(p => {
@@ -158,10 +158,10 @@ export default function Header({
                     role="menuitem"
                     aria-selected={isSelected}
                     className={`w-full text-left p-2 rounded-lg flex items-start gap-2.5 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#9E0047] text-white border border-[#D82B6B]/50' : 'hover:bg-[#374151] text-gray-200'
+                      isSelected ? 'bg-[var(--primary-color)] text-white font-semibold' : 'hover:bg-[var(--secondary-bg)] text-gray-200'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${isSelected ? 'text-white' : 'text-rose-400'}`} aria-hidden="true" />
+                    <Icon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${isSelected ? 'text-white' : 'text-[var(--badge-text)]'}`} aria-hidden="true" />
                     <div>
                       <div className="font-semibold text-white">{p.label}</div>
                       <div className="text-[10px] text-gray-300 leading-tight mt-0.5">{p.desc}</div>
@@ -181,18 +181,18 @@ export default function Header({
             aria-expanded={modelOpen}
             aria-haspopup="true"
             aria-label={`Current active model: ${currentModel.label}. Click to select active AI Model`}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white/15 hover:bg-white/25 border border-white/20 rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-white transition-all shadow-sm font-medium"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
             title="Switch Active AI Engine Model"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse flex-shrink-0" aria-hidden="true" />
+            <span className="w-2 h-2 rounded-full bg-[var(--primary-hover)] animate-pulse flex-shrink-0" aria-hidden="true" />
             <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">{currentModel.label} Active</span>
-            <ChevronDown className={`w-3.5 h-3.5 text-rose-200 flex-shrink-0 transition-transform ${modelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            <ChevronDown className={`w-3.5 h-3.5 text-[var(--badge-text)] flex-shrink-0 transition-transform ${modelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
           {modelOpen && (
-            <div className="absolute top-full right-0 sm:left-0 mt-2 z-50 w-64 bg-[#1F2937] border border-[#D82B6B]/40 rounded-xl p-2 shadow-2xl flex flex-col gap-1 text-xs" role="menu" aria-label="Active AI Model Options">
-              <div className="text-[10px] font-bold text-[#D82B6B] uppercase tracking-wider px-2.5 py-1 flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5 text-[#D82B6B]" aria-hidden="true" />
+            <div className="absolute top-full right-0 sm:left-0 mt-2 z-50 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 shadow-2xl flex flex-col gap-1 text-xs" role="menu" aria-label="Active AI Model Options">
+              <div className="text-[10px] font-bold text-[var(--badge-text)] uppercase tracking-wider px-2.5 py-1 flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-[var(--badge-text)]" aria-hidden="true" />
                 <span>Select Active AI Model</span>
               </div>
               {models.map(m => {
@@ -205,7 +205,7 @@ export default function Header({
                     role="menuitem"
                     aria-selected={isSelected}
                     className={`w-full text-left p-2.5 rounded-lg flex items-center justify-between transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#9E0047] text-white border border-[#D82B6B]/50 font-medium' : 'hover:bg-[#374151] text-gray-200'
+                      isSelected ? 'bg-[var(--primary-color)] text-white font-semibold' : 'hover:bg-[var(--secondary-bg)] text-gray-200'
                     }`}
                   >
                     <div className="flex flex-col">

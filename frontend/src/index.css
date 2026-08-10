@@ -1,29 +1,21 @@
 @import "tailwindcss";
 
-:root, [data-theme="crimson-rose"], [data-theme="midnight-indigo"] {
-  --primary-crimson: #9E0047;
-  --primary-hover: #800039;
-  --secondary-rose: #D82B6B;
-  --blush-light: #FDE8E8;
-  --cream-soft: #FFF5F5;
-  --bg-main: #FFFFFF;
-  --bg-surface: #FFF5F5;
-  --text-dark: #1F2937;
-  --text-muted: #6B7280;
-  --text-color: #1F2937;
+:root {
+  --bg-root: #0B0F17;
+  --bg-card: #111827;
+  --border-color: #1F2937;
+  --primary-color: #059669;
+  --primary-hover: #10B981;
+  --primary-text: #FFFFFF;
+  --secondary-bg: #1F2937;
+  --badge-bg: #064E3B;
+  --badge-text: #34D399;
 }
 
-[data-theme="dark-obsidian"] {
-  --primary-crimson: #9E0047;
-  --primary-hover: #800039;
-  --secondary-rose: #D82B6B;
-  --blush-light: #3D0A1E;
-  --cream-soft: #181119;
-  --bg-main: #0C0A10;
-  --bg-surface: #181119;
-  --text-dark: #F8FAFC;
-  --text-muted: #94A3B8;
-  --text-color: #F8FAFC;
+body, #root {
+  background-color: var(--bg-root) !important;
+  color: #FFFFFF !important;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Custom Scrollbars */

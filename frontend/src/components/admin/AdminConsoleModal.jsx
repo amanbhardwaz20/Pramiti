@@ -19,14 +19,14 @@ export default function AdminConsoleModal({ user, onClose }) {
         className="w-full max-w-6xl h-[90vh] bg-[#0d1117] border border-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden relative text-[#F8FAFC]"
       >
         {/* Close Button Header Strip */}
-        <div className="flex items-center justify-between px-6 py-3 border-b border-[#800039] bg-[#9E0047] text-white">
+        <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--bg-card)] text-white">
           <div className="flex items-center gap-2">
-            <img src="/pramiti-logo.png" alt="Pramiti Logo" className="w-5 h-5 rounded-lg object-cover shadow-sm border border-white/30" />
+            <img src="/pramiti-logo.png" alt="Pramiti Logo" className="w-5 h-5 rounded-lg object-cover shadow-sm border border-[var(--border-color)]" />
             <span className="text-xs font-bold text-white tracking-tight">Pramiti Super Admin Console</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-[#800039] text-white transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-1.5 rounded-lg hover:bg-[var(--secondary-bg)] text-white transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close Admin Console"
           >
             <X className="w-5 h-5" />

@@ -221,8 +221,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   return (
     <ChatProvider>
       <div
-        style={{ backgroundColor: 'var(--bg-main)', color: 'var(--text-color)' }}
-        className="flex h-screen w-full overflow-hidden bg-white flex-col transition-colors duration-200"
+        className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white flex-col transition-colors duration-200"
       >
         {/* Offline Status Banner */}
         <OfflineBanner />
@@ -259,8 +258,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
 
           {/* Main Workspace Canvas */}
           <div
-            style={{ backgroundColor: 'var(--bg-main)' }}
-            className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200 bg-white"
+            className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200 bg-[var(--bg-root)] text-white"
           >
             {/* Top Header Nav */}
             <Header
