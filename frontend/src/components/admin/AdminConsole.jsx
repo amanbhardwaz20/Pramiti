@@ -359,19 +359,6 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
         <button
           type="button"
-          onClick={() => setActiveTab('inspector')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
-            activeTab === 'inspector'
-              ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-md font-bold'
-              : 'text-[var(--secondary-text)] hover:text-white hover:bg-gray-800'
-          }`}
-        >
-          <Server className="w-4 h-4" />
-          <span>Live Inspector</span>
-        </button>
-
-        <button
-          type="button"
           onClick={() => setActiveTab('retention')}
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
             activeTab === 'retention'
@@ -601,22 +588,6 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"
-                              onClick={() => {
-                                const userThread = activeSessions.find(s => s.userId === u.id);
-                                if (userThread && onInspectChat) {
-                                  onInspectChat(userThread.threadId);
-                                } else {
-                                  showToast(`No active chat session found for ${u.email}`);
-                                }
-                              }}
-                              className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--badge-text)] border border-[var(--border-color)] text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer min-h-[36px]"
-                              title="Inspect user active session in read-only mode"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>Inspect Session</span>
-                            </button>
-                            <button
-                              type="button"
                               onClick={() => handleUpdateRole(u, isAdmin ? 'user' : 'admin')}
                               className="px-3 py-1.5 rounded-lg bg-[var(--badge-bg)] hover:bg-gray-800 text-[var(--badge-text)] border border-[var(--badge-border)] text-xs font-semibold transition-colors cursor-pointer min-h-[36px]"
                             >
@@ -639,96 +610,6 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                 })}
               </tbody>
             </table>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 3: LIVE INSPECTOR */}
-      {activeTab === 'inspector' && (
-        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Server className="w-4 h-4 text-gray-300" />
-                <span>Live Active User Chat Sessions & Telemetry Inspector</span>
-              </h3>
-              <p className="text-xs text-gray-400">Inspecting active chat sessions across all registered users directly from Supabase</p>
-            </div>
-            <span className="text-xs font-mono px-3 py-1 bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] rounded-xl flex items-center gap-1.5 font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Real-Time Sync Active</span>
-            </span>
-          </div>
-
-          {/* Active Real User Chat Sessions List */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-gray-300" />
-              <span>Active User Sessions ({activeSessions.length})</span>
-            </h4>
-
-            {activeSessions.length > 0 ? (
-              <div className="space-y-3 font-sans text-xs">
-                {activeSessions.map(sess => (
-                  <div key={sess.threadId} className="p-4 bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center font-bold text-xs shrink-0">
-                        {sess.avatarUrl ? (
-                          <img src={sess.avatarUrl} alt={sess.userName} className="w-full h-full rounded-full object-cover" />
-                        ) : (
-                          sess.userName?.[0]?.toUpperCase() || 'A'
-                        )}
-                      </div>
-                      <div>
-                        <div className="text-white font-bold text-sm flex items-center gap-2">
-                          <span>{sess.userName}</span>
-                          <span className="text-xs text-gray-400 font-mono font-normal">({sess.userEmail})</span>
-                        </div>
-                        <div className="text-xs text-gray-300 font-medium mt-0.5 flex items-center gap-1.5">
-                          <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
-                          <span>Session: {sess.title}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 text-right shrink-0">
-                      <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] border border-emerald-500/30">
-                        Active Session
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onInspectChat && onInspectChat(sess.threadId)}
-                        className="px-3.5 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px] shadow-md"
-                        title="Inspect active user session in read-only mode"
-                      >
-                        <Eye className="w-4 h-4" />
-                        <span>Inspect Session</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-4 bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl flex items-center justify-between font-sans text-xs text-gray-300">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center font-bold text-xs shrink-0">
-                    AM
-                  </div>
-                  <div>
-                    <div className="text-white font-bold text-sm">Aman Mishra <span className="text-xs text-gray-400 font-mono font-normal">(amankumarmishra341@gmail.com)</span></div>
-                    <div className="text-xs text-gray-400 font-medium mt-0.5">No separate user sessions active right now</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => showToast('No active user chat session found to inspect.')}
-                  className="px-3.5 py-2 rounded-xl bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--secondary-text)] border border-[var(--border-color)] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px]"
-                >
-                  <Eye className="w-4 h-4" />
-                  <span>No Active Session</span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       )}
