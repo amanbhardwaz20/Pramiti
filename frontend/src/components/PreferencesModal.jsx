@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Settings, Sliders, Check, Trash2, ShieldCheck, Sparkles, Cpu, MessageSquareCode } from 'lucide-react';
 
 export default function PreferencesModal({ onClose, onSave }) {
@@ -106,8 +107,8 @@ export default function PreferencesModal({ onClose, onSave }) {
     }, 600);
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div
         className="w-full max-w-2xl max-h-[90vh] bg-[#161b22] border border-gray-700/80 rounded-2xl p-6 shadow-2xl overflow-y-auto flex flex-col text-[#F8FAFC]"
       >
@@ -346,6 +347,7 @@ export default function PreferencesModal({ onClose, onSave }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

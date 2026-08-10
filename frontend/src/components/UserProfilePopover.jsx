@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { User, Settings, Shield, HelpCircle, LogOut, X } from 'lucide-react';
 import { supabase } from '../config/supabaseClient';
 import AdminConsoleModal from './admin/AdminConsoleModal';
@@ -110,8 +111,8 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
       )}
 
       {/* Other Info Modals */}
-      {activeModal && activeModal !== 'admin' && activeModal !== 'settings' && (
-        <div className="fixed inset-0 bg-[#090D16]/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+      {activeModal && activeModal !== 'admin' && activeModal !== 'settings' && createPortal(
+        <div className="fixed inset-0 bg-[#090D16]/80 backdrop-blur-md z-[100] flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-2xl bg-[#111827] border border-[#334155] shadow-2xl p-6 relative text-[#F8FAFC]">
             <button
               onClick={handleCloseModal}
@@ -181,7 +182,8 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
