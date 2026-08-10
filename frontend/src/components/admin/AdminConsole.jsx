@@ -492,8 +492,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-gray-800">
-            <table className="w-full text-xs text-left text-gray-300">
+          <div className="w-full overflow-x-auto rounded-xl border border-gray-800 bg-[#161b22]/50">
+            <table className="min-w-[700px] w-full text-left text-sm text-gray-300">
               <thead className="bg-[#1E293B]/80 text-gray-200 uppercase font-semibold text-[10px] tracking-wider border-b border-gray-800">
                 <tr>
                   <th className="px-4 py-3">User & Email</th>
@@ -506,19 +506,21 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                 {userList.map(u => {
                   const isSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
                   const isAdmin = u.role === 'admin' || u.role === 'Admin';
-                  const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : 'U';
+                  const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : (u.name ? u.name.split(' ').map(n => n[0]).join('').toUpperCase() : 'AM');
 
                   return (
                     <tr key={u.id} className="hover:bg-[#1E293B]/30 transition-colors">
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-md">
-                            {initials}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-white text-sm truncate">{u.fullName || 'Aman Mishra'}</div>
-                            <div className="text-xs text-gray-400 font-mono truncate">{u.email}</div>
-                          </div>
+                      <td className="py-3 px-4 flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xs text-white shrink-0">
+                          {u.avatarUrl || u.avatar ? (
+                            <img src={u.avatarUrl || u.avatar} alt={u.fullName || u.name} className="w-full h-full rounded-full" />
+                          ) : (
+                            initials
+                          )}
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-semibold text-white truncate">{u.fullName || u.name || 'Aman Mishra'}</span>
+                          <span className="text-xs text-gray-400 truncate">{u.email || 'amankumarmishra341@gmail.com'}</span>
                         </div>
                       </td>
 
