@@ -38,10 +38,10 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
   return (
     <>
       {/* Popover Dropdown Container */}
-      <div className="absolute bottom-full left-2 mb-2 w-64 bg-[#161b22] border border-[#334155] rounded-xl p-2 shadow-2xl z-50 text-[#F8FAFC]">
-        <div className="px-3 py-2 border-b border-[#334155] mb-1 min-w-0">
-          <div className="text-xs font-semibold text-white truncate">{userName}</div>
-          <div className="text-[11px] text-[#94A3B8] truncate">{userEmail}</div>
+      <div className="absolute bottom-[110%] left-0 w-64 max-w-[240px] z-50 bg-[#161b22] border border-gray-700/80 rounded-2xl p-3 shadow-2xl text-[#F8FAFC]">
+        <div className="px-1 py-1 border-b border-[#334155] mb-2 min-w-0">
+          <div className="text-sm font-semibold text-white truncate max-w-[170px]">{userName}</div>
+          <div className="text-xs text-gray-400 truncate max-w-[170px]">{userEmail}</div>
         </div>
 
         <div className="space-y-0.5 text-xs">
@@ -67,13 +67,13 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
                 if (onModalOpenChange) onModalOpenChange('admin');
                 onClose && onClose();
               }}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#6366F1]/10 hover:bg-[#6366F1]/20 text-[#818CF8] transition-colors border border-[#6366F1]/20 cursor-pointer"
+              className="w-full flex items-center justify-between gap-1.5 px-3 py-2 rounded-lg bg-[#6366F1]/10 hover:bg-[#6366F1]/20 text-[#818CF8] transition-colors border border-[#6366F1]/20 cursor-pointer min-w-0"
             >
-              <div className="flex items-center gap-2.5">
-                <Shield className="w-4 h-4 text-[#10B981]" />
-                <span className="font-medium">Admin Console</span>
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <Shield className="w-4 h-4 text-[#10B981] shrink-0" />
+                <span className="font-medium truncate">Admin Console</span>
               </div>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#10B981]/20 text-[#10B981] font-semibold">
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
                 Super Admin
               </span>
             </button>

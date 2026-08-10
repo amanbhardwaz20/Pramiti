@@ -26,7 +26,7 @@ export default function Sidebar({
       aria-label="Workspace Navigation Sidebar"
       className={`fixed inset-y-0 left-0 z-50 ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      } md:relative md:translate-x-0 md:z-auto transition-transform duration-300 ease-in-out bg-[#161b22] border-r border-gray-800 flex flex-col justify-between p-4 select-none h-full ${
+      } md:relative md:translate-x-0 md:z-auto transition-transform duration-300 ease-in-out bg-[#161b22] border-r border-gray-800 flex flex-col justify-between p-4 select-none h-full overflow-visible ${
         isCollapsed ? 'w-72 md:w-16' : 'w-72 md:w-64'
       } shrink-0`}
     >
@@ -189,7 +189,7 @@ export default function Sidebar({
       </nav>
 
       {/* User Profile Capsule at Bottom */}
-      <div className="pt-2 border-t border-[#334155]/60 min-w-0">
+      <div className="pt-2 border-t border-[#334155]/60 min-w-0 relative overflow-visible">
         {(!isCollapsed || sidebarOpen) ? (
           <UserProfileCapsule user={user} onLogout={onLogout} onModalOpenChange={onModalOpenChange} />
         ) : (
