@@ -9,6 +9,7 @@ import { supabase } from '../config/supabaseClient';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
+import AdminConsole from './admin/AdminConsole';
 import { ChatProvider } from '../context/ChatContext';
 
 export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, setSidebarOpen }) {
@@ -16,6 +17,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   const [activePersona, setActivePersona] = useState('general_assistant');
   const [activeModel, setActiveModel] = useState('meta-llama/llama-3.3-70b-instruct');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentView, setCurrentView] = useState('chat'); // 'chat' | 'admin'
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState(() => `t-${Date.now()}`);
 
@@ -223,14 +225,27 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           <Sidebar
             threads={threads}
             activeThreadId={activeThreadId}
-            onSelectThread={setActiveThreadId}
-            onNewThread={handleNewThread}
+            onSelectThread={(id) => {
+              setActiveThreadId(id);
+              setCurrentView('chat');
+            }}
+            onNewThread={() => {
+              handleNewThread();
+              setCurrentView('chat');
+            }}
             onDeleteThread={handleDeleteThread}
             user={user}
             onLogout={onLogout}
             isCollapsed={sidebarCollapsed}
             onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-            onModalOpenChange={setIsModalOpen}
+            onModalOpenChange={(val) => {
+              if (val === 'admin') {
+                setCurrentView('admin');
+              } else {
+                setIsModalOpen(val);
+              }
+            }}
+            onOpenAdmin={() => setCurrentView('admin')}
             sidebarOpen={sidebarOpen}
             onClose={() => setSidebarOpen && setSidebarOpen(false)}
           />
@@ -249,28 +264,34 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
               onToggleSidebar={handleToggleSidebar}
             />
 
-            {/* Error Notification Banner */}
-            {error && (
-              <div className="bg-[#1E293B] border-b border-rose-500/30 px-6 py-2 text-xs text-rose-300 flex items-center justify-between">
-                <span>⚠️ {error}</span>
-              </div>
-            )}
+            {currentView === 'admin' ? (
+              <AdminConsole user={user} onClose={() => setCurrentView('chat')} />
+            ) : (
+              <>
+                {/* Error Notification Banner */}
+                {error && (
+                  <div className="bg-[#1E293B] border-b border-rose-500/30 px-6 py-2 text-xs text-rose-300 flex items-center justify-between">
+                    <span>⚠️ {error}</span>
+                  </div>
+                )}
 
-            {/* Virtualized Messages Scroll Container */}
-            <ChatContainer
-              messages={messages}
-              isStreaming={isStreaming}
-              user={user}
-              onRegenerate={handleRegenerate}
-            />
+                {/* Virtualized Messages Scroll Container */}
+                <ChatContainer
+                  messages={messages}
+                  isStreaming={isStreaming}
+                  user={user}
+                  onRegenerate={handleRegenerate}
+                />
 
-            {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
-            {!isModalOpen && (
-              <InputDock
-                onSend={sendMessage}
-                isStreaming={isStreaming}
-                onStop={stopStreaming}
-              />
+                {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
+                {!isModalOpen && (
+                  <InputDock
+                    onSend={sendMessage}
+                    isStreaming={isStreaming}
+                    onStop={stopStreaming}
+                  />
+                )}
+              </>
             )}
           </div>
         </div>

@@ -63,7 +63,10 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
 
           {isSuperAdmin && (
             <button
-              onClick={() => setActiveModal('admin')}
+              onClick={() => {
+                if (onModalOpenChange) onModalOpenChange('admin');
+                onClose && onClose();
+              }}
               className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#6366F1]/10 hover:bg-[#6366F1]/20 text-[#818CF8] transition-colors border border-[#6366F1]/20 cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
