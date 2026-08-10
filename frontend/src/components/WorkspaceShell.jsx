@@ -55,22 +55,37 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   }, []);
 
   // 2. Fetch threads from Supabase when user is authenticated
-  // 2. Fetch threads from Supabase when user is authenticated
   const fetchThreads = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const { data, error: dbErr } = await supabase
+      const { data: dbThreads, error: dbErr } = await supabase
         .from('threads')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
-      if (!dbErr && data && data.length > 0) {
+      if (!dbErr && dbThreads) {
+        // Retrieve thread IDs that actually contain user messages
+        const { data: msgRows } = await supabase
+          .from('messages')
+          .select('thread_id')
+          .eq('user_id', user.id);
+
+        const activeMsgSet = new Set((msgRows || []).map(m => m.thread_id));
+
+        // Purge empty database threads (threads with 0 messages titled 'New Chat')
+        const emptyDbThreads = dbThreads.filter(t => !activeMsgSet.has(t.id) && (t.title === 'New Chat' || !t.title));
+        if (emptyDbThreads.length > 0) {
+          const emptyIds = emptyDbThreads.map(t => t.id);
+          supabase.from('threads').delete().in('id', emptyIds).catch(() => {});
+        }
+
+        const validThreads = dbThreads.filter(t => activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
+
         setThreads(prev => {
           const mapPrev = new Map(prev.map(p => [p.id, p]));
-          return data.map(t => {
+          return validThreads.map(t => {
             const existing = mapPrev.get(t.id);
-            // If DB title is null or 'New Chat', but local thread has a real title, keep local title
             const title = (t.title && t.title !== 'New Chat') 
               ? t.title 
               : (existing?.title && existing.title !== 'New Chat' ? existing.title : (t.title || 'New Chat'));
@@ -81,7 +96,10 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             };
           });
         });
-        setActiveThreadId(prev => (prev && data.some(f => f.id === prev) ? prev : data[0].id));
+
+        if (validThreads.length > 0) {
+          setActiveThreadId(prev => (prev && validThreads.some(f => f.id === prev) ? prev : validThreads[0].id));
+        }
       }
     } catch (err) {
       console.warn('Error fetching threads:', err);
@@ -102,6 +120,29 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       }
     }
   }, [threads]);
+
+  // Helper: Delete active thread if it has < 1 query / message
+  const cleanupActiveIfEmpty = useCallback(async () => {
+    if (!activeThreadId) return;
+
+    const hasUserMsg = messages.some(m => m.role === 'user' && m.content && m.content.trim().length > 0);
+    if (!hasUserMsg) {
+      const emptyId = activeThreadId;
+      setThreads(prev => prev.filter(t => t.id !== emptyId));
+      try {
+        localStorage.removeItem(`pramiti_msgs_${emptyId}`);
+      } catch (_) {}
+
+      if (user?.id) {
+        try {
+          await supabase.from('messages').delete().eq('thread_id', emptyId);
+          await supabase.from('threads').delete().eq('id', emptyId);
+        } catch (e) {
+          console.warn('Notice cleaning empty thread:', e);
+        }
+      }
+    }
+  }, [activeThreadId, messages, user?.id]);
 
   // Handle Dynamic Auto-Titling
   const handleAutoTitle = useCallback(async (targetThreadId, initialPromptOrTitle, isDirectTitle = false) => {
@@ -181,33 +222,16 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     stopStreaming();
     setReadOnlyMode(false);
 
-    let newThreadId = `t-${Date.now()}`;
-    let threadTitle = 'New Chat';
+    // 1. Automatically delete current active thread if it has < 1 user query
+    await cleanupActiveIfEmpty();
 
-    try {
-      if (user?.id) {
-        const { data: newThread, error: threadErr } = await supabase
-          .from('threads')
-          .insert([{ user_id: user.id, title: 'New Chat' }])
-          .select()
-          .single();
+    // 2. Create clean local thread (do NOT insert empty row into DB yet)
+    const newThreadId = `t-${Date.now()}`;
+    const newThreadItem = { id: newThreadId, title: 'New Chat', group: 'Today' };
 
-        if (!threadErr && newThread) {
-          newThreadId = newThread.id;
-        }
-      }
-
-      const newThreadItem = { id: newThreadId, title: threadTitle, group: 'Today' };
-      setThreads(prev => [newThreadItem, ...prev.filter(t => t.id !== newThreadId)]);
-      setActiveThreadId(newThreadId);
-      setMessages([]);
-    } catch (err) {
-      console.warn('Failed to create thread record:', err);
-      const fallbackId = `t-${Date.now()}`;
-      setThreads(prev => [{ id: fallbackId, title: 'New Chat', group: 'Today' }, ...prev.filter(t => t.id !== fallbackId)]);
-      setActiveThreadId(fallbackId);
-      setMessages([]);
-    }
+    setThreads(prev => [newThreadItem, ...prev.filter(t => t.id !== newThreadId)]);
+    setActiveThreadId(newThreadId);
+    setMessages([]);
   };
 
   // Handle Explicit User Delete Thread
@@ -258,9 +282,12 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           <Sidebar
             threads={threads}
             activeThreadId={activeThreadId}
-            onSelectThread={(id) => {
+            onSelectThread={async (id) => {
               setReadOnlyMode(false);
-              setActiveThreadId(id);
+              if (id !== activeThreadId) {
+                await cleanupActiveIfEmpty();
+                setActiveThreadId(id);
+              }
               setCurrentView('chat');
             }}
             onNewThread={() => {

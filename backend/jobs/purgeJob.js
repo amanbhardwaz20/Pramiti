@@ -42,6 +42,20 @@ export async function purgeExpiredData() {
     const threadCount = deletedThreads ? deletedThreads.length : 0;
     if (threadErr) console.warn('[PurgeJob] Thread purge warning:', threadErr.message);
 
+    // 3. Delete all empty threads with 0 messages
+    const { data: allThreads } = await supabase.from('threads').select('id');
+    let emptyPurgeCount = 0;
+    if (allThreads && allThreads.length > 0) {
+      const { data: activeThreadIds } = await supabase.from('messages').select('thread_id');
+      const activeSet = new Set((activeThreadIds || []).map(m => m.thread_id));
+      const emptyThreads = allThreads.filter(t => !activeSet.has(t.id));
+      if (emptyThreads.length > 0) {
+        const emptyIds = emptyThreads.map(t => t.id);
+        await supabase.from('threads').delete().in('id', emptyIds);
+        emptyPurgeCount = emptyIds.length;
+      }
+    }
+
     lastPurgeLog = {
       timestamp: new Date().toISOString(),
       purgedThreads: threadCount,
