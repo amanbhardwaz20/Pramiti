@@ -251,44 +251,6 @@ export async function getAdminUsers(req, res) {
   }
 }
 
-export async function delegateRole(req, res) {
-  const { targetUserId, targetEmail, newRole } = req.body || {};
-
-  if (!['admin', 'user'].includes(newRole)) {
-    return res.status(400).json({
-      success: false,
-      error: 'Invalid role. Allowed values: "admin", "user".'
-    });
-  }
-
-  if (targetEmail === 'amankumarmishra341@gmail.com') {
-    return res.status(403).json({
-      success: false,
-      error: 'Forbidden: Super Admin (amankumarmishra341@gmail.com) role is immutable and cannot be modified or revoked.'
-    });
-  }
-
-  try {
-    if (targetUserId) {
-      await supabase
-        .from('profiles')
-        .update({ role: newRole })
-        .eq('id', targetUserId);
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: `User ${targetEmail || targetUserId} role updated to ${newRole}.`
-    });
-  } catch (err) {
-    console.error('[Admin Controller] Delegate Role error:', err.message);
-    return res.status(500).json({
-      success: false,
-      error: 'Failed to update user role.'
-    });
-  }
-}
-
 export async function getAdminLogs(req, res) {
   return res.status(200).json({
     success: true,

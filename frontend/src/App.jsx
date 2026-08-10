@@ -24,6 +24,13 @@ function parseJwt(token) {
   }
 }
 
+const DEFAULT_DEV_USER = {
+  id: 'dev-tester-id-123',
+  email: 'dev.tester@pramiti.local',
+  user_metadata: { full_name: 'Dev Tester' },
+  role: 'user'
+};
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -129,28 +136,15 @@ export default function App() {
     const res = await signInWithGoogle();
 
     if (res?.fallback) {
-      // Activate local developer test user (role: 'user')
-      const fallbackUser = {
-        id: 'dev-tester-id-123',
-        email: 'dev.tester@pramiti.local',
-        user_metadata: { full_name: 'Dev Tester' },
-        role: 'user'
-      };
-      setDemoUser(fallbackUser);
-      setUser(fallbackUser);
+      setDemoUser(DEFAULT_DEV_USER);
+      setUser(DEFAULT_DEV_USER);
       setIsAuthenticated(true);
     }
   };
 
   const handleStartDemoSession = () => {
-    const fallbackUser = {
-      id: 'dev-tester-id-123',
-      email: 'dev.tester@pramiti.local',
-      user_metadata: { full_name: 'Dev Tester' },
-      role: 'user'
-    };
-    setDemoUser(fallbackUser);
-    setUser(fallbackUser);
+    setDemoUser(DEFAULT_DEV_USER);
+    setUser(DEFAULT_DEV_USER);
     setIsAuthenticated(true);
   };
 

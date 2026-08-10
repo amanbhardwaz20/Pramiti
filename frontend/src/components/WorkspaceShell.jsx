@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Sidebar from './Sidebar';
-import HeaderNav from './HeaderNav';
+import Header from './Header';
 import ChatContainer from './ChatContainer';
 import InputDock from './InputDock';
 import OfflineBanner from './OfflineBanner';
@@ -263,7 +263,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200"
           >
             {/* Top Header Nav */}
-            <HeaderNav
+            <Header
               activePersona={activePersona}
               onSelectPersona={setActivePersona}
               activeModel={activeModel}

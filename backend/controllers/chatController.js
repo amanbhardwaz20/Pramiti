@@ -1,4 +1,4 @@
-import { streamChatCompletion, generateAutoTitle } from '../services/aiRouter.js';
+import { streamChatCompletion } from '../services/aiRouter.js';
 import { generateChatTitle } from '../services/titleService.js';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
@@ -139,25 +139,22 @@ export async function handleChatCompletion(req, res) {
 export async function handleAutoTitle(req, res) {
   try {
     const { messages, initialPrompt } = req.body || {};
-    const inputData = initialPrompt || (Array.isArray(messages) ? messages[0]?.content : '');
+    const inputMsgs = Array.isArray(messages) && messages.length > 0
+      ? messages
+      : (initialPrompt ? [{ role: 'user', content: initialPrompt }] : []);
 
-    if (!inputData || typeof inputData !== 'string' || !inputData.trim()) {
+    if (inputMsgs.length === 0) {
       return res.status(200).json({
         success: true,
         title: 'New Chat'
       });
     }
 
-    const promptText = inputData.trim();
-    const title = await generateAutoTitle(promptText);
-
-    const finalTitle = (title && title.trim() && title !== 'New Chat')
-      ? title.trim()
-      : (promptText.length > 30 ? promptText.slice(0, 30).trim() + '...' : promptText);
+    const title = await generateChatTitle(inputMsgs, 'New Chat');
 
     return res.status(200).json({
       success: true,
-      title: finalTitle
+      title: title || 'New Chat'
     });
   } catch (err) {
     console.error('[ChatController] Auto-Title Error:', err.message);

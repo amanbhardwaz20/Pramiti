@@ -1,7 +1,7 @@
 import express from 'express';
 import { handleChatCompletion, handleAutoTitle } from '../controllers/chatController.js';
 import { rateLimiter } from '../middleware/rateLimiter.js';
-import { authenticateSupabaseUser } from '../middleware/authMiddleware.js';
+import { authenticateSupabaseUser } from '../middleware/auth.js';
 
 const router = express.Router();
 

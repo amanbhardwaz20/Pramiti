@@ -5,13 +5,12 @@ import {
   getAdminActiveSessions,
   getAdminThreadMessages,
   getAdminUsers,
-  delegateRole,
   updateRole,
   deleteUser,
   getAdminLogs,
   triggerPurge
 } from '../controllers/adminController.js';
-import { authenticateSupabaseUser } from '../middleware/authMiddleware.js';
+import { authenticateSupabaseUser } from '../middleware/auth.js';
 import { adminOnly } from '../middleware/adminOnly.js';
 import { rateLimiter } from '../middleware/rateLimiter.js';
 
@@ -27,10 +26,9 @@ router.get('/telemetry', getAdminTelemetry);
 router.get('/active-sessions', getAdminActiveSessions);
 router.get('/thread-messages', getAdminThreadMessages);
 router.get('/users', getAdminUsers);
-router.post('/delegate-role', delegateRole);
+router.post('/delegate-role', updateRole);
 router.post('/update-role', updateRole);
 router.post('/delete-user', deleteUser);
-router.delete('/delete-user', deleteUser);
 router.get('/logs', getAdminLogs);
 router.post('/purge-expired', triggerPurge);
 
