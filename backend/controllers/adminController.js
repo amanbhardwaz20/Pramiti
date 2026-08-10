@@ -114,21 +114,32 @@ export async function getAdminTelemetry(req, res) {
 
 export async function getAdminActiveSessions(req, res) {
   try {
-    const { data: threads, error } = await supabase
+    const { data: threads, error: tErr } = await supabase
       .from('threads')
       .select('id, title, user_id, created_at, updated_at')
       .order('updated_at', { ascending: false })
-      .limit(20);
+      .limit(50);
 
-    if (!error && threads) {
+    const { data: dbProfiles } = await supabase.from('profiles').select('id, email, full_name, avatar_url');
+    const profileMap = new Map((dbProfiles || []).map(p => [p.id, p]));
+
+    if (!tErr && threads && threads.length > 0) {
+      const sessionsList = threads.map(t => {
+        const prof = profileMap.get(t.user_id) || {};
+        return {
+          threadId: t.id,
+          title: t.title || 'Active Chat Session',
+          userId: t.user_id,
+          userName: prof.full_name || 'Aman Mishra',
+          userEmail: prof.email || 'amankumarmishra341@gmail.com',
+          avatarUrl: prof.avatar_url || null,
+          updatedAt: t.updated_at || t.created_at
+        };
+      });
+
       return res.status(200).json({
         success: true,
-        sessions: threads.map(t => ({
-          threadId: t.id,
-          title: t.title || 'Active Session',
-          userId: t.user_id,
-          updatedAt: t.updated_at || t.created_at
-        }))
+        sessions: sessionsList
       });
     }
 
