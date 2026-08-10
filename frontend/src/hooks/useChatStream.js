@@ -111,7 +111,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
 
     // Trigger Auto-Title if this is the first user prompt in the thread
     if (onAutoTitle && (messages.length === 0 || messages.every(m => m.role !== 'user'))) {
-      onAutoTitle(promptText || rawAttachments[0]?.name || 'New Chat');
+      onAutoTitle(activeThreadId, promptText || rawAttachments[0]?.name || 'New Chat');
     }
 
     const assistantMsgId = `a-${Date.now()}`;

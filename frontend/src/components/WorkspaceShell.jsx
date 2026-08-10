@@ -71,14 +71,12 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           group: 'Today'
         }));
         setThreads(formattedThreads);
-        if (!activeThreadId) {
-          setActiveThreadId(data[0].id);
-        }
+        setActiveThreadId(prev => (prev && formattedThreads.some(f => f.id === prev) ? prev : data[0].id));
       }
     } catch (err) {
       console.warn('Error fetching threads:', err);
     }
-  }, [user?.id, activeThreadId]);
+  }, [user?.id]);
 
   useEffect(() => {
     fetchThreads();
@@ -96,11 +94,11 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   }, [threads]);
 
   // Handle Dynamic Auto-Titling
-  const handleAutoTitle = useCallback(async (initialPrompt) => {
-    if (!activeThreadId || !initialPrompt) return;
+  const handleAutoTitle = useCallback(async (targetThreadId, initialPrompt) => {
+    if (!targetThreadId || !initialPrompt) return;
 
     setThreads(prev =>
-      prev.map(t => (t.id === activeThreadId ? { ...t, isTitling: true } : t))
+      prev.map(t => (t.id === targetThreadId ? { ...t, isTitling: true } : t))
     );
 
     try {
@@ -113,27 +111,27 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
 
       if (titleData.title) {
         setThreads(prev =>
-          prev.map(t => (t.id === activeThreadId ? { ...t, title: titleData.title, isTitling: false } : t))
+          prev.map(t => (t.id === targetThreadId ? { ...t, title: titleData.title, isTitling: false } : t))
         );
 
-        if (user?.id && activeThreadId) {
+        if (user?.id && targetThreadId) {
           await supabase
             .from('threads')
             .update({ title: titleData.title })
-            .eq('id', activeThreadId);
+            .eq('id', targetThreadId);
         }
       } else {
         setThreads(prev =>
-          prev.map(t => (t.id === activeThreadId ? { ...t, isTitling: false } : t))
+          prev.map(t => (t.id === targetThreadId ? { ...t, isTitling: false } : t))
         );
       }
     } catch (e) {
       console.warn('Auto-titling failed:', e);
       setThreads(prev =>
-        prev.map(t => (t.id === activeThreadId ? { ...t, isTitling: false } : t))
+        prev.map(t => (t.id === targetThreadId ? { ...t, isTitling: false } : t))
       );
     }
-  }, [activeThreadId, user?.id]);
+  }, [user?.id]);
 
   const {
     messages,
@@ -148,10 +146,10 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   const handleNewThread = async () => {
     stopStreaming();
 
-    try {
-      let newThreadId = `t-${Date.now()}`;
-      let threadTitle = 'New Chat';
+    let newThreadId = `t-${Date.now()}`;
+    let threadTitle = 'New Chat';
 
+    try {
       if (user?.id) {
         const { data: newThread, error: threadErr } = await supabase
           .from('threads')
@@ -165,13 +163,13 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       }
 
       const newThreadItem = { id: newThreadId, title: threadTitle, group: 'Today' };
-      setThreads(prev => [newThreadItem, ...prev]);
+      setThreads(prev => [newThreadItem, ...prev.filter(t => t.id !== newThreadId)]);
       setActiveThreadId(newThreadId);
       setMessages([]);
     } catch (err) {
       console.warn('Failed to create thread record:', err);
       const fallbackId = `t-${Date.now()}`;
-      setThreads(prev => [{ id: fallbackId, title: 'New Chat', group: 'Today' }, ...prev]);
+      setThreads(prev => [{ id: fallbackId, title: 'New Chat', group: 'Today' }, ...prev.filter(t => t.id !== fallbackId)]);
       setActiveThreadId(fallbackId);
       setMessages([]);
     }

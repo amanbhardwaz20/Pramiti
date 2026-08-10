@@ -30,65 +30,19 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'users' | 'inspector' | 'retention'
   
   const [metrics, setMetrics] = useState({
-    totalUsers: 1,
-    totalPromptRequests: 1248,
+    totalUsers: 0,
+    totalPromptRequests: 0,
     activeModelRoute: 'Groq: Llama 3.3 70B',
     servicesOperational: 3,
-    activeThreads: 4,
-    totalMessages: 142,
+    activeThreads: 0,
+    totalMessages: 0,
     routerHealth: '100% Operational',
     dataRetentionPolicy: '7-Day Auto Purge Active'
   });
 
-  const [userList, setUserList] = useState([
-    {
-      id: 'dae52890-f7be-44a7-be3c-e8973d8d1d4b',
-      email: 'amankumarmishra341@gmail.com',
-      fullName: 'Aman Mishra',
-      role: 'super_admin',
-      threadCount: 12,
-      lastSignIn: 'Just now',
-      avatarUrl: null
-    }
-  ]);
-
+  const [userList, setUserList] = useState([]);
   const [deleteModalUser, setDeleteModalUser] = useState(null);
-
-  const [inspectorLogs, setInspectorLogs] = useState([
-    {
-      id: 'log-101',
-      endpoint: '/api/chat/completion',
-      method: 'POST',
-      statusCode: '200 OK',
-      provider: 'Groq (Llama-3.3-70b)',
-      tokens: 850,
-      latencyMs: 142,
-      timestamp: '12:49:15 PM',
-      threadId: 't-demo-1'
-    },
-    {
-      id: 'log-102',
-      endpoint: '/api/chat/completion',
-      method: 'POST',
-      statusCode: '200 OK',
-      provider: 'Google Gemini 2.0 Flash',
-      tokens: 1120,
-      latencyMs: 180,
-      timestamp: '12:48:02 PM',
-      threadId: 't-demo-2'
-    },
-    {
-      id: 'log-103',
-      endpoint: '/api/chat/completion',
-      method: 'POST',
-      statusCode: '200 OK',
-      provider: 'Groq (Llama-3.3-70b)',
-      tokens: 450,
-      latencyMs: 115,
-      timestamp: '12:45:30 PM',
-      threadId: 't-demo-3'
-    }
-  ]);
+  const [inspectorLogs, setInspectorLogs] = useState([]);
 
   const [healthStatus, setHealthStatus] = useState([
     { provider: 'Supabase Database & Auth', status: 'Operational', latencyMs: 45, apiKeyStatus: 'Active & Verified' },
@@ -127,10 +81,17 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   const fetchTelemetry = async () => {
     setLoading(true);
     try {
-      const { count, error: uErr } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
-      if (!uErr && typeof count === 'number' && count > 0) {
-        setMetrics(prev => ({ ...prev, totalUsers: count }));
-      }
+      const { count: pCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
+      const { count: mCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
+      const { count: tCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
+
+      setMetrics(prev => ({
+        ...prev,
+        totalUsers: typeof pCount === 'number' ? pCount : prev.totalUsers,
+        totalPromptRequests: typeof mCount === 'number' ? mCount : prev.totalPromptRequests,
+        activeThreads: typeof tCount === 'number' ? tCount : prev.activeThreads,
+        totalMessages: typeof mCount === 'number' ? mCount : prev.totalMessages
+      }));
 
       const res = await fetch(`${API_BASE_URL}/api/admin/telemetry`);
       if (res.ok) {
@@ -138,7 +99,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
         if (data.metrics) {
           setMetrics(prev => ({ ...prev, ...data.metrics }));
         }
-        if (data.users && Array.isArray(data.users) && data.users.length > 0) {
+        if (data.users && Array.isArray(data.users)) {
           setUserList(data.users);
         }
       }
