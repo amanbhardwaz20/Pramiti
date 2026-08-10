@@ -44,7 +44,7 @@ export default function UserProfileCapsule({ user, onLogout, onModalOpenChange }
         className="w-full bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl p-3 hover:border-[var(--primary-hover)] transition-all flex items-center justify-between cursor-pointer group text-left shadow-sm text-white"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[var(--primary-color)] text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-text)] font-bold text-xs flex items-center justify-center flex-shrink-0">
             {initials}
           </div>
           <div className="min-w-0 flex-1">

@@ -120,7 +120,7 @@ export default function Header({
       {/* Container for Dropdown Selectors or Primary Title/Breadcrumb */}
       {!showChatSelectors ? (
         <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
-          <span className="px-3 py-1.5 rounded-xl bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--border-color)] flex items-center gap-2 font-mono">
+          <span className="px-3 py-1.5 rounded-xl bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] flex items-center gap-2 font-mono">
             <span className="w-2 h-2 rounded-full bg-[var(--primary-hover)] animate-pulse" />
             <span>Pramiti Admin System</span>
           </span>
@@ -135,7 +135,7 @@ export default function Header({
             aria-expanded={personaOpen}
             aria-haspopup="true"
             aria-label={`Current persona: ${currentPersona.label}. Click to select AI Persona`}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--badge-border)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
           >
             <PersonaIcon className="w-4 h-4 text-[var(--badge-text)] flex-shrink-0" aria-hidden="true" />
             <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">Persona: {currentPersona.label}</span>
@@ -158,13 +158,13 @@ export default function Header({
                     role="menuitem"
                     aria-selected={isSelected}
                     className={`w-full text-left p-2 rounded-lg flex items-start gap-2.5 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[var(--primary-color)] text-white font-semibold' : 'hover:bg-[var(--secondary-bg)] text-gray-200'
+                      isSelected ? 'bg-[var(--primary)] text-[var(--primary-text)] font-semibold' : 'hover:bg-[var(--secondary-bg)] text-[var(--secondary-text)]'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${isSelected ? 'text-white' : 'text-[var(--badge-text)]'}`} aria-hidden="true" />
+                    <Icon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${isSelected ? 'text-[var(--primary-text)]' : 'text-[var(--badge-text)]'}`} aria-hidden="true" />
                     <div>
-                      <div className="font-semibold text-white">{p.label}</div>
-                      <div className="text-[10px] text-gray-300 leading-tight mt-0.5">{p.desc}</div>
+                      <div className="font-semibold">{p.label}</div>
+                      <div className="text-[10px] opacity-80 leading-tight mt-0.5">{p.desc}</div>
                     </div>
                   </button>
                 );
@@ -181,7 +181,7 @@ export default function Header({
             aria-expanded={modelOpen}
             aria-haspopup="true"
             aria-label={`Current active model: ${currentModel.label}. Click to select active AI Model`}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--badge-border)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
             title="Switch Active AI Engine Model"
           >
             <span className="w-2 h-2 rounded-full bg-[var(--primary-hover)] animate-pulse flex-shrink-0" aria-hidden="true" />
@@ -205,14 +205,14 @@ export default function Header({
                     role="menuitem"
                     aria-selected={isSelected}
                     className={`w-full text-left p-2.5 rounded-lg flex items-center justify-between transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[var(--primary-color)] text-white font-semibold' : 'hover:bg-[var(--secondary-bg)] text-gray-200'
+                      isSelected ? 'bg-[var(--primary)] text-[var(--primary-text)] font-semibold' : 'hover:bg-[var(--secondary-bg)] text-[var(--secondary-text)]'
                     }`}
                   >
                     <div className="flex flex-col">
-                      <span className="font-semibold text-white">{m.label}</span>
-                      <span className="text-[10px] font-mono text-gray-300">{m.tag}</span>
+                      <span className="font-semibold">{m.label}</span>
+                      <span className="text-[10px] font-mono opacity-80">{m.tag}</span>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-white" aria-hidden="true" />}
+                    {isSelected && <Check className="w-4 h-4 text-[var(--primary-text)]" aria-hidden="true" />}
                   </button>
                 );
               })}

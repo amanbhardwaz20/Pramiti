@@ -234,7 +234,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               disabled={readOnlyMode || isProcessing || (!inputPrompt.trim() && attachments.length === 0)}
               type="button"
               aria-label="Send message"
-              className="bg-[var(--primary-color)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] disabled:opacity-40 font-semibold px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
+              className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] disabled:opacity-40 font-semibold px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Send</span>

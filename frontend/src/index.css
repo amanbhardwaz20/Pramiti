@@ -1,15 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --bg-root: #0B0F17;
-  --bg-card: #111827;
-  --border-color: #1F2937;
-  --primary-color: #059669;
-  --primary-hover: #10B981;
-  --primary-text: #FFFFFF;
-  --secondary-bg: #1F2937;
-  --badge-bg: #064E3B;
-  --badge-text: #34D399;
+  --bg-root: #050505;
+  --bg-card: #121212;
+  --border-color: #27272A;
+  --primary: #FFFFFF;
+  --primary-hover: #E4E4E7;
+  --primary-text: #050505;
+  --secondary-bg: #18181B;
+  --secondary-text: #E4E4E7;
+  --badge-bg: #18181B;
+  --badge-border: #3F3F46;
+  --badge-text: #F4F4F5;
+
+  /* Aliases for backwards compatibility */
+  --primary-color: var(--primary);
 }
 
 body, #root {

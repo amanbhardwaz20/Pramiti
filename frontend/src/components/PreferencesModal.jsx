@@ -219,11 +219,11 @@ export default function PreferencesModal({ onClose, onSave }) {
           {/* TAB B: PREFERENCES */}
           {activeTab === 'preferences' && (
             <div className="space-y-5">
-              {/* 3-Theme Preference Cards */}
+              {/* 3 Luxury Monochrome Theme Selector Cards */}
               <div>
                 <label className="block text-gray-200 mb-2.5 font-medium flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[var(--primary-hover)]" />
-                  <span>UI Theme Preference</span>
+                  <Sparkles className="w-4 h-4 text-gray-300" />
+                  <span>UI Luxury Theme Preference</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {Object.values(THEMES).map((t) => {
@@ -237,23 +237,27 @@ export default function PreferencesModal({ onClose, onSave }) {
                         aria-selected={isSelected}
                         className={`p-3.5 rounded-xl border cursor-pointer transition-all flex flex-col justify-between select-none ${
                           isSelected
-                            ? 'bg-[var(--secondary-bg)] border-[var(--primary-hover)] ring-2 ring-[var(--primary-color)]/40 shadow-lg'
-                            : 'bg-[var(--bg-root)] border-[var(--border-color)] hover:border-gray-600'
+                            ? 'bg-[var(--secondary-bg)] border-white ring-2 ring-white/40 shadow-xl'
+                            : 'bg-[var(--bg-root)] border-[var(--border-color)] hover:border-gray-500'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
                           <span className="font-bold text-sm text-white">{t.name}</span>
                           {isSelected && (
-                            <span className="w-2 h-2 rounded-full bg-[var(--primary-hover)] animate-pulse" />
+                            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                           )}
                         </div>
 
-                        {/* Color Swatches Preview */}
-                        <div className="flex items-center gap-1.5 mb-2.5">
-                          <span className="w-4 h-4 rounded-full border border-white/20" style={{ backgroundColor: t.bgRoot }} title="Background" />
-                          <span className="w-4 h-4 rounded-full border border-white/20" style={{ backgroundColor: t.bgCard }} title="Surface/Card" />
-                          <span className="w-4 h-4 rounded-full border border-white/20" style={{ backgroundColor: t.primary }} title="Primary Accent" />
-                          <span className="w-4 h-4 rounded-full border border-white/20" style={{ backgroundColor: t.badgeText }} title="Badge Text" />
+                        {/* Color Swatches Preview Dots */}
+                        <div className="flex items-center gap-2 mb-2.5">
+                          {t.previewDots.map((dotHex, idx) => (
+                            <span
+                              key={idx}
+                              className="w-4 h-4 rounded-full border border-white/30 shadow-sm"
+                              style={{ backgroundColor: dotHex }}
+                              title={`Preview Color ${idx + 1}: ${dotHex}`}
+                            />
+                          ))}
                         </div>
 
                         <div className="text-[11px] text-gray-400 leading-tight">
@@ -316,11 +320,11 @@ export default function PreferencesModal({ onClose, onSave }) {
                   onClick={() => setEnterToSend(!enterToSend)}
                   aria-label="Toggle Enable Enter Key to Send"
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                    enterToSend ? 'bg-[var(--primary-color)]' : 'bg-gray-700'
+                    enterToSend ? 'bg-[var(--primary)]' : 'bg-gray-700'
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out ${
+                    className={`inline-block h-5 w-5 transform rounded-full bg-[var(--primary-text)] transition duration-200 ease-in-out ${
                       enterToSend ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -334,14 +338,14 @@ export default function PreferencesModal({ onClose, onSave }) {
         <div className="pt-4 mt-4 border-t border-[var(--border-color)] flex flex-wrap sm:flex-nowrap items-center justify-end gap-2">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto text-sm py-2.5 px-4 min-h-[44px] rounded-xl bg-[var(--secondary-bg)] hover:bg-gray-700 text-gray-200 font-semibold transition-colors cursor-pointer flex items-center justify-center border border-[var(--border-color)]"
+            className="w-full sm:w-auto text-sm py-2.5 px-4 min-h-[44px] rounded-xl bg-[var(--secondary-bg)] hover:bg-gray-700 text-[var(--secondary-text)] font-semibold transition-colors cursor-pointer flex items-center justify-center border border-[var(--border-color)]"
           >
             Cancel
           </button>
 
           <button
             onClick={handleSave}
-            className="w-full sm:w-auto text-sm py-2.5 px-4 min-h-[44px] rounded-xl bg-[var(--primary-color)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-semibold flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto text-sm py-2.5 px-4 min-h-[44px] rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
           >
             {savedSuccess ? (
               <>

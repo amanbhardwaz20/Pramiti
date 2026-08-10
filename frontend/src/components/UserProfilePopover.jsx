@@ -73,7 +73,7 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
                 <Shield className="w-4 h-4 text-[var(--badge-text)] shrink-0" />
                 <span className="font-semibold truncate">Admin Console</span>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--primary-color)] text-white border border-[var(--primary-hover)] shrink-0">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-text)] border border-[var(--primary-hover)] shrink-0">
                 Super Admin
               </span>
             </button>

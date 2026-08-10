@@ -82,7 +82,7 @@ export default function Sidebar({
             if (onClose) onClose();
           }}
           aria-label="Create new chat session"
-          className={`w-full bg-[var(--primary-color)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-semibold py-2.5 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 text-sm cursor-pointer ${
+          className={`w-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold py-2.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 text-sm cursor-pointer ${
             isCollapsed ? 'px-0 md:px-0' : ''
           }`}
           title="New Chat (Ctrl + N)"
@@ -177,7 +177,7 @@ export default function Sidebar({
           <UserProfileCapsule user={user} onLogout={onLogout} onModalOpenChange={onModalOpenChange} />
         ) : (
           <div className="flex justify-center min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[var(--primary-color)] text-white font-bold text-xs flex items-center justify-center flex-shrink-0" aria-label={`Logged in as ${user?.email || 'User'}`}>
+            <div className="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-text)] font-bold text-xs flex items-center justify-center flex-shrink-0" aria-label={`Logged in as ${user?.email || 'User'}`}>
               {user?.email?.[0]?.toUpperCase() || 'A'}
             </div>
           </div>
@@ -202,8 +202,8 @@ function ChatItem({ thread, isActive, onSelect, onDelete }) {
       }}
       className={`group cursor-pointer ${
         isActive
-          ? 'bg-[var(--secondary-bg)] text-white border-l-4 border-[var(--primary-hover)] font-semibold rounded-r-xl px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 shadow-sm'
-          : 'text-gray-300 hover:bg-[var(--secondary-bg)] hover:text-white rounded-xl px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 transition-colors'
+          ? 'bg-[var(--secondary-bg)] text-white border-l-4 border-[var(--primary)] font-semibold rounded-r-xl px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 shadow-sm'
+          : 'text-[var(--secondary-text)] hover:bg-[var(--secondary-bg)] hover:text-white rounded-xl px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 transition-colors'
       }`}
     >
       <div className="flex items-center gap-2.5 min-w-0 flex-1">

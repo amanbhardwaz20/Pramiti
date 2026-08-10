@@ -178,10 +178,10 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
       ) : (
         /* User Message Bubble */
         <div className="self-end ml-auto max-w-[80%] flex items-start gap-3 justify-end relative my-2">
-          <div className="bg-[var(--primary-color)] text-[var(--primary-text)] rounded-2xl p-4 text-sm leading-relaxed shadow-md rounded-tr-none font-medium">
+          <div className="bg-[var(--primary)] text-[var(--primary-text)] rounded-2xl p-4 text-sm leading-relaxed shadow-md rounded-tr-none font-semibold">
             {/* Direct Single Image Attachment Object Rendering */}
             {message.attachment && (
-              <div className="my-2 overflow-hidden rounded-lg border border-white/20 max-w-[220px] shadow-md">
+              <div className="my-2 overflow-hidden rounded-lg border border-black/20 max-w-[220px] shadow-md">
                 <img 
                   src={message.attachment.previewUrl || message.attachment.data || message.attachment}
                   alt={message.attachmentName || "Uploaded image"}
@@ -193,13 +193,13 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
 
             {/* Array of Image / Document Attachments in User Message Bubble */}
             {attachments.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-3 border-b border-white/20 pb-2.5">
+              <div className="flex flex-wrap gap-2 mb-3 border-b border-black/20 pb-2.5">
                 {attachments.map((att, idx) => {
                   const isImage = (att.type === 'image' || att.mimeType?.startsWith('image/') || att.previewUrl || (typeof att === 'string' && att.startsWith('data:image')));
                   const imgSrc = att.previewUrl || att.data || att.base64 || (typeof att === 'string' ? att : null);
 
                   return isImage && imgSrc ? (
-                    <div key={idx} className="my-2 overflow-hidden rounded-lg border border-white/20 max-w-[220px] shadow-md">
+                    <div key={idx} className="my-2 overflow-hidden rounded-lg border border-black/20 max-w-[220px] shadow-md">
                       <img
                         src={imgSrc}
                         alt={att.name || 'Uploaded attachment'}
@@ -210,15 +210,15 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                   ) : (
                     <div
                       key={idx}
-                      className="bg-white/20 border border-white/30 px-3 py-1.5 rounded-lg text-xs flex items-center gap-2 text-white font-mono shadow-sm"
+                      className="bg-black/10 border border-black/20 px-3 py-1.5 rounded-lg text-xs flex items-center gap-2 text-[var(--primary-text)] font-mono shadow-sm"
                     >
                       {att.type === 'code' ? (
-                        <FileCode className="w-4 h-4 text-emerald-300" />
+                        <FileCode className="w-4 h-4 text-emerald-600" />
                       ) : (
-                        <FileText className="w-4 h-4 text-gray-200" />
+                        <FileText className="w-4 h-4 opacity-80" />
                       )}
                       <span>{att.name || 'Attachment'}</span>
-                      {att.size && <span className="text-[10px] text-gray-200">({formatFileSize(att.size)})</span>}
+                      {att.size && <span className="text-[10px] opacity-70">({formatFileSize(att.size)})</span>}
                     </div>
                   );
                 })}
@@ -228,7 +228,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
             <div className="whitespace-pre-wrap font-sans">{cleanPromptContent(message.content)}</div>
           </div>
 
-          <div className="w-8 h-8 rounded-xl bg-[var(--primary-color)] text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 shadow-md border border-[var(--border-color)]">
+          <div className="w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 shadow-md border border-[var(--border-color)]">
             {user?.email?.[0]?.toUpperCase() || 'U'}
           </div>
         </div>
