@@ -579,7 +579,14 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"
-                              onClick={() => onInspectChat && onInspectChat(u.id)}
+                              onClick={() => {
+                                const userThread = activeSessions.find(s => s.userId === u.id);
+                                if (userThread && onInspectChat) {
+                                  onInspectChat(userThread.threadId);
+                                } else {
+                                  showToast(`No active chat session found for ${u.email}`);
+                                }
+                              }}
                               className="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer min-h-[36px]"
                               title="Inspect user active session in read-only mode"
                             >

@@ -239,32 +239,8 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
         }
       }
 
-      // Supabase Persistence Sync
-      if (user?.id && activeThreadId) {
-        try {
-          await supabase.from('threads').upsert(
-            { id: activeThreadId, user_id: user.id, title: 'New Chat', updated_at: new Date().toISOString() },
-            { onConflict: 'id' }
-          );
-
-          await supabase.from('messages').insert([
-            {
-              thread_id: activeThreadId,
-              user_id: user.id,
-              role: 'user',
-              content: formattedPrompt
-            },
-            {
-              thread_id: activeThreadId,
-              user_id: user.id,
-              role: 'assistant',
-              content: accumulatedText
-            }
-          ]);
-        } catch (dbErr) {
-          console.warn('Failed to sync messages to Supabase:', dbErr);
-        }
-      }
+      // Message persistence is handled server-side by chatController.js using Service Role credentials
+      // This ensures messages are stored with proper user_id and are accessible via admin inspection endpoints
     } catch (err) {
       if (err.name === 'AbortError') {
         console.log('Stream stopped by user.');

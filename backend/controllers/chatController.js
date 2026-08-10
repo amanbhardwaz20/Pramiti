@@ -58,17 +58,42 @@ export async function handleChatCompletion(req, res) {
   try {
     const generator = streamChatCompletion(prompt, messages, attachments, tokenWindowLimit, persona, targetModel);
 
+    let fullResponseText = '';
+
     for await (const chunk of generator) {
       if (!isClientConnected) {
         console.log(`[ChatController] Client disconnected for thread ${threadId || 'unknown'}`);
         break;
       }
+      fullResponseText += chunk;
       res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`);
     }
 
     if (isClientConnected) {
-      // Auto-Title Trigger Logic (Runs when messageCount === 1 or messageCount % 10 === 0)
+      // 1. Auto-save Messages and Thread to Supabase using Service Role Key
       if (threadId) {
+        try {
+          const userIdToSave = req.user?.id || '00000000-0000-0000-0000-000000000000';
+          await supabase.from('threads').upsert(
+            { id: threadId, user_id: userIdToSave, updated_at: new Date().toISOString() },
+            { onConflict: 'id' }
+          );
+
+          if (prompt && prompt.trim()) {
+            await supabase.from('messages').insert([
+              { thread_id: threadId, user_id: userIdToSave, role: 'user', content: prompt.trim() }
+            ]);
+          }
+          if (fullResponseText && fullResponseText.trim()) {
+            await supabase.from('messages').insert([
+              { thread_id: threadId, user_id: userIdToSave, role: 'assistant', content: fullResponseText.trim() }
+            ]);
+          }
+        } catch (saveErr) {
+          console.warn('[ChatController] DB auto-save notice:', saveErr.message);
+        }
+
+        // 2. Auto-Title Trigger Logic (Runs when messageCount === 1 or messageCount % 10 === 0)
         try {
           const userMsgs = (messages || []).filter(m => m.role === 'user');
           const messageCount = userMsgs.length + 1;
