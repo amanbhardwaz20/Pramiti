@@ -43,84 +43,41 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const handleAuthInitialization = async () => {
-      const hash = window.location.hash;
-      const search = window.location.search;
+    let isMounted = true;
 
-      // 1. Log incoming URL redirect errors if any
-      if (hash.includes('error=') || search.includes('error=')) {
-        const urlObj = new URL((window.location.href).replace('#', '?'));
-        const code = urlObj.searchParams.get('error_code') || urlObj.searchParams.get('error');
-        const desc = urlObj.searchParams.get('error_description') || 'No description provided';
-        console.warn('[OAuth Diagnostic] Redirect Error:', code, desc);
-        setOauthError({ code, desc, raw: window.location.href });
-      }
+    // 1. Log incoming URL redirect errors if any
+    const hash = window.location.hash;
+    const search = window.location.search;
+    if (hash.includes('error=') || search.includes('error=')) {
+      const urlObj = new URL((window.location.href).replace('#', '?'));
+      const code = urlObj.searchParams.get('error_code') || urlObj.searchParams.get('error');
+      const desc = urlObj.searchParams.get('error_description') || 'No description provided';
+      console.warn('[OAuth Diagnostic] Redirect Error:', code, desc);
+      setOauthError({ code, desc, raw: window.location.href });
+    }
 
-      // 2. Direct Instant JWT Parsing from OAuth Redirect Hash (#access_token=...)
-      if (hash && hash.includes('access_token=')) {
-        try {
-          const params = new URLSearchParams(hash.replace('#', '?'));
-          const accessToken = params.get('access_token');
-          const refreshToken = params.get('refresh_token');
-
-          if (accessToken) {
-            // Attempt Supabase setSession
-            if (refreshToken) {
-              await supabase.auth.setSession({
-                access_token: accessToken,
-                refresh_token: refreshToken
-              }).catch(e => console.warn('setSession notice:', e.message));
-            }
-
-            // Decode JWT directly to guarantee instant session entry without 401 blocking
-            const jwtUser = parseJwt(accessToken);
-            if (jwtUser && jwtUser.email) {
-              const isSuper = jwtUser.email === 'amankumarmishra341@gmail.com';
-              const authenticatedUser = {
-                id: jwtUser.sub || 'usr-' + Date.now(),
-                email: jwtUser.email,
-                user_metadata: jwtUser.user_metadata || { full_name: jwtUser.email.split('@')[0] },
-                role: isSuper ? 'super_admin' : 'user'
-              };
-
-              setUser(authenticatedUser);
-              setIsAuthenticated(true);
-              window.history.replaceState(null, '', window.location.pathname);
-              setLoading(false);
-              return;
-            }
-          }
-        } catch (e) {
-          console.warn('[OAuth Hash Token Parse Error]:', e);
-        }
-      }
-
-      // 3. Standard Active Session Check
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user) {
-          const userRole = session.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
-          setUser({ ...session.user, role: userRole });
-          setIsAuthenticated(true);
-        }
-      } catch (err) {
-        console.error('Session check error:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    handleAuthInitialization();
-
-    // 4. Real-time Subscription for Auth State Changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    // 2. Initial Active Session Check
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!isMounted) return;
       if (session?.user) {
         const userRole = session.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
         setUser({ ...session.user, role: userRole });
         setIsAuthenticated(true);
-        if (window.location.hash) {
-          window.history.replaceState(null, '', window.location.pathname);
-        }
+      }
+      setLoading(false);
+    }).catch(err => {
+      console.warn('Session check notice:', err);
+      if (isMounted) setLoading(false);
+    });
+
+    // 3. Real-time Subscription for Auth State Changes (Handles Google OAuth Redirects)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!isMounted) return;
+
+      if (session?.user) {
+        const userRole = session.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+        setUser({ ...session.user, role: userRole });
+        setIsAuthenticated(true);
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
         setDemoUser(null);
@@ -129,7 +86,10 @@ export default function App() {
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      subscription?.unsubscribe();
+    };
   }, []);
 
   const handleGoogleSignIn = async () => {
