@@ -10,6 +10,12 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
   const [error, setError] = useState(null);
   const abortControllerRef = useRef(null);
 
+  const activeThreadIdRef = useRef(activeThreadId);
+
+  useEffect(() => {
+    activeThreadIdRef.current = activeThreadId;
+  }, [activeThreadId]);
+
   // Stop streaming explicitly
   const stopStreaming = useCallback(() => {
     if (abortControllerRef.current) {
@@ -40,15 +46,15 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && isMounted) {
             setMessages(parsed);
+          } else if (isMounted) {
+            setMessages([]);
           }
-        } else {
+        } else if (isMounted) {
           setMessages([]);
         }
       } catch (e) {
         console.warn('Cached message read error:', e);
       }
-
-      if (!user?.id) return;
 
       try {
         const { data, error: dbErr } = await supabase
@@ -57,7 +63,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           .eq('thread_id', activeThreadId)
           .order('created_at', { ascending: true });
 
-        if (!dbErr && data && isMounted) {
+        if (!dbErr && data && data.length > 0 && isMounted) {
           const fetchedMsgs = data.map(m => ({
             id: m.id,
             role: m.role,
@@ -79,7 +85,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
 
   // Cache messages locally on every message change
   useEffect(() => {
-    if (activeThreadId && messages && messages.length > 0) {
+    if (activeThreadId && activeThreadId === activeThreadIdRef.current && messages && messages.length > 0) {
       try {
         localStorage.setItem(`pramiti_msgs_${activeThreadId}`, JSON.stringify(messages));
       } catch (e) {
@@ -202,6 +208,11 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
       // Supabase Persistence Sync
       if (user?.id && activeThreadId) {
         try {
+          await supabase.from('threads').upsert(
+            { id: activeThreadId, user_id: user.id, title: 'New Chat', updated_at: new Date().toISOString() },
+            { onConflict: 'id' }
+          );
+
           await supabase.from('messages').insert([
             {
               thread_id: activeThreadId,

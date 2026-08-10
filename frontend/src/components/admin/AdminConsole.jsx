@@ -78,13 +78,27 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
   const [activeSessions, setActiveSessions] = useState([]);
 
+  const getAuthHeaders = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      return {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      };
+    } catch (e) {
+      return { 'Content-Type': 'application/json' };
+    }
+  };
+
   const fetchTelemetry = async () => {
     setLoading(true);
     try {
+      const authHeaders = await getAuthHeaders();
       let fetchedUsers = [];
       let fetchedSessions = [];
 
-      const res = await fetch(`${API_BASE_URL}/api/admin/telemetry`);
+      const res = await fetch(`${API_BASE_URL}/api/admin/telemetry`, { headers: authHeaders });
       if (res.ok) {
         const data = await res.json();
         if (data.metrics) {
@@ -96,7 +110,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
         }
       }
 
-      const sessRes = await fetch(`${API_BASE_URL}/api/admin/active-sessions`);
+      const sessRes = await fetch(`${API_BASE_URL}/api/admin/active-sessions`, { headers: authHeaders });
       if (sessRes.ok) {
         const sessData = await sessRes.json();
         if (sessData.sessions && Array.isArray(sessData.sessions)) {
@@ -130,9 +144,10 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
     }
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE_URL}/api/admin/update-role`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ targetUserId: targetUser.id, targetEmail: targetUser.email, newRole })
       });
 
@@ -157,9 +172,10 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
     }
 
     try {
+      const authHeaders = await getAuthHeaders();
       await fetch(`${API_BASE_URL}/api/admin/delete-user`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ userId: targetUser.id, targetUserId: targetUser.id, targetEmail: targetUser.email })
       });
     } catch (e) {
