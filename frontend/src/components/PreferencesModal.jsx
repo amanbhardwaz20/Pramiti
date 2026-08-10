@@ -109,7 +109,7 @@ export default function PreferencesModal({ onClose, onSave }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/75 backdrop-blur-sm">
       <div
-        className="w-[92vw] max-w-lg mx-auto rounded-2xl p-4 sm:p-6 bg-[#161b22] border border-gray-800 shadow-2xl relative text-[#F8FAFC] flex flex-col max-h-[90vh]"
+        className="w-[92vw] max-w-lg max-h-[85vh] bg-[#161b22] border border-gray-800 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col overflow-y-auto relative text-[#F8FAFC]"
       >
         {/* Header & Close Button */}
         <div className="flex items-center justify-between border-b border-gray-800 pb-4 mb-4">
