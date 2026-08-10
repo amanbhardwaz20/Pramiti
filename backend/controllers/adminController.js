@@ -28,7 +28,7 @@ export async function getAdminTelemetry(req, res) {
         usersList = authData.users.map(u => ({
           id: u.id,
           email: u.email,
-          fullName: u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Aman Mishra',
+          fullName: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split('@')[0] : 'Platform User'),
           avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture || null,
           role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.user_metadata?.role || 'user'),
           createdAt: u.created_at,
@@ -43,8 +43,8 @@ export async function getAdminTelemetry(req, res) {
         totalUsersCount = count || dbProfiles.length;
         usersList = dbProfiles.map(u => ({
           id: u.id,
-          email: u.email || 'amankumarmishra341@gmail.com',
-          fullName: u.full_name || 'Aman Mishra',
+          email: u.email || 'user@example.com',
+          fullName: u.full_name || (u.email ? u.email.split('@')[0] : 'Platform User'),
           avatarUrl: u.avatar_url || null,
           role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.role || 'user'),
           createdAt: u.created_at || new Date().toISOString(),
