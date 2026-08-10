@@ -64,6 +64,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           .order('created_at', { ascending: true });
 
         if (!dbErr && data && data.length > 0 && isMounted) {
+          // Own thread: messages loaded via RLS-permitted anon client
           const fetchedMsgs = data.map(m => ({
             id: m.id,
             role: m.role,
@@ -72,18 +73,19 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           setMessages(fetchedMsgs);
           localStorage.setItem(`pramiti_msgs_${activeThreadId}`, JSON.stringify(fetchedMsgs));
         } else if (isMounted && activeThreadId) {
+          // Anon client returned empty OR RLS-denied (other user's thread) -> try backend Service Role
           try {
             const { data: { session } } = await supabase.auth.getSession();
             const token = session?.access_token;
             if (token) {
-              const adminRes = await fetch(`${API_BASE_URL}/api/admin/thread-messages?threadId=${activeThreadId}`, {
+              const adminRes = await fetch(`${API_BASE_URL}/api/admin/thread-messages?threadId=${encodeURIComponent(activeThreadId)}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
               });
               if (adminRes.ok) {
                 const adminData = await adminRes.json();
                 if (adminData.messages && Array.isArray(adminData.messages) && adminData.messages.length > 0 && isMounted) {
                   const adminMsgs = adminData.messages.map(m => ({
-                    id: m.id,
+                    id: m.id || `msg-${Math.random()}`,
                     role: m.role,
                     content: m.content
                   }));
@@ -93,18 +95,48 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
                     {
                       id: `inspect-notice-${activeThreadId}`,
                       role: 'assistant',
-                      content: `🔒 **Super Admin Inspection Mode**\n\nInspect Session loaded for Thread ID: \`${activeThreadId}\`.\nNo previous text messages recorded for this session.`
+                      content: `🔒 **Super Admin Inspection Mode**\n\nLoaded Thread: \`${activeThreadId}\`\n\n⚠️ No messages found in the database for this thread.\n\nThis can happen if:\n- The user hasn't sent any messages yet\n- Messages were saved in an older session before server-side persistence was enabled\n\nNew conversations are automatically persisted in real-time.`
+                    }
+                  ]);
+                }
+              } else {
+                const errText = await adminRes.text().catch(() => 'Unknown error');
+                console.warn('[useChatStream] Admin inspection response error:', adminRes.status, errText);
+                if (isMounted) {
+                  setMessages([
+                    {
+                      id: `inspect-error-${activeThreadId}`,
+                      role: 'assistant',
+                      content: `🔒 **Super Admin Inspection Mode**\n\n⚠️ Could not load messages (HTTP ${adminRes.status}).\n\nThread ID: \`${activeThreadId}\``
                     }
                   ]);
                 }
               }
             }
           } catch (admErr) {
-            console.warn('Admin inspection fetch warning:', admErr);
+            console.warn('[useChatStream] Admin inspection fetch warning:', admErr.message);
           }
         }
       } catch (err) {
-        console.warn('Supabase message load error:', err);
+        // Even on DB error, try the admin endpoint as a fallback
+        console.warn('[useChatStream] Supabase message load error, attempting admin fallback:', err.message);
+        if (isMounted && activeThreadId) {
+          try {
+            const { data: { session } } = await supabase.auth.getSession();
+            const token = session?.access_token;
+            if (token) {
+              const adminRes = await fetch(`${API_BASE_URL}/api/admin/thread-messages?threadId=${encodeURIComponent(activeThreadId)}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+              });
+              if (adminRes.ok) {
+                const adminData = await adminRes.json();
+                if (adminData.messages && Array.isArray(adminData.messages) && adminData.messages.length > 0 && isMounted) {
+                  setMessages(adminData.messages.map(m => ({ id: m.id || `m-${Math.random()}`, role: m.role, content: m.content })));
+                }
+              }
+            }
+          } catch (_) {}
+        }
       }
     }
 
@@ -239,8 +271,35 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
         }
       }
 
-      // Message persistence is handled server-side by chatController.js using Service Role credentials
-      // This ensures messages are stored with proper user_id and are accessible via admin inspection endpoints
+      // Client-side message persistence (anon key satisfies RLS INSERT policy, backend Service Role reads for inspection)
+      if (user?.id && activeThreadId) {
+        try {
+          // Ensure thread exists first
+          const { error: threadErr } = await supabase.from('threads').upsert(
+            { id: activeThreadId, user_id: user.id, updated_at: new Date().toISOString() },
+            { onConflict: 'id', ignoreDuplicates: false }
+          );
+
+          if (!threadErr) {
+            await supabase.from('messages').insert([
+              {
+                thread_id: activeThreadId,
+                user_id: user.id,
+                role: 'user',
+                content: formattedPrompt || promptText
+              },
+              {
+                thread_id: activeThreadId,
+                user_id: user.id,
+                role: 'assistant',
+                content: accumulatedText
+              }
+            ]);
+          }
+        } catch (dbErr) {
+          console.warn('[useChatStream] Message persistence notice:', dbErr.message);
+        }
+      }
     } catch (err) {
       if (err.name === 'AbortError') {
         console.log('Stream stopped by user.');
