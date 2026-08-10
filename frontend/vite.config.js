@@ -48,16 +48,8 @@ export default defineConfig({
     })
   ],
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-markdown': ['react-markdown', 'remark-gfm'],
-          'vendor-icons': ['lucide-react'],
-          'vendor-supabase': ['@supabase/supabase-js']
-        }
-      }
-    }
+    target: 'esnext',
+    chunkSizeWarningLimit: 1500
   },
   server: {
     port: 5173,
