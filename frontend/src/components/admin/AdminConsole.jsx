@@ -243,11 +243,11 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-[#0d1117] overflow-y-auto p-4 sm:p-6 lg:p-8 text-[#F8FAFC] font-sans relative">
+    <div className="w-full h-full flex flex-col bg-[var(--bg-root)] overflow-y-auto p-4 sm:p-6 lg:p-8 text-white font-sans relative">
       {/* Delete User Confirmation Modal */}
       {deleteModalUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#161b22] border border-rose-500/40 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-[var(--bg-card)] border border-rose-500/40 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-400">
               <AlertTriangle className="w-6 h-6 flex-shrink-0" />
               <h3 className="font-bold text-lg text-white">Confirm User Deletion</h3>
@@ -259,7 +259,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
               <button
                 type="button"
                 onClick={() => setDeleteModalUser(null)}
-                className="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold transition-colors cursor-pointer min-h-[44px]"
+                className="px-4 py-2 rounded-xl bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--secondary-text)] border border-[var(--border-color)] text-xs font-semibold transition-colors cursor-pointer min-h-[44px]"
               >
                 Cancel
               </button>
@@ -277,7 +277,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
       {/* Toast Notification Popup */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#1E293B] border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
+        <div className="fixed bottom-6 right-6 z-50 bg-[var(--secondary-bg)] border border-[var(--border-color)] text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
           <Check className="w-4 h-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
@@ -390,38 +390,38 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
           {/* Metric Cards Grid (4 Columns) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             {/* Total Users Card */}
-            <div className="bg-[#161b22] border border-gray-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg flex flex-col justify-between">
               <div className="flex items-center justify-between text-gray-400 text-xs mb-3">
                 <span className="font-semibold uppercase tracking-wider">Total Users</span>
-                <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] flex items-center justify-center">
                   <Users className="w-4 h-4" />
                 </div>
               </div>
               <div className="text-2xl font-bold text-white tracking-tight">{metrics.totalUsers} Registered User</div>
-              <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-2">
+              <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-2 font-mono">
                 <span>● Live authenticated session</span>
               </div>
             </div>
 
             {/* Total Prompts Card */}
-            <div className="bg-[#161b22] border border-gray-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg flex flex-col justify-between">
               <div className="flex items-center justify-between text-gray-400 text-xs mb-3">
                 <span className="font-semibold uppercase tracking-wider">Total Prompts</span>
-                <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] flex items-center justify-center">
                   <MessageSquare className="w-4 h-4" />
                 </div>
               </div>
               <div className="text-2xl font-bold text-white tracking-tight">{metrics.totalPromptRequests.toLocaleString()} Prompts</div>
-              <div className="text-[11px] text-purple-400 flex items-center gap-1 mt-2">
+              <div className="text-[11px] text-[var(--badge-text)] flex items-center gap-1 mt-2 font-mono">
                 <span>⚡ Processed across models</span>
               </div>
             </div>
 
             {/* Active Model Route Card */}
-            <div className="bg-[#161b22] border border-gray-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg flex flex-col justify-between">
               <div className="flex items-center justify-between text-gray-400 text-xs mb-3">
                 <span className="font-semibold uppercase tracking-wider">Active Model Route</span>
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] flex items-center justify-center">
                   <Cpu className="w-4 h-4" />
                 </div>
               </div>
@@ -432,10 +432,10 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
             </div>
 
             {/* System Health Card */}
-            <div className="bg-[#161b22] border border-gray-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg flex flex-col justify-between">
               <div className="flex items-center justify-between text-gray-400 text-xs mb-3">
                 <span className="font-semibold uppercase tracking-wider">System Health</span>
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] flex items-center justify-center">
                   <Database className="w-4 h-4" />
                 </div>
               </div>
@@ -447,7 +447,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
           </div>
 
           {/* Provider Health Status Table */}
-          <div className="bg-[#161b22] border border-gray-800 rounded-2xl p-5 shadow-lg">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg">
             <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
               <Activity className="w-4 h-4 text-emerald-400" />
               <span>Provider Health Status & Latency Monitoring</span>
@@ -455,7 +455,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left text-gray-300">
-                <thead className="bg-[#1E293B]/80 text-gray-200 uppercase font-semibold text-[10px] tracking-wider border-b border-gray-800">
+                <thead className="bg-[var(--secondary-bg)] text-gray-200 uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--border-color)]">
                   <tr>
                     <th className="px-4 py-3">Provider / Service</th>
                     <th className="px-4 py-3">System Status</th>
@@ -463,9 +463,9 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                     <th className="px-4 py-3 text-right">API Key Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-800/60">
+                <tbody className="divide-y divide-[var(--border-color)]">
                   {healthStatus.map((item, i) => (
-                    <tr key={i} className="hover:bg-[#1E293B]/30 transition-colors">
+                    <tr key={i} className="hover:bg-[var(--secondary-bg)]/50 transition-colors">
                       <td className="px-4 py-3.5 font-semibold text-white flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                         <span>{item.provider}</span>
@@ -477,8 +477,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                       </td>
                       <td className="px-4 py-3.5 font-mono text-gray-300">{item.latencyMs} ms</td>
                       <td className="px-4 py-3.5 text-right">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 text-[11px] font-medium">
-                          <Key className="w-3 h-3 text-indigo-400" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] text-[11px] font-medium">
+                          <Key className="w-3 h-3 text-[var(--badge-text)]" />
                           <span>{item.apiKeyStatus}</span>
                         </span>
                       </td>
@@ -493,23 +493,23 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
       {/* TAB 2: USER MANAGEMENT */}
       {activeTab === 'users' && (
-        <div className="bg-[#161b22] border border-gray-800 rounded-2xl p-5 shadow-lg space-y-4">
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Users className="w-4 h-4 text-indigo-400" />
+                <Users className="w-4 h-4 text-gray-300" />
                 <span>User Directory & Permission Control</span>
               </h3>
               <p className="text-xs text-gray-400">View registered platform users, copy user IDs, promote/demote roles, or delete users</p>
             </div>
-            <span className="text-xs font-mono px-3 py-1 bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 rounded-xl">
+            <span className="text-xs font-mono px-3 py-1 bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] rounded-xl font-bold">
               Total Users: {userList.length}
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto rounded-xl border border-gray-800 bg-[#161b22]/50">
+          <div className="w-full overflow-x-auto rounded-xl border border-[var(--border-color)] bg-[var(--secondary-bg)]">
             <table className="min-w-[700px] w-full text-left text-sm text-gray-300">
-              <thead className="bg-[#1E293B]/80 text-gray-200 uppercase font-semibold text-[10px] tracking-wider border-b border-gray-800">
+              <thead className="bg-[var(--bg-card)] text-gray-200 uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--border-color)]">
                 <tr>
                   <th className="px-4 py-3">User & Email</th>
                   <th className="px-4 py-3">Role Badge</th>
@@ -518,18 +518,18 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                   <th className="px-4 py-3 text-right">Action Controls</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-800/60">
+              <tbody className="divide-y divide-[var(--border-color)]">
                 {userList.map(u => {
                   const isSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
                   const isAdmin = u.role === 'admin' || u.role === 'Admin';
                   const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : (u.name ? u.name.split(' ').map(n => n[0]).join('').toUpperCase() : 'AM');
 
                   return (
-                    <tr key={u.id} className="hover:bg-[#1E293B]/30 transition-colors">
+                    <tr key={u.id} className="hover:bg-[var(--bg-card)] transition-colors">
                       <td className="py-3 px-4 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xs text-white shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center font-bold text-xs shrink-0">
                           {u.avatarUrl || u.avatar ? (
-                            <img src={u.avatarUrl || u.avatar} alt={u.fullName || u.name} className="w-full h-full rounded-full" />
+                            <img src={u.avatarUrl || u.avatar} alt={u.fullName || u.name} className="w-full h-full rounded-full object-cover" />
                           ) : (
                             initials
                           )}
@@ -542,8 +542,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         {isSuperAdmin ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/40 shadow-sm">
-                            <Lock className="w-3 h-3 text-amber-400" />
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)] font-bold text-[10px] border border-[var(--badge-border)] shadow-sm">
+                            <Lock className="w-3 h-3 text-[var(--badge-text)]" />
                             🔒 Protected Super Admin
                           </span>
                         ) : isAdmin ? (
@@ -552,7 +552,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                             Admin
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-300 text-[10px] border border-gray-700 font-medium">
+                          <span className="px-2.5 py-1 rounded-full bg-[var(--secondary-bg)] text-[var(--secondary-text)] text-[10px] border border-[var(--border-color)] font-medium">
                             User
                           </span>
                         )}
@@ -584,14 +584,14 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                             <button
                               type="button"
                               disabled
-                              className="px-3 py-1.5 rounded-lg bg-gray-800 text-gray-500 border border-gray-700/60 text-xs font-semibold opacity-50 cursor-not-allowed"
+                              className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] text-gray-500 border border-[var(--border-color)] text-xs font-semibold opacity-50 cursor-not-allowed"
                             >
                               Immutable
                             </button>
                             <button
                               type="button"
                               onClick={() => handleCopyUserId(u.id)}
-                              className="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 min-h-[36px]"
+                              className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--secondary-text)] border border-[var(--border-color)] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 min-h-[36px]"
                             >
                               <Copy className="w-3.5 h-3.5" />
                               <span>{copiedId ? 'Copied!' : 'Copy ID'}</span>
@@ -609,7 +609,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                                   showToast(`No active chat session found for ${u.email}`);
                                 }
                               }}
-                              className="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer min-h-[36px]"
+                              className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--badge-text)] border border-[var(--border-color)] text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer min-h-[36px]"
                               title="Inspect user active session in read-only mode"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -618,7 +618,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                             <button
                               type="button"
                               onClick={() => handleUpdateRole(u, isAdmin ? 'user' : 'admin')}
-                              className="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition-colors cursor-pointer min-h-[36px]"
+                              className="px-3 py-1.5 rounded-lg bg-[var(--badge-bg)] hover:bg-gray-800 text-[var(--badge-text)] border border-[var(--badge-border)] text-xs font-semibold transition-colors cursor-pointer min-h-[36px]"
                             >
                               {isAdmin ? 'Demote to User' : 'Promote to Admin'}
                             </button>
@@ -645,17 +645,17 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
       {/* TAB 3: LIVE INSPECTOR */}
       {activeTab === 'inspector' && (
-        <div className="bg-[#161b22] border border-gray-800 rounded-2xl p-5 shadow-lg space-y-6">
+        <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 shadow-lg space-y-6">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Server className="w-4 h-4 text-purple-400" />
+                <Server className="w-4 h-4 text-gray-300" />
                 <span>Live Active User Chat Sessions & Telemetry Inspector</span>
               </h3>
               <p className="text-xs text-gray-400">Inspecting active chat sessions across all registered users directly from Supabase</p>
             </div>
-            <span className="text-xs font-mono px-3 py-1 bg-purple-500/10 text-purple-300 border border-purple-500/30 rounded-xl flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-purple-400 animate-ping" />
+            <span className="text-xs font-mono px-3 py-1 bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] rounded-xl flex items-center gap-1.5 font-bold">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>Real-Time Sync Active</span>
             </span>
           </div>
@@ -663,18 +663,18 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
           {/* Active Real User Chat Sessions List */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-indigo-400" />
-              <span>Active User Sessions ({activeSessions.length > 0 ? activeSessions.length : 1})</span>
+              <MessageSquare className="w-4 h-4 text-gray-300" />
+              <span>Active User Sessions ({activeSessions.length})</span>
             </h4>
 
             {activeSessions.length > 0 ? (
               <div className="space-y-3 font-sans text-xs">
                 {activeSessions.map(sess => (
-                  <div key={sess.threadId} className="p-4 bg-[#0d1117] border border-gray-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+                  <div key={sess.threadId} className="p-4 bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xs text-white shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center font-bold text-xs shrink-0">
                         {sess.avatarUrl ? (
-                          <img src={sess.avatarUrl} alt={sess.userName} className="w-full h-full rounded-full" />
+                          <img src={sess.avatarUrl} alt={sess.userName} className="w-full h-full rounded-full object-cover" />
                         ) : (
                           sess.userName?.[0]?.toUpperCase() || 'A'
                         )}
@@ -685,7 +685,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                           <span className="text-xs text-gray-400 font-mono font-normal">({sess.userEmail})</span>
                         </div>
                         <div className="text-xs text-gray-300 font-medium mt-0.5 flex items-center gap-1.5">
-                          <MessageSquare className="w-3.5 h-3.5 text-indigo-400" />
+                          <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
                           <span>Session: {sess.title}</span>
                         </div>
                       </div>
@@ -698,7 +698,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                       <button
                         type="button"
                         onClick={() => onInspectChat && onInspectChat(sess.threadId)}
-                        className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white border border-purple-500/40 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px] shadow-md"
+                        className="px-3.5 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px] shadow-md"
                         title="Inspect active user session in read-only mode"
                       >
                         <Eye className="w-4 h-4" />
@@ -709,23 +709,23 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                 ))}
               </div>
             ) : (
-              <div className="p-4 bg-[#0d1117] border border-gray-800 rounded-xl flex items-center justify-between font-sans text-xs">
+              <div className="p-4 bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl flex items-center justify-between font-sans text-xs text-gray-300">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xs text-white shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center font-bold text-xs shrink-0">
                     AM
                   </div>
                   <div>
                     <div className="text-white font-bold text-sm">Aman Mishra <span className="text-xs text-gray-400 font-mono font-normal">(amankumarmishra341@gmail.com)</span></div>
-                    <div className="text-xs text-gray-300 font-medium mt-0.5">Session: Workspace Shell Session</div>
+                    <div className="text-xs text-gray-400 font-medium mt-0.5">No separate user sessions active right now</div>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => onInspectChat && onInspectChat(null)}
-                  className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white border border-purple-500/40 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px] shadow-md"
+                  onClick={() => showToast('No active user chat session found to inspect.')}
+                  className="px-3.5 py-2 rounded-xl bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--secondary-text)] border border-[var(--border-color)] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px]"
                 >
                   <Eye className="w-4 h-4" />
-                  <span>Inspect Session</span>
+                  <span>No Active Session</span>
                 </button>
               </div>
             )}
