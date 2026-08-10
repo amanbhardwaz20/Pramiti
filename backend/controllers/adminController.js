@@ -316,6 +316,40 @@ export async function updateRole(req, res) {
   }
 }
 
+export async function getAdminThreadMessages(req, res) {
+  const { threadId } = req.query || {};
+  if (!threadId) {
+    return res.status(400).json({ success: false, error: 'threadId query parameter is required.' });
+  }
+
+  try {
+    const { data: msgs, error } = await supabase
+      .from('messages')
+      .select('id, role, content, created_at, user_id')
+      .eq('thread_id', threadId)
+      .order('created_at', { ascending: true });
+
+    if (!error && msgs && msgs.length > 0) {
+      return res.status(200).json({
+        success: true,
+        messages: msgs.map(m => ({
+          id: m.id,
+          role: m.role,
+          content: m.content,
+          createdAt: m.created_at
+        }))
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      messages: []
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+}
+
 export async function deleteUser(req, res) {
   const { userId, targetUserId, targetEmail } = req.body || {};
   const idToDelete = userId || targetUserId;
@@ -329,18 +363,25 @@ export async function deleteUser(req, res) {
 
   try {
     if (supabase && supabase.auth && supabase.auth.admin && idToDelete) {
+      try {
+        await supabase.auth.admin.signOut(idToDelete, 'global');
+      } catch (soErr) {
+        console.warn('[Admin DeleteUser] Global signout notice:', soErr.message);
+      }
+
       const { error: authErr } = await supabase.auth.admin.deleteUser(idToDelete);
       if (authErr) console.warn('[Admin DeleteUser] Auth delete warning:', authErr.message);
     }
 
     if (idToDelete) {
+      await supabase.from('messages').delete().eq('user_id', idToDelete);
       await supabase.from('threads').delete().eq('user_id', idToDelete);
       await supabase.from('profiles').delete().eq('id', idToDelete);
     }
 
     return res.status(200).json({
       success: true,
-      message: 'User deleted permanently'
+      message: 'User account, sessions, and database records permanently revoked and deleted.'
     });
   } catch (err) {
     return res.status(500).json({

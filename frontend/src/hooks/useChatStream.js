@@ -71,6 +71,29 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           }));
           setMessages(fetchedMsgs);
           localStorage.setItem(`pramiti_msgs_${activeThreadId}`, JSON.stringify(fetchedMsgs));
+        } else if (isMounted && activeThreadId) {
+          try {
+            const { data: { session } } = await supabase.auth.getSession();
+            const token = session?.access_token;
+            if (token) {
+              const adminRes = await fetch(`${API_BASE_URL}/api/admin/thread-messages?threadId=${activeThreadId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+              });
+              if (adminRes.ok) {
+                const adminData = await adminRes.json();
+                if (adminData.messages && Array.isArray(adminData.messages) && adminData.messages.length > 0 && isMounted) {
+                  const adminMsgs = adminData.messages.map(m => ({
+                    id: m.id,
+                    role: m.role,
+                    content: m.content
+                  }));
+                  setMessages(adminMsgs);
+                }
+              }
+            }
+          } catch (admErr) {
+            console.warn('Admin inspection fetch warning:', admErr);
+          }
         }
       } catch (err) {
         console.warn('Supabase message load error:', err);
