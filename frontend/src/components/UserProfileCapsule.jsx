@@ -21,6 +21,13 @@ export default function UserProfileCapsule({ user, onLogout, onModalOpenChange }
   // Click-outside listener to automatically dismiss profile popover
   useEffect(() => {
     const handleClickOutside = (event) => {
+      if (
+        event.target.closest('[role="dialog"]') ||
+        event.target.closest('.fixed.inset-0') ||
+        event.target.closest('.fixed.z-\\[100\\]')
+      ) {
+        return;
+      }
       if (capsuleRef.current && !capsuleRef.current.contains(event.target)) {
         setIsOpen(false);
       }

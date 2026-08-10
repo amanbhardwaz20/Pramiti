@@ -108,8 +108,18 @@ export default function PreferencesModal({ onClose, onSave }) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="workspace-config-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && onClose) onClose();
+      }}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+    >
       <div
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl max-h-[90vh] bg-[#161b22] border border-gray-700/80 rounded-2xl p-6 shadow-2xl overflow-y-auto flex flex-col text-[#F8FAFC]"
       >
         {/* Header & Close Button */}

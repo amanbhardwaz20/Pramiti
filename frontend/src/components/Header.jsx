@@ -26,6 +26,13 @@ export default function Header({
 
   useEffect(() => {
     const handleClickOutside = (e) => {
+      if (
+        e.target.closest('[role="dialog"]') ||
+        e.target.closest('.fixed.inset-0') ||
+        e.target.closest('.fixed.z-\\[100\\]')
+      ) {
+        return;
+      }
       if (personaRef.current && !personaRef.current.contains(e.target)) {
         setPersonaOpen(false);
       }

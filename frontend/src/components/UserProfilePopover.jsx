@@ -111,8 +111,19 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
 
       {/* Other Info Modals */}
       {activeModal && activeModal !== 'admin' && activeModal !== 'settings' && createPortal(
-        <div className="fixed inset-0 bg-[#090D16]/80 backdrop-blur-md z-[100] flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-[#111827] border border-[#334155] shadow-2xl p-6 relative text-[#F8FAFC]">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) handleCloseModal();
+          }}
+          className="fixed inset-0 bg-[#090D16]/80 backdrop-blur-md z-[100] flex items-center justify-center p-4"
+        >
+          <div
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-[#111827] border border-[#334155] shadow-2xl p-6 relative text-[#F8FAFC]"
+          >
             <button
               onClick={handleCloseModal}
               className="absolute top-4 right-4 text-[#94A3B8] hover:text-white p-1 rounded-lg hover:bg-[#1E293B] cursor-pointer"
