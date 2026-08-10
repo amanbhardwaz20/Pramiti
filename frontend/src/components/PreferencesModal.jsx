@@ -120,17 +120,17 @@ export default function PreferencesModal({ onClose, onSave }) {
       <div
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] bg-[#161b22] border border-gray-700/80 rounded-2xl p-6 shadow-2xl overflow-y-auto flex flex-col text-[#F8FAFC]"
+        className="w-full max-w-2xl max-h-[90vh] bg-white border border-[#D82B6B]/30 rounded-2xl p-6 shadow-2xl overflow-y-auto flex flex-col text-[#1F2937]"
       >
         {/* Header & Close Button */}
-        <div className="flex items-center justify-between border-b border-gray-800 pb-4 mb-4">
+        <div className="flex items-center justify-between border-b border-[#FDE8E8] pb-4 mb-4">
           <div className="flex items-center gap-2">
-            <Settings className="w-5 h-5 text-[#818CF8]" />
-            <h3 className="font-bold text-lg text-white">Workspace Configuration</h3>
+            <Settings className="w-5 h-5 text-[#9E0047]" />
+            <h3 className="font-bold text-lg text-[#1F2937]">Workspace Configuration</h3>
           </div>
           <button
             onClick={onClose}
-            className="text-[#94A3B8] hover:text-white p-1.5 rounded-lg hover:bg-[#1E293B] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="text-gray-400 hover:text-[#9E0047] p-1.5 rounded-lg hover:bg-[#FFF5F5] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close configuration modal"
           >
             <X className="w-5 h-5" />
@@ -138,13 +138,13 @@ export default function PreferencesModal({ onClose, onSave }) {
         </div>
 
         {/* Tab Navigation Bar */}
-        <div className="flex items-center gap-1 bg-[#1E293B]/70 p-1 rounded-xl border border-gray-800 mb-5">
+        <div className="flex items-center gap-1 bg-[#FFF5F5] p-1 rounded-xl border border-[#FDE8E8] mb-5">
           <button
             onClick={() => setActiveTab('settings')}
             className={`flex-1 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] ${
               activeTab === 'settings'
-                ? 'bg-[#6366F1] text-white shadow-md shadow-[#6366F1]/20'
-                : 'text-[#CBD5E1] hover:text-white hover:bg-[#1E293B]'
+                ? 'bg-[#9E0047] text-white shadow-md shadow-[#9E0047]/20'
+                : 'text-[#1F2937] hover:text-[#9E0047] hover:bg-[#FDE8E8]'
             }`}
           >
             <Cpu className="w-4 h-4" />
@@ -155,8 +155,8 @@ export default function PreferencesModal({ onClose, onSave }) {
             onClick={() => setActiveTab('preferences')}
             className={`flex-1 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] ${
               activeTab === 'preferences'
-                ? 'bg-[#6366F1] text-white shadow-md shadow-[#6366F1]/20'
-                : 'text-[#CBD5E1] hover:text-white hover:bg-[#1E293B]'
+                ? 'bg-[#9E0047] text-white shadow-md shadow-[#9E0047]/20'
+                : 'text-[#1F2937] hover:text-[#9E0047] hover:bg-[#FDE8E8]'
             }`}
           >
             <Sliders className="w-4 h-4" />
@@ -171,19 +171,17 @@ export default function PreferencesModal({ onClose, onSave }) {
             <div className="space-y-4">
               {/* Default AI Model Selector */}
               <div>
-                <label className="block text-[#CBD5E1] mb-2 font-medium flex items-center gap-1.5">
-                  <Cpu className="w-4 h-4 text-[#10B981]" />
+                <label className="block text-[#1F2937] mb-2 font-medium flex items-center gap-1.5">
+                  <Cpu className="w-4 h-4 text-[#9E0047]" />
                   <span>Default AI Model</span>
                 </label>
                 <select
                   value={defaultModel}
                   onChange={(e) => setDefaultModel(e.target.value)}
-                  className="w-full min-w-0 text-sm py-2.5 px-4 min-h-[44px] bg-[#1E293B] border border-gray-800 rounded-xl text-white focus:outline-none focus:border-[#6366F1] font-medium cursor-pointer"
+                  className="w-full p-3 rounded-xl bg-[#FFF5F5] border border-[#FDE8E8] text-[#1F2937] text-xs sm:text-sm focus:border-[#9E0047] outline-none transition-colors"
                 >
-                  <option value="meta-llama/llama-3.3-70b-instruct">Groq: Llama-3.3 70B (Default)</option>
-                  <option value="google/gemini-1.5-pro">Gemini 1.5 Pro (Multimodal)</option>
-                  <option value="openrouter/auto">OpenRouter: Auto Routing</option>
-                  <option value="google/gemini-2.0-flash-001">Google: Gemini 2.0 Flash</option>
+                  <option value="meta-llama/llama-3.3-70b-instruct">Groq: Llama 3.3 70B (Fast & High Intelligence)</option>
+                  <option value="google/gemini-2.0-flash-001">Gemini: Flash 2.0 (Ultra Fast)</option>
                   <option value="mistralai/mistral-7b-instruct:free">Mistral: 7B Free</option>
                 </select>
               </div>

@@ -53,32 +53,32 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
 
           {/* Assistant Content Block */}
           <div className="flex-1 min-w-0 max-w-full">
-            <div className="bg-transparent border border-[#334155]/60 text-[#F8FAFC] rounded-2xl p-4 text-sm leading-relaxed shadow-sm rounded-tl-none">
+            <div className="bg-[#FFF5F5] border border-[#FDE8E8] text-[#1F2937] rounded-2xl p-4 text-sm leading-relaxed shadow-sm rounded-tl-none">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
                   strong: ({ node, ...props }) => (
-                    <strong className="font-semibold text-white" {...props} />
+                    <strong className="font-semibold text-[#9E0047]" {...props} />
                   ),
                   p: ({ node, ...props }) => (
-                    <p className="mb-2 last:mb-0 leading-relaxed text-[#F8FAFC]" {...props} />
+                    <p className="mb-2 last:mb-0 leading-relaxed text-[#1F2937]" {...props} />
                   ),
                   ul: ({ node, ...props }) => (
-                    <ul className="list-disc list-inside space-y-1 my-2 text-[#CBD5E1]" {...props} />
+                    <ul className="list-disc list-inside space-y-1 my-2 text-[#1F2937]" {...props} />
                   ),
                   ol: ({ node, ...props }) => (
-                    <ol className="list-decimal list-inside space-y-1 my-2 text-[#CBD5E1]" {...props} />
+                    <ol className="list-decimal list-inside space-y-1 my-2 text-[#1F2937]" {...props} />
                   ),
                   table: ({ node, ...props }) => (
-                    <div className="overflow-x-auto my-3 rounded-xl border border-[#334155]">
-                      <table className="w-full text-xs text-left text-[#CBD5E1]" {...props} />
+                    <div className="overflow-x-auto my-3 rounded-xl border border-[#FDE8E8]">
+                      <table className="w-full text-xs text-left text-[#1F2937]" {...props} />
                     </div>
                   ),
                   th: ({ node, ...props }) => (
-                    <th className="bg-[#1E293B] px-3 py-2 border-b border-[#334155] font-semibold text-white" {...props} />
+                    <th className="bg-[#FDE8E8] px-3 py-2 border-b border-[#D82B6B]/30 font-semibold text-[#9E0047]" {...props} />
                   ),
                   td: ({ node, ...props }) => (
-                    <td className="px-3 py-2 border-b border-[#334155]/40" {...props} />
+                    <td className="px-3 py-2 border-b border-[#FDE8E8]" {...props} />
                   ),
                   code({ node, inline, className, children, ...props }) {
                     const match = /language-(\w+)/.exec(className || '');
@@ -89,7 +89,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                     if (inline) {
                       return (
                         <code
-                          className="bg-[#1E293B] text-[#818CF8] px-1.5 py-0.5 rounded font-mono text-xs"
+                          className="bg-[#FDE8E8] text-[#9E0047] px-1.5 py-0.5 rounded font-mono text-xs font-semibold"
                           {...props}
                         >
                           {children}
@@ -98,10 +98,10 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                     }
 
                     return (
-                      <div className="my-3 rounded-xl bg-[#090D16] border border-[#334155] overflow-hidden shadow-xl">
+                      <div className="my-3 rounded-xl bg-[#1F2937] border border-[#D82B6B]/30 overflow-hidden shadow-xl text-white">
                         {/* Code Header Bar */}
-                        <div className="bg-[#1E293B] border-b border-[#334155] px-4 py-2 flex justify-between items-center text-xs font-mono text-[#CBD5E1]">
-                          <span className="text-[#818CF8] font-semibold uppercase text-[11px]">
+                        <div className="bg-[#111827] border-b border-gray-800 px-4 py-2 flex justify-between items-center text-xs font-mono text-gray-200">
+                          <span className="text-[#D82B6B] font-semibold uppercase text-[11px]">
                             {lang || 'code'}
                           </span>
 
@@ -110,23 +110,23 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                             {isPreviewable(lang) && (
                               <button
                                 onClick={() => setPreviewData({ code: rawCode, language: lang })}
-                                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#6366F1]/20 hover:bg-[#6366F1]/40 text-[#818CF8] hover:text-white transition-colors text-[11px] font-sans font-medium cursor-pointer"
+                                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#9E0047]/30 hover:bg-[#9E0047]/60 text-rose-200 hover:text-white transition-colors text-[11px] font-sans font-medium cursor-pointer"
                                 title="Run Live Code Sandbox Preview"
                               >
-                                <Play className="w-3 h-3 text-[#10B981]" />
+                                <Play className="w-3 h-3 text-emerald-400" />
                                 <span>Preview</span>
                               </button>
                             )}
 
-                            {/* Copy Code Button */}
                             <button
                               onClick={() => handleCopyCode(rawCode, codeId)}
-                              className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-[#334155] text-[#CBD5E1] hover:text-white transition-colors text-[11px] font-sans cursor-pointer"
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white transition-colors text-[11px] font-sans cursor-pointer"
+                              title="Copy code snippet"
                             >
                               {copiedCodeId === codeId ? (
                                 <>
-                                  <Check className="w-3 h-3 text-[#10B981]" />
-                                  <span className="text-[#10B981]">Copied!</span>
+                                  <Check className="w-3 h-3 text-emerald-400" />
+                                  <span className="text-emerald-400">Copied!</span>
                                 </>
                               ) : (
                                 <>
@@ -139,7 +139,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                         </div>
 
                         {/* Code Container */}
-                        <pre className="p-4 font-mono text-xs leading-relaxed overflow-x-auto text-[#F8FAFC] bg-[#090D16]">
+                        <pre className="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-gray-100 leading-relaxed bg-[#111827]/90">
                           <code>{rawCode}</code>
                         </pre>
                       </div>
@@ -149,65 +149,39 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
               >
                 {message.content}
               </ReactMarkdown>
-
-              {isStreaming && (
-                <span className="inline-block w-2 h-4 ml-1 bg-[#818CF8] animate-pulse align-middle" />
-              )}
             </div>
 
-            {/* Assistant Response Action Toolbar */}
-            <div className="flex items-center gap-1.5 mt-2 text-xs text-[#CBD5E1]">
+            {/* Response Footer Actions */}
+            <div className="flex items-center gap-2 mt-2 px-1 text-xs text-gray-500">
               <button
                 onClick={handleCopyText}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
-                title="Copy response text"
+                className="flex items-center gap-1 hover:text-[#9E0047] transition-colors cursor-pointer py-1 px-2 rounded hover:bg-[#FDE8E8]"
+                title="Copy entire response"
               >
-                {copiedText ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedText ? 'Copied' : 'Copy'}</span>
               </button>
 
               {onRegenerate && (
                 <button
                   onClick={onRegenerate}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
-                  title="Regenerate response"
+                  className="flex items-center gap-1 hover:text-[#9E0047] transition-colors cursor-pointer py-1 px-2 rounded hover:bg-[#FDE8E8]"
+                  title="Regenerate AI Response"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Retry</span>
                 </button>
               )}
-
-              <div className="w-px h-3 bg-[#334155] mx-1" />
-
-              <button
-                onClick={() => setFeedback(feedback === 'like' ? null : 'like')}
-                className={`p-1.5 rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer ${
-                  feedback === 'like' ? 'text-[#10B981]' : 'text-[#CBD5E1] hover:text-white'
-                }`}
-                title="Good response"
-              >
-                <ThumbsUp className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                onClick={() => setFeedback(feedback === 'dislike' ? null : 'dislike')}
-                className={`p-1.5 rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer ${
-                  feedback === 'dislike' ? 'text-rose-400' : 'text-[#CBD5E1] hover:text-white'
-                }`}
-                title="Poor response"
-              >
-                <ThumbsDown className="w-3.5 h-3.5" />
-              </button>
             </div>
           </div>
         </div>
       ) : (
         /* User Message Bubble */
         <div className="self-end ml-auto max-w-[80%] flex items-start gap-3 justify-end relative my-2">
-          <div className="bg-[#6366F1]/20 border border-[#6366F1]/30 text-[#F8FAFC] rounded-2xl p-4 text-sm leading-relaxed shadow-sm rounded-tr-none">
+          <div className="bg-[#9E0047] text-white rounded-2xl p-4 text-sm leading-relaxed shadow-md shadow-[#9E0047]/20 rounded-tr-none">
             {/* Direct Single Image Attachment Object Rendering */}
             {message.attachment && (
-              <div className="my-2 overflow-hidden rounded-lg border border-slate-700/50 max-w-[220px] shadow-md">
+              <div className="my-2 overflow-hidden rounded-lg border border-white/20 max-w-[220px] shadow-md">
                 <img 
                   src={message.attachment.previewUrl || message.attachment.data || message.attachment}
                   alt={message.attachmentName || "Uploaded image"}
@@ -219,13 +193,13 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
 
             {/* Array of Image / Document Attachments in User Message Bubble */}
             {attachments.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-3 border-b border-[#334155]/40 pb-2.5">
+              <div className="flex flex-wrap gap-2 mb-3 border-b border-white/20 pb-2.5">
                 {attachments.map((att, idx) => {
                   const isImage = (att.type === 'image' || att.mimeType?.startsWith('image/') || att.previewUrl || (typeof att === 'string' && att.startsWith('data:image')));
                   const imgSrc = att.previewUrl || att.data || att.base64 || (typeof att === 'string' ? att : null);
 
                   return isImage && imgSrc ? (
-                    <div key={idx} className="my-2 overflow-hidden rounded-lg border border-slate-700/50 max-w-[220px] shadow-md">
+                    <div key={idx} className="my-2 overflow-hidden rounded-lg border border-white/20 max-w-[220px] shadow-md">
                       <img
                         src={imgSrc}
                         alt={att.name || 'Uploaded attachment'}
@@ -236,15 +210,15 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                   ) : (
                     <div
                       key={idx}
-                      className="bg-[#1E293B]/90 border border-[#334155] px-3 py-1.5 rounded-lg text-xs flex items-center gap-2 text-[#CBD5E1] font-mono shadow-sm"
+                      className="bg-white/20 border border-white/30 px-3 py-1.5 rounded-lg text-xs flex items-center gap-2 text-white font-mono shadow-sm"
                     >
                       {att.type === 'code' ? (
-                        <FileCode className="w-4 h-4 text-[#10B981]" />
+                        <FileCode className="w-4 h-4 text-emerald-300" />
                       ) : (
-                        <FileText className="w-4 h-4 text-[#818CF8]" />
+                        <FileText className="w-4 h-4 text-rose-200" />
                       )}
                       <span>{att.name || 'Attachment'}</span>
-                      {att.size && <span className="text-[10px] text-[#94A3B8]">({formatFileSize(att.size)})</span>}
+                      {att.size && <span className="text-[10px] text-gray-200">({formatFileSize(att.size)})</span>}
                     </div>
                   );
                 })}
@@ -254,7 +228,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
             <div className="whitespace-pre-wrap font-sans">{cleanPromptContent(message.content)}</div>
           </div>
 
-          <div className="w-8 h-8 rounded-xl bg-[#6366F1] text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 shadow-md shadow-[#6366F1]/20 border border-[#334155]">
+          <div className="w-8 h-8 rounded-xl bg-[#9E0047] text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 shadow-md shadow-[#9E0047]/30 border border-[#D82B6B]/40">
             {user?.email?.[0]?.toUpperCase() || 'U'}
           </div>
         </div>

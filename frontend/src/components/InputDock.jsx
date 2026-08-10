@@ -121,7 +121,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
       )}
 
       {/* Main Container */}
-      <div className="bg-[#111827]/80 backdrop-blur-md border border-[#334155] shadow-2xl rounded-2xl p-3 transition-all duration-200 focus-within:border-[#6366F1]/60 focus-within:ring-2 focus-within:ring-[#6366F1]/20">
+      <div className="bg-white/95 backdrop-blur-md border border-[#D82B6B]/30 shadow-xl rounded-2xl p-3 transition-all duration-200 focus-within:border-[#9E0047] focus-within:ring-2 focus-within:ring-[#9E0047]/20">
         
         {/* Pre-Send Attachment Previews Row */}
         {attachments.length > 0 && (
@@ -133,7 +133,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               return (
                 <div key={att.id} className="relative group flex-shrink-0">
                   {isImage ? (
-                    <div className="w-14 h-14 rounded-lg overflow-hidden border border-slate-700/80 bg-[#090D16] relative shadow-md">
+                    <div className="w-14 h-14 rounded-lg overflow-hidden border border-[#FDE8E8] bg-[#FFF5F5] relative shadow-md">
                       <img
                         src={displaySrc}
                         alt={`Attachment thumbnail for ${att.name}`}
@@ -141,15 +141,15 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
                       />
                     </div>
                   ) : (
-                    <div className="bg-[#1E293B] border border-slate-700/80 text-[#CBD5E1] px-3 py-2 rounded-lg text-xs flex items-center gap-2 shadow-md max-w-[200px]">
+                    <div className="h-14 px-3 bg-[#FFF5F5] border border-[#FDE8E8] rounded-lg flex items-center gap-2 max-w-[160px] shadow-sm">
                       {att.type === 'code' ? (
-                        <FileCode className="w-4 h-4 text-[#10B981] flex-shrink-0" aria-hidden="true" />
+                        <FileCode className="w-5 h-5 text-emerald-600 flex-shrink-0" aria-hidden="true" />
                       ) : (
-                        <FileText className="w-4 h-4 text-[#818CF8] flex-shrink-0" aria-hidden="true" />
+                        <FileText className="w-5 h-5 text-[#9E0047] flex-shrink-0" aria-hidden="true" />
                       )}
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-semibold text-white text-xs">{att.name}</div>
-                        <div className="text-[10px] text-[#94A3B8] font-mono">{formatFileSize(att.size)}</div>
+                        <div className="truncate font-semibold text-[#1F2937] text-xs">{att.name}</div>
+                        <div className="text-[10px] text-[#6B7280] font-mono">{formatFileSize(att.size)}</div>
                       </div>
                     </div>
                   )}
@@ -158,7 +158,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
                   <button
                     onClick={() => removeAttachment(att.id)}
                     type="button"
-                    className="w-4 h-4 rounded-full bg-black/80 hover:bg-rose-600 text-white flex items-center justify-center absolute -top-1.5 -right-1.5 text-[10px] transition-colors cursor-pointer border border-white/20 shadow-md"
+                    className="w-4 h-4 rounded-full bg-[#9E0047] hover:bg-[#800039] text-white flex items-center justify-center absolute -top-1.5 -right-1.5 text-[10px] transition-colors cursor-pointer border border-white shadow-md"
                     title={`Remove ${att.name}`}
                     aria-label={`Remove attachment ${att.name}`}
                   >
@@ -185,19 +185,19 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               ? "Compressing attachments..."
               : `Ask Pramiti anything... (${enterToSend ? 'Press Enter to send' : 'Press Ctrl+Enter to send'})`
           }
-          className={`w-full text-sm md:text-base bg-transparent resize-none outline-none min-h-[44px] max-h-[160px] text-[#F8FAFC] placeholder-[#94A3B8] leading-relaxed px-4 py-3 ${
+          className={`w-full text-sm md:text-base bg-transparent resize-none outline-none min-h-[44px] max-h-[160px] text-[#1F2937] placeholder-[#6B7280] leading-relaxed px-4 py-3 ${
             readOnlyMode ? 'opacity-60 cursor-not-allowed' : ''
           }`}
         />
 
         {/* Action Toolbar */}
-        <div className="flex items-center justify-between pt-2 border-t border-[#334155]/40 mt-2">
+        <div className="flex items-center justify-between pt-2 border-t border-[#FDE8E8] mt-2">
           <div className="flex items-center gap-2">
             <button
               onClick={() => !readOnlyMode && fileInputRef.current?.click()}
               disabled={readOnlyMode || isProcessing}
               aria-label="Attach File or Image"
-              className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[#1E293B] text-[#94A3B8] hover:text-[#818CF8] transition-colors disabled:opacity-40 cursor-pointer"
+              className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[#FDE8E8] text-[#6B7280] hover:text-[#9E0047] transition-colors disabled:opacity-40 cursor-pointer"
               title="Attach Image, Code File, or Document"
             >
               <Paperclip className="w-4 h-4" aria-hidden="true" />
@@ -212,8 +212,8 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               aria-hidden="true"
             />
 
-            <span className="text-[11px] text-[#CBD5E1] font-mono hidden sm:inline-flex items-center gap-1 ml-1">
-              <span className="text-[#818CF8]" aria-hidden="true">›_</span> Press Ctrl+N for new chat
+            <span className="text-[11px] text-[#6B7280] font-mono hidden sm:inline-flex items-center gap-1 ml-1">
+              <span className="text-[#9E0047] font-bold" aria-hidden="true">›_</span> Press Ctrl+N for new chat
             </span>
           </div>
 
@@ -223,7 +223,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               onClick={onStop}
               type="button"
               aria-label="Stop text generation"
-              className="bg-rose-500/90 hover:bg-rose-600 text-white font-medium px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
+              className="bg-rose-600 hover:bg-rose-700 text-white font-medium px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
             >
               <Square className="w-4 h-4 fill-white" aria-hidden="true" />
               <span>Stop</span>
@@ -234,7 +234,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               disabled={readOnlyMode || isProcessing || (!inputPrompt.trim() && attachments.length === 0)}
               type="button"
               aria-label="Send message"
-              className="bg-[#6366F1] hover:bg-[#4F46E5] disabled:opacity-40 text-white font-semibold px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md shadow-[#6366F1]/20 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
+              className="bg-[#9E0047] hover:bg-[#800039] disabled:opacity-40 text-white font-semibold px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md shadow-[#9E0047]/30 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Send</span>

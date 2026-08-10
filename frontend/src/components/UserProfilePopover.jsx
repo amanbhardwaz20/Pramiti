@@ -38,26 +38,26 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
   return (
     <>
       {/* Popover Dropdown Container */}
-      <div className="absolute bottom-[110%] left-0 w-64 max-w-[240px] z-50 bg-[#161b22] border border-gray-700/80 rounded-2xl p-3 shadow-2xl text-[#F8FAFC]">
-        <div className="px-1 py-1 border-b border-[#334155] mb-2 min-w-0">
-          <div className="text-sm font-semibold text-white truncate max-w-[170px]">{userName}</div>
-          <div className="text-xs text-gray-400 truncate max-w-[170px]">{userEmail}</div>
+      <div className="absolute bottom-[110%] left-0 w-64 max-w-[240px] z-50 bg-white border border-[#D82B6B]/30 rounded-2xl p-3 shadow-2xl text-[#1F2937]">
+        <div className="px-1 py-1 border-b border-[#FDE8E8] mb-2 min-w-0">
+          <div className="text-sm font-semibold text-[#1F2937] truncate max-w-[170px]">{userName}</div>
+          <div className="text-xs text-gray-500 truncate max-w-[170px]">{userEmail}</div>
         </div>
 
         <div className="space-y-0.5 text-xs">
           <button
             onClick={() => setActiveModal('profile')}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#FFF5F5] text-[#1F2937] hover:text-[#9E0047] transition-colors cursor-pointer"
           >
-            <User className="w-4 h-4 text-[#818CF8]" />
+            <User className="w-4 h-4 text-[#9E0047]" />
             <span>Profile & Account</span>
           </button>
 
           <button
             onClick={() => setActiveModal('settings')}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#FFF5F5] text-[#1F2937] hover:text-[#9E0047] transition-colors cursor-pointer"
           >
-            <Settings className="w-4 h-4 text-[#94A3B8]" />
+            <Settings className="w-4 h-4 text-[#D82B6B]" />
             <span>Settings & Preferences</span>
           </button>
 
@@ -67,13 +67,13 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
                 if (onModalOpenChange) onModalOpenChange('admin');
                 onClose && onClose();
               }}
-              className="w-full flex items-center justify-between gap-1.5 px-3 py-2 rounded-lg bg-[#6366F1]/10 hover:bg-[#6366F1]/20 text-[#818CF8] transition-colors border border-[#6366F1]/20 cursor-pointer min-w-0"
+              className="w-full flex items-center justify-between gap-1.5 px-3 py-2 rounded-lg bg-[#FDE8E8] hover:bg-[#FCD5D5] text-[#9E0047] transition-colors border border-[#D82B6B]/30 cursor-pointer min-w-0"
             >
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <Shield className="w-4 h-4 text-[#10B981] shrink-0" />
-                <span className="font-medium truncate">Admin Console</span>
+                <Shield className="w-4 h-4 text-[#9E0047] shrink-0" />
+                <span className="font-semibold truncate">Admin Console</span>
               </div>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#9E0047] text-white border border-[#9E0047] shrink-0">
                 Super Admin
               </span>
             </button>
@@ -81,17 +81,17 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
 
           <button
             onClick={() => setActiveModal('help')}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#FFF5F5] text-[#1F2937] hover:text-[#9E0047] transition-colors cursor-pointer"
           >
-            <HelpCircle className="w-4 h-4 text-amber-400" />
+            <HelpCircle className="w-4 h-4 text-amber-500" />
             <span>Help & Keyboard Shortcuts</span>
           </button>
         </div>
 
-        <div className="border-t border-[#334155] mt-1.5 pt-1.5">
+        <div className="border-t border-[#FDE8E8] mt-1.5 pt-1.5">
           <button
             onClick={handleSignOut}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-rose-500/10 text-rose-400 hover:text-rose-300 transition-colors text-xs font-medium cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-rose-50 text-rose-600 transition-colors text-xs font-semibold cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Log out</span>

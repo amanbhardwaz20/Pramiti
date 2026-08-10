@@ -7,21 +7,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: "#090D16",      // Main deep background
-        card: "#111827",        // Sidebar, popovers, modals
-        bubble: "#1E293B",      // Input areas, user bubbles, code blocks
-        brand: {
-          DEFAULT: "#6366F1",   // Indigo primary accent
-          hover: "#4F46E5",
-          soft: "#818CF8",
+        crimson: {
+          DEFAULT: "#9E0047",
+          hover: "#800039",
         },
-        slateText: {
-          primary: "#F8FAFC",   // Main text
-          muted: "#CBD5E1",     // High contrast metadata (WCAG AAA)
-          subtle: "#94A3B8",
+        rose: {
+          accent: "#D82B6B",
         },
-        emeraldStatus: "#10B981", // Status indicator dot
-        borderSlate: "#334155",   // Containers and borders
+        blush: {
+          light: "#FDE8E8",
+        },
+        cream: {
+          soft: "#FFF5F5",
+        },
+        darkText: "#1F2937",
+        mutedGray: "#6B7280",
+        canvas: "#FFFFFF",
+        card: "#FFF5F5",
+        borderSlate: "#FDE8E8",
       },
     },
   },
