@@ -88,7 +88,7 @@ export default function HeaderNav({
   const PersonaIcon = currentPersona.icon;
 
   return (
-    <header className="h-14 border-b border-[#334155]/60 bg-[#090D16]/80 backdrop-blur-md w-full flex items-center justify-between gap-2 p-2 overflow-x-auto no-scrollbar shrink-0 z-20 select-none min-w-0" role="banner">
+    <header className="h-14 border-b border-[#334155]/60 bg-[#090D16]/80 backdrop-blur-md w-full flex items-center justify-between gap-2 px-3 sm:px-4 shrink-0 z-30 select-none relative overflow-visible" role="banner">
       {/* Mobile Hamburger Button */}
       <button
         onClick={onToggleSidebar}
@@ -99,8 +99,8 @@ export default function HeaderNav({
         <Menu className="w-5 h-5" aria-hidden="true" />
       </button>
 
-      {/* Scrollable Container for Dropdown Selectors */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full py-1 flex-1 justify-between sm:justify-start shrink-0">
+      {/* Container for Dropdown Selectors */}
+      <div className="flex items-center gap-2 max-w-full py-1 flex-1 justify-between sm:justify-start shrink-0 overflow-visible">
         {/* Left: Persona Switcher Dropdown */}
         <div ref={personaRef} className="relative flex-shrink-0">
           <button
