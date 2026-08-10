@@ -1,6 +1,7 @@
-import express from 'express';
 import {
   getAdminMetrics,
+  getAdminTelemetry,
+  getAdminActiveSessions,
   getAdminUsers,
   delegateRole,
   updateRole,
@@ -20,6 +21,8 @@ router.use(authenticateSupabaseUser);
 router.use(adminOnly);
 
 router.get('/metrics', getAdminMetrics);
+router.get('/telemetry', getAdminTelemetry);
+router.get('/active-sessions', getAdminActiveSessions);
 router.get('/users', getAdminUsers);
 router.post('/delegate-role', delegateRole);
 router.post('/update-role', updateRole);

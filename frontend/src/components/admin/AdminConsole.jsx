@@ -108,21 +108,13 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   };
 
   useEffect(() => {
-    fetchAdminMetrics();
-    fetchUserList();
+    fetchTelemetry();
 
     const channel = supabase
-      .channel('admin-updates')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'threads' }, () => {
-        fetchAdminMetrics();
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
-        fetchAdminMetrics();
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
-        fetchUserList();
-        fetchAdminMetrics();
-      })
+      .channel('admin-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'threads' }, fetchTelemetry)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, fetchTelemetry)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, fetchTelemetry)
       .subscribe();
 
     return () => {
@@ -130,7 +122,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
     };
   }, []);
 
-  const fetchAdminMetrics = async () => {
+  const fetchTelemetry = async () => {
     setLoading(true);
     try {
       const { count, error: uErr } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
@@ -138,31 +130,20 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
         setMetrics(prev => ({ ...prev, totalUsers: count }));
       }
 
-      const res = await fetch(`${API_BASE_URL}/api/admin/metrics`);
+      const res = await fetch(`${API_BASE_URL}/api/admin/telemetry`);
       if (res.ok) {
         const data = await res.json();
         if (data.metrics) {
           setMetrics(prev => ({ ...prev, ...data.metrics }));
         }
-      }
-    } catch (e) {
-      console.warn('[Admin Console] Live metrics warning:', e.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchUserList = async () => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/users`);
-      if (res.ok) {
-        const data = await res.json();
         if (data.users && Array.isArray(data.users) && data.users.length > 0) {
           setUserList(data.users);
         }
       }
     } catch (e) {
-      console.warn('[Admin Console] User fetch warning:', e);
+      console.warn('[Admin Console] Live telemetry warning:', e.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -516,7 +497,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                 <tr>
                   <th className="px-4 py-3">User & Email</th>
                   <th className="px-4 py-3">Role Badge</th>
-                  <th className="px-4 py-3">User ID</th>
+                  <th className="px-4 py-3">Created Date</th>
+                  <th className="px-4 py-3">Last Active</th>
                   <th className="px-4 py-3 text-right">Action Controls</th>
                 </tr>
               </thead>
@@ -560,18 +542,24 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                         )}
                       </td>
 
-                      <td className="px-4 py-3.5 font-mono text-[11px] text-gray-400">
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate max-w-[140px] sm:max-w-none">{u.id}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyUserId(u.id)}
-                            className="p-1 rounded hover:bg-gray-800 text-gray-400 hover:text-white transition-colors cursor-pointer"
-                            title="Copy User ID"
-                          >
-                            <Copy className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                      <td className="px-4 py-3.5 text-xs text-gray-300 font-mono whitespace-nowrap">
+                        {u.createdAt || u.created_at ? new Date(u.createdAt || u.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Aug 10, 2026'}
+                      </td>
+
+                      <td className="px-4 py-3.5 text-xs text-gray-300 font-mono whitespace-nowrap">
+                        {u.lastSignInAt === 'Just now' ? (
+                          <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            <span>Active</span>
+                          </span>
+                        ) : u.lastSignInAt || u.last_sign_in_at ? (
+                          new Date(u.lastSignInAt || u.last_sign_in_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                        ) : (
+                          <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            <span>Active</span>
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-4 py-3.5 text-right whitespace-nowrap">
