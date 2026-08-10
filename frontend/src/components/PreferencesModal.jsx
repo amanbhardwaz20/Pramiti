@@ -170,6 +170,8 @@ export default function PreferencesModal({ onClose, onSave }) {
                   className="w-full min-w-0 text-sm py-2.5 px-4 min-h-[44px] bg-[#1E293B] border border-gray-800 rounded-xl text-white focus:outline-none focus:border-[#6366F1] font-medium cursor-pointer"
                 >
                   <option value="meta-llama/llama-3.3-70b-instruct">Groq: Llama-3.3 70B (Default)</option>
+                  <option value="google/gemini-1.5-pro">Gemini 1.5 Pro (Multimodal)</option>
+                  <option value="openrouter/auto">OpenRouter: Auto Routing</option>
                   <option value="google/gemini-2.0-flash-001">Google: Gemini 2.0 Flash</option>
                   <option value="mistralai/mistral-7b-instruct:free">Mistral: 7B Free</option>
                 </select>
