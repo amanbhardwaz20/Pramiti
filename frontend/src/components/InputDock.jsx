@@ -105,7 +105,7 @@ export default function InputDock({ onSend, isStreaming, onStop }) {
   const enterToSend = localStorage.getItem('pramiti_enter_to_send') !== 'false';
 
   return (
-    <div className="sticky bottom-4 mx-auto w-full max-w-3xl px-4 z-30" role="region" aria-label="Chat Input Dock">
+    <div className="w-full max-w-4xl mx-auto p-2 sm:p-4 shrink-0 z-30" role="region" aria-label="Chat Input Dock">
       {/* Upload Error Alert */}
       {uploadError && (
         <div className="mb-2 p-2 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-300 flex items-center justify-between" role="alert">
@@ -181,7 +181,7 @@ export default function InputDock({ onSend, isStreaming, onStop }) {
               ? "Compressing attachments..."
               : `Ask Pramiti anything... (${enterToSend ? 'Press Enter to send' : 'Press Ctrl+Enter to send'})`
           }
-          className="w-full bg-transparent border-none text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none focus:ring-0 resize-none text-sm leading-relaxed max-h-40 py-1"
+          className="w-full text-sm md:text-base bg-transparent resize-none outline-none min-h-[44px] max-h-[160px] text-[#F8FAFC] placeholder-[#94A3B8] leading-relaxed py-1"
         />
 
         {/* Action Toolbar */}
@@ -238,7 +238,7 @@ export default function InputDock({ onSend, isStreaming, onStop }) {
         </div>
       </div>
 
-      <p className="text-[10px] text-[#CBD5E1] text-center mt-2">
+      <p className="text-[10px] text-center text-gray-500 mt-1 truncate">
         Pramiti AI Assistant · Created by Aman Mishra · Auto-purged in 7 Days
       </p>
     </div>

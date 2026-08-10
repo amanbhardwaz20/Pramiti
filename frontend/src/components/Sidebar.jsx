@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, MessageSquare, Trash2, PanelLeftClose } from 'lucide-react';
+import { Plus, MessageSquare, Trash2, PanelLeftClose, X } from 'lucide-react';
 import UserProfileCapsule from './UserProfileCapsule';
 
 export default function Sidebar({
@@ -12,7 +12,9 @@ export default function Sidebar({
   onLogout,
   isCollapsed,
   onToggleCollapse,
-  onModalOpenChange
+  onModalOpenChange,
+  sidebarOpen = false,
+  onClose
 }) {
   const todayThreads = threads.filter(t => t.group === 'Today' || !t.group);
   const yesterdayThreads = threads.filter(t => t.group === 'Yesterday');
@@ -21,16 +23,17 @@ export default function Sidebar({
 
   return (
     <aside
-      style={{ backgroundColor: 'var(--bg-surface)' }}
       aria-label="Workspace Navigation Sidebar"
-      className={`border-r border-[#334155]/60 h-screen flex flex-col justify-between p-4 transition-all duration-300 z-30 select-none ${
-        isCollapsed ? 'w-[72px]' : 'w-[260px]'
+      className={`fixed inset-y-0 left-0 z-50 ${
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      } md:relative md:translate-x-0 md:z-auto transition-transform duration-300 ease-in-out bg-[#161b22] border-r border-gray-800 flex flex-col justify-between p-4 select-none h-full ${
+        isCollapsed ? 'w-72 md:w-[72px]' : 'w-72 md:w-[260px]'
       }`}
     >
       {/* Top Header & Logo */}
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          {!isCollapsed && (
+          {(!isCollapsed || sidebarOpen) && (
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-[#6366F1] text-white font-bold text-sm flex items-center justify-center shadow-md shadow-[#6366F1]/20">
                 P
@@ -39,33 +42,49 @@ export default function Sidebar({
             </div>
           )}
 
-          <button
-            onClick={onToggleCollapse}
-            aria-label={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            className="p-1.5 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer"
-            title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-          >
-            <PanelLeftClose className={`w-5 h-5 transition-transform ${isCollapsed ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-1">
+            {/* Mobile Close Button */}
+            <button
+              onClick={onClose}
+              aria-label="Close Sidebar Drawer"
+              className="p-1.5 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer md:hidden"
+              title="Close Sidebar"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+
+            {/* Desktop Collapse Toggle */}
+            <button
+              onClick={onToggleCollapse}
+              aria-label={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+              className="p-1.5 rounded-lg hover:bg-[#1E293B] text-[#CBD5E1] hover:text-white transition-colors cursor-pointer hidden md:block"
+              title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+            >
+              <PanelLeftClose className={`w-5 h-5 transition-transform ${isCollapsed ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         {/* "+ New Chat" Button */}
         <button
-          onClick={onNewThread}
+          onClick={() => {
+            onNewThread();
+            if (onClose) onClose();
+          }}
           aria-label="Create new chat session"
           className={`w-full bg-[#6366F1] hover:bg-[#4F46E5] text-white font-semibold py-2.5 px-4 rounded-xl shadow-lg shadow-[#6366F1]/20 flex items-center justify-center gap-2 transition-all active:scale-95 text-sm cursor-pointer ${
-            isCollapsed ? 'px-0' : ''
+            isCollapsed ? 'px-0 md:px-0' : ''
           }`}
           title="New Chat (Ctrl + N)"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          {!isCollapsed && <span>New Chat</span>}
+          {(!isCollapsed || sidebarOpen) && <span>New Chat</span>}
         </button>
       </div>
 
       {/* Chronological Chat List */}
       <nav className="flex-1 overflow-y-auto my-4 space-y-4 pr-1" aria-label="Recent Chat Sessions">
-        {!isCollapsed && (
+        {(!isCollapsed || sidebarOpen) && (
           <>
             {!hasThreads ? (
               <div className="text-xs text-slate-500 px-3 py-2 italic">No previous chats</div>
@@ -82,7 +101,10 @@ export default function Sidebar({
                           key={t.id}
                           thread={t}
                           isActive={activeThreadId === t.id}
-                          onSelect={() => onSelectThread(t.id)}
+                          onSelect={() => {
+                            onSelectThread(t.id);
+                            if (onClose) onClose();
+                          }}
                           onDelete={(e) => {
                             e.stopPropagation();
                             onDeleteThread(t.id);
@@ -104,7 +126,10 @@ export default function Sidebar({
                           key={t.id}
                           thread={t}
                           isActive={activeThreadId === t.id}
-                          onSelect={() => onSelectThread(t.id)}
+                          onSelect={() => {
+                            onSelectThread(t.id);
+                            if (onClose) onClose();
+                          }}
                           onDelete={(e) => {
                             e.stopPropagation();
                             onDeleteThread(t.id);
@@ -126,7 +151,10 @@ export default function Sidebar({
                           key={t.id}
                           thread={t}
                           isActive={activeThreadId === t.id}
-                          onSelect={() => onSelectThread(t.id)}
+                          onSelect={() => {
+                            onSelectThread(t.id);
+                            if (onClose) onClose();
+                          }}
                           onDelete={(e) => {
                             e.stopPropagation();
                             onDeleteThread(t.id);
@@ -141,7 +169,7 @@ export default function Sidebar({
           </>
         )}
 
-        {isCollapsed && (
+        {(isCollapsed && !sidebarOpen) && (
           <div className="flex flex-col items-center gap-2">
             {threads.slice(0, 5).map(t => (
               <button
@@ -161,12 +189,12 @@ export default function Sidebar({
       </nav>
 
       {/* User Profile Capsule at Bottom */}
-      <div className="pt-2 border-t border-[#334155]/60">
-        {!isCollapsed ? (
+      <div className="pt-2 border-t border-[#334155]/60 min-w-0">
+        {(!isCollapsed || sidebarOpen) ? (
           <UserProfileCapsule user={user} onLogout={onLogout} onModalOpenChange={onModalOpenChange} />
         ) : (
-          <div className="flex justify-center">
-            <div className="w-8 h-8 rounded-lg bg-[#6366F1] text-white font-bold text-xs flex items-center justify-center" aria-label={`Logged in as ${user?.email || 'User'}`}>
+          <div className="flex justify-center min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#6366F1] text-white font-bold text-xs flex items-center justify-center flex-shrink-0" aria-label={`Logged in as ${user?.email || 'User'}`}>
               {user?.email?.[0]?.toUpperCase() || 'A'}
             </div>
           </div>

@@ -9,13 +9,19 @@ import { supabase } from '../config/supabaseClient';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export default function WorkspaceShell({ user, onLogout }) {
+export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, setSidebarOpen }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activePersona, setActivePersona] = useState('general_assistant');
   const [activeModel, setActiveModel] = useState('meta-llama/llama-3.3-70b-instruct');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState(() => `t-${Date.now()}`);
+
+  const handleToggleSidebar = () => {
+    if (setSidebarOpen) {
+      setSidebarOpen(prev => !prev);
+    }
+  };
 
   // 1. Load cached local threads & theme on initial mount
   useEffect(() => {
@@ -204,12 +210,12 @@ export default function WorkspaceShell({ user, onLogout }) {
   return (
     <div
       style={{ backgroundColor: 'var(--bg-main)', color: 'var(--text-color)' }}
-      className="h-screen w-screen flex overflow-hidden font-sans flex-col transition-colors duration-200"
+      className="h-[100dvh] w-full flex overflow-hidden font-sans flex-col transition-colors duration-200"
     >
       {/* Offline Status Banner */}
       <OfflineBanner />
 
-      <div className="flex-1 flex overflow-hidden w-full h-full">
+      <div className="flex-1 flex overflow-hidden w-full h-full relative">
         {/* Left Sidebar */}
         <Sidebar
           threads={threads}
@@ -222,6 +228,8 @@ export default function WorkspaceShell({ user, onLogout }) {
           isCollapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
           onModalOpenChange={setIsModalOpen}
+          sidebarOpen={sidebarOpen}
+          onClose={() => setSidebarOpen && setSidebarOpen(false)}
         />
 
         {/* Main Workspace Canvas */}
@@ -235,6 +243,7 @@ export default function WorkspaceShell({ user, onLogout }) {
             onSelectPersona={setActivePersona}
             activeModel={activeModel}
             onSelectModel={setActiveModel}
+            onToggleSidebar={handleToggleSidebar}
           />
 
           {/* Error Notification Banner */}

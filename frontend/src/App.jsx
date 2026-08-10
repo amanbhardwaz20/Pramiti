@@ -32,6 +32,8 @@ export default function App() {
   const [authError, setAuthError] = useState(null);
   const [oauthError, setOauthError] = useState(null);
 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   useEffect(() => {
     const handleAuthInitialization = async () => {
       const hash = window.location.hash;
@@ -161,7 +163,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-[#090D16] text-white font-sans">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-[#0d1117] text-white font-sans">
         <div className="flex items-center gap-3">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#6366F1] border-t-transparent" />
           <span className="text-sm font-medium text-[#CBD5E1]">Authenticating Pramiti Session...</span>
@@ -173,7 +175,7 @@ export default function App() {
   const activeUser = user || demoUser;
 
   return (
-    <>
+    <div className="h-[100dvh] w-full flex overflow-hidden bg-[#0d1117] relative">
       {oauthError && (
         <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
           <p className="font-bold">OAuth Redirect Error Detected:</p>
@@ -183,6 +185,13 @@ export default function App() {
         </div>
       )}
 
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
+        />
+      )}
+
       {!isAuthenticated || !activeUser ? (
         <LandingPage
           onGoogleSignIn={handleGoogleSignIn}
@@ -190,8 +199,13 @@ export default function App() {
           authError={authError}
         />
       ) : (
-        <WorkspaceShell user={activeUser} onLogout={handleLogout} />
+        <WorkspaceShell
+          user={activeUser}
+          onLogout={handleLogout}
+          sidebarOpen={sidebarOpen}
+          setSidebarOpen={setSidebarOpen}
+        />
       )}
-    </>
+    </div>
   );
 }
