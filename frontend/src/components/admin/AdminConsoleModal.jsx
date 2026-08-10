@@ -11,12 +11,12 @@ export default function AdminConsoleModal({ user, onClose }) {
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && onClose) onClose();
       }}
-      className="fixed inset-0 bg-[#090D16]/85 backdrop-blur-md z-[100] flex items-center justify-center p-2 sm:p-4 md:p-6 animate-in fade-in duration-200"
+      className="fixed inset-0 bg-black/85 backdrop-blur-md z-[100] flex items-center justify-center p-2 sm:p-4 md:p-6 animate-in fade-in duration-200"
     >
       <div
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-6xl h-[90vh] bg-[#0d1117] border border-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden relative text-[#F8FAFC]"
+        className="w-full max-w-6xl h-[90vh] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-col overflow-hidden relative text-white"
       >
         {/* Close Button Header Strip */}
         <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--bg-card)] text-white">

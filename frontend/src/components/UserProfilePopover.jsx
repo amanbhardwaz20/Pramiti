@@ -109,7 +109,7 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
         <PreferencesModal onClose={handleCloseModal} />
       )}
 
-      {/* Other Info Modals */}
+      {/* Other Info Modals (Profile & Help / Shortcuts) */}
       {activeModal && activeModal !== 'admin' && activeModal !== 'settings' && createPortal(
         <div
           role="dialog"
@@ -117,74 +117,74 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) handleCloseModal();
           }}
-          className="fixed inset-0 bg-[#090D16]/80 backdrop-blur-md z-[100] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200"
         >
           <div
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-[#111827] border border-[#334155] shadow-2xl p-6 relative text-[#F8FAFC]"
+            className="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-2xl p-6 relative text-white"
           >
             <button
               onClick={handleCloseModal}
-              className="absolute top-4 right-4 text-[#94A3B8] hover:text-white p-1 rounded-lg hover:bg-[#1E293B] cursor-pointer"
+              className="absolute top-4 right-4 text-gray-400 hover:text-white p-1 rounded-lg hover:bg-[var(--secondary-bg)] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* Profile Modal */}
+            {/* Profile & Account Modal */}
             {activeModal === 'profile' && (
               <div>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="w-12 h-12 rounded-xl bg-[#6366F1] flex items-center justify-center text-white font-bold text-lg shadow-md shadow-[#6366F1]/30">
+                  <div className="w-12 h-12 rounded-xl bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center font-bold text-lg shadow-md">
                     {userName.split(' ').map(n => n[0]).filter(Boolean).join('').substring(0, 2).toUpperCase() || 'U'}
                   </div>
                   <div>
                     <h3 className="font-bold text-lg text-white">{userName}</h3>
-                    <p className="text-xs text-[#94A3B8]">{userEmail}</p>
+                    <p className="text-xs text-gray-400">{userEmail}</p>
                   </div>
                 </div>
 
-                <div className="space-y-3 text-xs bg-[#1E293B] p-4 rounded-xl border border-[#334155]">
+                <div className="space-y-3 text-xs bg-[var(--secondary-bg)] p-4 rounded-xl border border-[var(--border-color)] text-[var(--secondary-text)]">
                   {isSuperAdmin && (
-                    <div className="flex justify-between py-1 border-b border-[#334155]">
-                      <span className="text-[#94A3B8]">Account Plan</span>
-                      <span className="text-indigo-400 font-medium">Super Admin</span>
+                    <div className="flex justify-between py-1 border-b border-[var(--border-color)]">
+                      <span className="opacity-70">Account Plan</span>
+                      <span className="text-[var(--badge-text)] font-semibold">Super Admin</span>
                     </div>
                   )}
-                  <div className="flex justify-between py-1 border-b border-[#334155]">
-                    <span className="text-[#94A3B8]">Provider Priority</span>
-                    <span className="font-mono text-[#CBD5E1]">Groq ➔ Gemini ➔ OpenRouter</span>
+                  <div className="flex justify-between py-1 border-b border-[var(--border-color)]">
+                    <span className="opacity-70">Provider Priority</span>
+                    <span className="font-mono text-white font-medium">Groq ➔ Gemini ➔ OpenRouter</span>
                   </div>
                   <div className="flex justify-between py-1">
-                    <span className="text-[#94A3B8]">Data Policy</span>
-                    <span className="text-[#CBD5E1]">7-Day Auto Purge Active</span>
+                    <span className="opacity-70">Data Policy</span>
+                    <span className="text-white font-medium">7-Day Auto Purge Active</span>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Help Modal */}
+            {/* Help & Keyboard Shortcuts Modal */}
             {activeModal === 'help' && (
               <div>
                 <h3 className="font-bold text-lg text-white mb-4 flex items-center gap-2">
-                  <HelpCircle className="w-5 h-5 text-amber-400" /> Shortcuts & Guidance
+                  <HelpCircle className="w-5 h-5 text-gray-300" /> Shortcuts & Guidance
                 </h3>
                 <div className="space-y-2 text-xs">
-                  <div className="flex justify-between items-center bg-[#1E293B] p-2.5 rounded-lg border border-[#334155]">
+                  <div className="flex justify-between items-center bg-[var(--secondary-bg)] p-2.5 rounded-lg border border-[var(--border-color)] text-[var(--secondary-text)]">
                     <span>New Chat Thread</span>
-                    <kbd className="px-2 py-0.5 rounded bg-[#111827] border border-[#334155] text-[#CBD5E1] font-mono text-[10px]">
+                    <kbd className="px-2 py-0.5 rounded bg-[var(--bg-root)] border border-[var(--border-color)] text-[var(--badge-text)] font-mono text-[10px] shadow-sm">
                       Ctrl + N
                     </kbd>
                   </div>
-                  <div className="flex justify-between items-center bg-[#1E293B] p-2.5 rounded-lg border border-[#334155]">
+                  <div className="flex justify-between items-center bg-[var(--secondary-bg)] p-2.5 rounded-lg border border-[var(--border-color)] text-[var(--secondary-text)]">
                     <span>Send Message</span>
-                    <kbd className="px-2 py-0.5 rounded bg-[#111827] border border-[#334155] text-[#CBD5E1] font-mono text-[10px]">
+                    <kbd className="px-2 py-0.5 rounded bg-[var(--bg-root)] border border-[var(--border-color)] text-[var(--badge-text)] font-mono text-[10px] shadow-sm">
                       Enter
                     </kbd>
                   </div>
-                  <div className="flex justify-between items-center bg-[#1E293B] p-2.5 rounded-lg border border-[#334155]">
+                  <div className="flex justify-between items-center bg-[var(--secondary-bg)] p-2.5 rounded-lg border border-[var(--border-color)] text-[var(--secondary-text)]">
                     <span>New Line in Prompt</span>
-                    <kbd className="px-2 py-0.5 rounded bg-[#111827] border border-[#334155] text-[#CBD5E1] font-mono text-[10px]">
+                    <kbd className="px-2 py-0.5 rounded bg-[var(--bg-root)] border border-[var(--border-color)] text-[var(--badge-text)] font-mono text-[10px] shadow-sm">
                       Shift + Enter
                     </kbd>
                   </div>

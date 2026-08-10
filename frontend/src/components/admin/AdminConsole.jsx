@@ -262,15 +262,15 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       )}
 
       {/* Top Banner Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-800 pb-5 mb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-5 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#6366F1]/20 border border-[#6366F1]/40 text-[#818CF8] flex items-center justify-center font-bold shadow-md shadow-[#6366F1]/10">
-            <Crown className="w-5 h-5 text-amber-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] text-[var(--badge-text)] flex items-center justify-center font-bold shadow-md">
+            <Crown className="w-5 h-5 text-gray-300" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
               <span>Pramiti Super Admin Console</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] font-mono text-xs font-semibold">
                 ● Live System Active
               </span>
             </h1>
@@ -286,10 +286,10 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
               fetchTelemetry();
               showToast('Telemetry & Metrics Refreshed!');
             }}
-            className="p-2.5 rounded-xl bg-[#161b22] hover:bg-[#1E293B] border border-gray-800 text-gray-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold min-h-[44px]"
+            className="p-2.5 rounded-xl bg-[var(--secondary-bg)] hover:bg-gray-800 border border-[var(--border-color)] text-[var(--secondary-text)] hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold min-h-[44px]"
             title="Refresh Telemetry"
           >
-            <RefreshCw className={`w-4 h-4 text-indigo-400 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-gray-300 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh Data</span>
           </button>
 
@@ -308,14 +308,14 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       </div>
 
       {/* Horizontal Navigation Tabs */}
-      <div className="flex items-center gap-1 bg-[#161b22] p-1.5 rounded-2xl border border-gray-800 mb-6 overflow-x-auto no-scrollbar max-w-full">
+      <div className="flex items-center gap-1 bg-[var(--secondary-bg)] p-1.5 rounded-2xl border border-[var(--border-color)] mb-6 overflow-x-auto no-scrollbar max-w-full">
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
             activeTab === 'overview'
-              ? 'bg-[#6366F1] text-white shadow-md shadow-[#6366F1]/20'
-              : 'text-gray-400 hover:text-white hover:bg-[#1E293B]'
+              ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-md font-bold'
+              : 'text-[var(--secondary-text)] hover:text-white hover:bg-gray-800'
           }`}
         >
           <Activity className="w-4 h-4" />
@@ -327,8 +327,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
           onClick={() => setActiveTab('users')}
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
             activeTab === 'users'
-              ? 'bg-[#6366F1] text-white shadow-md shadow-[#6366F1]/20'
-              : 'text-gray-400 hover:text-white hover:bg-[#1E293B]'
+              ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-md font-bold'
+              : 'text-[var(--secondary-text)] hover:text-white hover:bg-gray-800'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -340,8 +340,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
           onClick={() => setActiveTab('inspector')}
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
             activeTab === 'inspector'
-              ? 'bg-[#6366F1] text-white shadow-md shadow-[#6366F1]/20'
-              : 'text-gray-400 hover:text-white hover:bg-[#1E293B]'
+              ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-md font-bold'
+              : 'text-[var(--secondary-text)] hover:text-white hover:bg-gray-800'
           }`}
         >
           <Server className="w-4 h-4" />
@@ -353,12 +353,12 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
           onClick={() => setActiveTab('retention')}
           className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
             activeTab === 'retention'
-              ? 'bg-[#6366F1] text-white shadow-md shadow-[#6366F1]/20'
-              : 'text-gray-400 hover:text-white hover:bg-[#1E293B]'
+              ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-md font-bold'
+              : 'text-[var(--secondary-text)] hover:text-white hover:bg-gray-800'
           }`}
         >
           <Trash2 className="w-4 h-4" />
-          <span>Data Retention & Privacy</span>
+          <span>7-Day Data Purge</span>
         </button>
       </div>
 
