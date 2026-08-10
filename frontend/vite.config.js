@@ -54,7 +54,7 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom'],
           'vendor-markdown': ['react-markdown', 'remark-gfm'],
           'vendor-icons': ['lucide-react'],
-          'vendor-[#supabase]': ['@supabase/supabase-js']
+          'vendor-supabase': ['@supabase/supabase-js']
         }
       }
     }
