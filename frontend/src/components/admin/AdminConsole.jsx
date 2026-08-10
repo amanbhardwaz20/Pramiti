@@ -110,6 +110,24 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   useEffect(() => {
     fetchAdminMetrics();
     fetchUserList();
+
+    const channel = supabase
+      .channel('admin-updates')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'threads' }, () => {
+        fetchAdminMetrics();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
+        fetchAdminMetrics();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+        fetchUserList();
+        fetchAdminMetrics();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchAdminMetrics = async () => {
@@ -183,16 +201,16 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
     try {
       await fetch(`${API_BASE_URL}/api/admin/delete-user`, {
-        method: 'POST',
+        method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targetUserId: targetUser.id, targetEmail: targetUser.email })
+        body: JSON.stringify({ userId: targetUser.id, targetUserId: targetUser.id, targetEmail: targetUser.email })
       });
     } catch (e) {
       console.warn('[Admin Console] Delete error:', e);
     }
 
     setUserList(prev => prev.filter(u => u.id !== targetUser.id));
-    showToast(`User ${targetUser.email} deleted.`);
+    showToast(`User ${targetUser.email} deleted permanently.`);
     setDeleteModalUser(null);
   };
 
@@ -579,6 +597,15 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"
+                              onClick={() => onInspectChat && onInspectChat(u.id)}
+                              className="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer min-h-[36px]"
+                              title="Inspect user active session in read-only mode"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Inspect Session</span>
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => handleUpdateRole(u, isAdmin ? 'user' : 'admin')}
                               className="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition-colors cursor-pointer min-h-[36px]"
                             >
@@ -591,7 +618,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                               title="Delete User Account"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
-                              <span>Delete</span>
+                              <span>Delete User</span>
                             </button>
                           </div>
                         )}

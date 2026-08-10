@@ -271,7 +271,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
               <div className="bg-[#1E293B] border-b border-amber-500/40 px-4 py-2 text-xs text-amber-300 flex items-center justify-between font-mono z-20 shadow-md">
                 <span className="font-semibold flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  <span>🔒 Admin Read-Only Inspection Mode - Viewing user session</span>
+                  <span>🔒 Read-Only Super Admin Inspection - Replying Disabled</span>
                 </span>
                 <button
                   type="button"

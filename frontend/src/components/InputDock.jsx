@@ -180,7 +180,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
           aria-label="Prompt message"
           placeholder={
             readOnlyMode
-              ? "Sending messages is disabled during admin inspection"
+              ? "Read-Only Super Admin Inspection - Replying Disabled"
               : isProcessing
               ? "Compressing attachments..."
               : `Ask Pramiti anything... (${enterToSend ? 'Press Enter to send' : 'Press Ctrl+Enter to send'})`

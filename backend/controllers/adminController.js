@@ -177,7 +177,8 @@ export async function updateRole(req, res) {
 }
 
 export async function deleteUser(req, res) {
-  const { targetUserId, targetEmail } = req.body || {};
+  const { userId, targetUserId, targetEmail } = req.body || {};
+  const idToDelete = userId || targetUserId;
 
   if (targetEmail === 'amankumarmishra341@gmail.com') {
     return res.status(403).json({
@@ -187,15 +188,19 @@ export async function deleteUser(req, res) {
   }
 
   try {
-    if (targetUserId) {
-      await supabase
-        .from('profiles')
-        .delete()
-        .eq('id', targetUserId);
+    if (supabase && supabase.auth && supabase.auth.admin && idToDelete) {
+      const { error: authErr } = await supabase.auth.admin.deleteUser(idToDelete);
+      if (authErr) console.warn('[Admin DeleteUser] Auth delete warning:', authErr.message);
     }
+
+    if (idToDelete) {
+      await supabase.from('threads').delete().eq('user_id', idToDelete);
+      await supabase.from('profiles').delete().eq('id', idToDelete);
+    }
+
     return res.status(200).json({
       success: true,
-      message: `User ${targetEmail || targetUserId} deleted successfully.`
+      message: 'User deleted permanently'
     });
   } catch (err) {
     return res.status(500).json({
