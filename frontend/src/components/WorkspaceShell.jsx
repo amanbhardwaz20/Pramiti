@@ -148,7 +148,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     error,
     sendMessage,
     stopStreaming
-  } = useChatStream({ activeThreadId, user, activePersona, activeModel, onAutoTitle: handleAutoTitle });
+  } = useChatStream({ activeThreadId, user, activePersona, activeModel, onAutoTitle: handleAutoTitle, isInspectionMode: readOnlyMode });
 
   // Handle + New Chat button click
   const handleNewThread = async () => {
@@ -295,9 +295,15 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
                 user={user}
                 onClose={() => setCurrentView('chat')}
                 onInspectChat={(threadId) => {
-                  setReadOnlyMode(true);
-                  setCurrentView('chat');
-                  if (threadId) setActiveThreadId(threadId);
+                  if (threadId) {
+                    setMessages([]);          // Clear stale messages immediately
+                    setReadOnlyMode(true);    // Must be set BEFORE setActiveThreadId so isInspectionMode=true when hook fires
+                    setCurrentView('chat');
+                    setActiveThreadId(threadId);
+                  } else {
+                    setReadOnlyMode(false);
+                    setCurrentView('chat');
+                  }
                 }}
               />
             ) : (

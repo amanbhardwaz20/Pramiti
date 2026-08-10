@@ -331,14 +331,37 @@ export async function getAdminThreadMessages(req, res) {
     return res.status(400).json({ success: false, error: 'threadId query parameter is required.' });
   }
 
+  console.log(`[AdminController] Fetching messages for threadId: ${threadId}`);
+  console.log(`[AdminController] Using Service Role key: ${supabaseServiceKey ? supabaseServiceKey.slice(0, 30) + '...' : 'MISSING'}`);
+
   try {
-    const { data: msgs, error } = await supabase
+    // First verify thread exists
+    const { data: thread, error: threadErr } = await supabase
+      .from('threads')
+      .select('id, user_id, title')
+      .eq('id', threadId)
+      .single();
+
+    console.log(`[AdminController] Thread lookup result:`, JSON.stringify({ thread, threadErr }));
+
+    const { data: msgs, error: msgErr } = await supabase
       .from('messages')
       .select('id, role, content, created_at, user_id')
       .eq('thread_id', threadId)
       .order('created_at', { ascending: true });
 
-    if (!error && msgs && msgs.length > 0) {
+    console.log(`[AdminController] Messages query result: count=${msgs?.length || 0}, error=${msgErr?.message || 'none'}`);
+
+    if (msgErr) {
+      console.error('[AdminController] Messages query error:', msgErr);
+      return res.status(200).json({
+        success: true,
+        messages: [],
+        debug: { threadId, threadFound: !!thread, msgError: msgErr.message }
+      });
+    }
+
+    if (msgs && msgs.length > 0) {
       return res.status(200).json({
         success: true,
         messages: msgs.map(m => ({
@@ -352,9 +375,11 @@ export async function getAdminThreadMessages(req, res) {
 
     return res.status(200).json({
       success: true,
-      messages: []
+      messages: [],
+      debug: { threadId, threadFound: !!thread, messageCount: 0 }
     });
   } catch (err) {
+    console.error('[AdminController] Thread messages error:', err.message);
     return res.status(500).json({ success: false, error: err.message });
   }
 }

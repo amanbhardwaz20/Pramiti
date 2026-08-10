@@ -4,7 +4,7 @@ import { formatPromptWithAttachments } from '../utils/fileExtractor';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export function useChatStream({ activeThreadId, user, activePersona = 'general_assistant', activeModel = 'meta-llama/llama-3.3-70b-instruct', onAutoTitle }) {
+export function useChatStream({ activeThreadId, user, activePersona = 'general_assistant', activeModel = 'meta-llama/llama-3.3-70b-instruct', onAutoTitle, isInspectionMode = false }) {
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState(null);
@@ -39,7 +39,54 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
         return;
       }
 
-      // Check localStorage cache first for instant UI response
+      // In inspection mode: ALWAYS use backend Service Role endpoint (bypasses RLS)
+      // to load messages belonging to other users' threads
+      if (isInspectionMode) {
+        try {
+          const { data: { session } } = await supabase.auth.getSession();
+          const token = session?.access_token;
+          if (!token) return;
+
+          console.log(`[useChatStream] Inspection mode: fetching thread ${activeThreadId} via admin endpoint`);
+          const adminRes = await fetch(`${API_BASE_URL}/api/admin/thread-messages?threadId=${encodeURIComponent(activeThreadId)}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+
+          if (adminRes.ok) {
+            const adminData = await adminRes.json();
+            console.log(`[useChatStream] Inspection result:`, adminData);
+
+            if (adminData.messages && Array.isArray(adminData.messages) && adminData.messages.length > 0 && isMounted) {
+              setMessages(adminData.messages.map(m => ({
+                id: m.id || `m-${Math.random()}`,
+                role: m.role,
+                content: m.content
+              })));
+            } else if (isMounted) {
+              setMessages([{
+                id: `inspect-notice-${activeThreadId}`,
+                role: 'assistant',
+                content: `🔒 **Super Admin Inspection Mode**\n\nLoaded Thread: \`${activeThreadId}\`\n\n⚠️ No messages found in the database for this thread.\n\nThis can happen if:\n- The user hasn't sent any messages yet in this session\n- This is a newly created thread with no activity\n\nMessages are recorded in real-time for all new conversations.`
+              }]);
+            }
+          } else {
+            const errText = await adminRes.text().catch(() => '');
+            console.warn('[useChatStream] Admin endpoint error:', adminRes.status, errText);
+            if (isMounted) {
+              setMessages([{
+                id: `inspect-error-${activeThreadId}`,
+                role: 'assistant',
+                content: `🔒 **Super Admin Inspection Mode**\n\n⚠️ Could not load messages (HTTP ${adminRes.status}).\n\nThread ID: \`${activeThreadId}\``
+              }]);
+            }
+          }
+        } catch (err) {
+          console.warn('[useChatStream] Inspection fetch error:', err.message);
+        }
+        return; // Don't proceed to own-thread loading logic
+      }
+
+      // Normal user mode: Check localStorage cache first for instant UI response
       try {
         const cached = localStorage.getItem(`pramiti_msgs_${activeThreadId}`);
         if (cached) {
@@ -144,7 +191,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
     return () => {
       isMounted = false;
     };
-  }, [activeThreadId, user?.id]);
+  }, [activeThreadId, user?.id, isInspectionMode]);
 
   // Cache messages locally on every message change
   useEffect(() => {
