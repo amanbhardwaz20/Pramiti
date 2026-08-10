@@ -235,7 +235,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         {/* Main Workspace Canvas */}
         <div
           style={{ backgroundColor: 'var(--bg-main)' }}
-          className="flex-1 flex flex-col h-full overflow-hidden relative transition-colors duration-200"
+          className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200"
         >
           {/* Top Header Nav */}
           <HeaderNav

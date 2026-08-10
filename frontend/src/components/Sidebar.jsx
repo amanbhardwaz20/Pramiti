@@ -27,7 +27,7 @@ export default function Sidebar({
       className={`fixed inset-y-0 left-0 z-50 ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
       } md:relative md:translate-x-0 md:z-auto transition-transform duration-300 ease-in-out bg-[#161b22] border-r border-gray-800 flex flex-col justify-between p-4 select-none h-full ${
-        isCollapsed ? 'w-72 md:w-[72px]' : 'w-72 md:w-[260px]'
+        isCollapsed ? 'w-72 md:w-16 md:shrink-0' : 'w-72 md:w-64 md:max-w-[30vw] shrink-0'
       }`}
     >
       {/* Top Header & Logo */}
