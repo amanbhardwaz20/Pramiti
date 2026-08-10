@@ -19,7 +19,6 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
   const userName = user?.user_metadata?.full_name || userEmail.split('@')[0] || 'Aman Mishra';
   
   const isSuperAdmin = userEmail === 'amankumarmishra341@gmail.com' || 
-                       userEmail === 'amanbhardwaj20@gmail.com' || 
                        user?.app_metadata?.role === 'super_admin' || 
                        user?.role === 'super_admin';
 
