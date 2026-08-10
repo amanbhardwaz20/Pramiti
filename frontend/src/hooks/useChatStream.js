@@ -66,7 +66,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           .order('created_at', { ascending: true });
 
         if (!dbErr && data && data.length > 0 && isMounted) {
-          // Own thread: messages loaded via RLS-permitted anon client
+          // Messages exist in database -> update state and refresh cache
           const fetchedMsgs = data.map(m => ({
             id: m.id,
             role: m.role,
@@ -74,11 +74,12 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           }));
           setMessages(fetchedMsgs);
           localStorage.setItem(`pramiti_msgs_${activeThreadId}`, JSON.stringify(fetchedMsgs));
-        } else if (!dbErr && data && data.length === 0 && isMounted) {
-          // New thread with no messages yet -> clear messages unless cached array exists
-          if (!hasCached) {
-            setMessages([]);
-          }
+        } else if (!dbErr && (!data || data.length === 0) && isMounted) {
+          // No messages in database for this thread -> purge stale local cache & clear canvas
+          setMessages([]);
+          try {
+            localStorage.removeItem(`pramiti_msgs_${activeThreadId}`);
+          } catch (_) {}
         }
       } catch (err) {
         console.warn('[useChatStream] Supabase message load notice:', err.message);
