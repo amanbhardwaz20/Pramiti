@@ -123,19 +123,37 @@ export async function getAdminActiveSessions(req, res) {
       .order('updated_at', { ascending: false })
       .limit(50);
 
+    let authUserMap = new Map();
+    if (supabase && supabase.auth && supabase.auth.admin) {
+      try {
+        const { data: authData } = await supabase.auth.admin.listUsers();
+        if (authData && authData.users) {
+          authData.users.forEach(u => authUserMap.set(u.id, u));
+        }
+      } catch (aErr) {
+        console.warn('[Admin Controller] Auth admin listUsers notice:', aErr.message);
+      }
+    }
+
     const { data: dbProfiles } = await supabase.from('profiles').select('id, email, full_name, avatar_url');
     const profileMap = new Map((dbProfiles || []).map(p => [p.id, p]));
 
     if (!tErr && threads && threads.length > 0) {
       const sessionsList = threads.map(t => {
+        const authUser = authUserMap.get(t.user_id);
         const prof = profileMap.get(t.user_id) || {};
+
+        const email = authUser?.email || prof.email || (t.user_id ? `user_${t.user_id.slice(0, 8)}@pramiti.ai` : 'user@pramiti.ai');
+        const name = authUser?.user_metadata?.full_name || authUser?.user_metadata?.name || prof.full_name || email.split('@')[0];
+        const avatar = authUser?.user_metadata?.avatar_url || authUser?.user_metadata?.picture || prof.avatar_url || null;
+
         return {
           threadId: t.id,
           title: t.title || 'Active Chat Session',
           userId: t.user_id,
-          userName: prof.full_name || 'Aman Mishra',
-          userEmail: prof.email || 'amankumarmishra341@gmail.com',
-          avatarUrl: prof.avatar_url || null,
+          userName: name,
+          userEmail: email,
+          avatarUrl: avatar,
           updatedAt: t.updated_at || t.created_at
         };
       });
@@ -166,8 +184,8 @@ export async function getAdminMetrics(req, res) {
       success: true,
       metrics: {
         totalUsers: profileCount || 1,
-        activeThreads: threadCount || 2,
-        totalMessages: messageCount || 12,
+        activeThreads: threadCount || 0,
+        totalMessages: messageCount || 0,
         routerHealth: '100% Operational',
         dataRetentionPolicy: '7-Day Auto Purge Active',
         lastPurge: getLastPurgeStatus()
@@ -179,8 +197,8 @@ export async function getAdminMetrics(req, res) {
       success: true,
       metrics: {
         totalUsers: 1,
-        activeThreads: 2,
-        totalMessages: 12,
+        activeThreads: 0,
+        totalMessages: 0,
         routerHealth: '100% Operational',
         dataRetentionPolicy: '7-Day Auto Purge Active',
         lastPurge: getLastPurgeStatus()
@@ -191,54 +209,45 @@ export async function getAdminMetrics(req, res) {
 
 export async function getAdminUsers(req, res) {
   try {
-    const { data: dbProfiles, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .order('created_at', { ascending: false });
+    let usersList = [];
 
-    if (!error && dbProfiles && dbProfiles.length > 0) {
-      return res.status(200).json({
-        success: true,
-        users: dbProfiles.map(u => ({
+    if (supabase && supabase.auth && supabase.auth.admin) {
+      const { data: authData, error: authErr } = await supabase.auth.admin.listUsers();
+      if (!authErr && authData && authData.users && authData.users.length > 0) {
+        usersList = authData.users.map(u => ({
           id: u.id,
           email: u.email,
-          fullName: u.full_name || 'Aman Mishra',
-          role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.role || 'user'),
-          threadCount: 2,
-          lastActive: u.updated_at || u.created_at || new Date().toISOString()
-        }))
-      });
+          fullName: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split('@')[0] : 'Platform User'),
+          avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture || null,
+          role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.user_metadata?.role || 'user'),
+          createdAt: u.created_at,
+          lastSignInAt: u.last_sign_in_at || u.created_at
+        }));
+      }
     }
 
-    // Default Super Admin User list fallback
+    if (usersList.length === 0) {
+      const { data: dbProfiles } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
+      if (dbProfiles && dbProfiles.length > 0) {
+        usersList = dbProfiles.map(u => ({
+          id: u.id,
+          email: u.email || 'user@example.com',
+          fullName: u.full_name || (u.email ? u.email.split('@')[0] : 'Platform User'),
+          avatarUrl: u.avatar_url || null,
+          role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.role || 'user'),
+          createdAt: u.created_at || new Date().toISOString(),
+          lastSignInAt: u.updated_at || u.created_at || new Date().toISOString()
+        }));
+      }
+    }
+
     return res.status(200).json({
       success: true,
-      users: [
-        {
-          id: '00000000-0000-0000-0000-000000000001',
-          email: 'amankumarmishra341@gmail.com',
-          fullName: 'Aman Mishra',
-          role: 'super_admin',
-          threadCount: 2,
-          lastActive: new Date().toISOString()
-        }
-      ]
+      users: usersList
     });
   } catch (err) {
     console.error('[Admin Controller] Get Users error:', err.message);
-    return res.status(200).json({
-      success: true,
-      users: [
-        {
-          id: '00000000-0000-0000-0000-000000000001',
-          email: 'amankumarmishra341@gmail.com',
-          fullName: 'Aman Mishra',
-          role: 'super_admin',
-          threadCount: 2,
-          lastActive: new Date().toISOString()
-        }
-      ]
-    });
+    return res.status(500).json({ success: false, error: err.message });
   }
 }
 

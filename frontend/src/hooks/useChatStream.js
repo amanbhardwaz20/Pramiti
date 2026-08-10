@@ -88,6 +88,14 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
                     content: m.content
                   }));
                   setMessages(adminMsgs);
+                } else if (isMounted) {
+                  setMessages([
+                    {
+                      id: `inspect-notice-${activeThreadId}`,
+                      role: 'assistant',
+                      content: `🔒 **Super Admin Inspection Mode**\n\nInspect Session loaded for Thread ID: \`${activeThreadId}\`.\nNo previous text messages recorded for this session.`
+                    }
+                  ]);
                 }
               }
             }
