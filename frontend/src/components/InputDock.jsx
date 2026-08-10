@@ -3,7 +3,7 @@ import { Send, Square, Paperclip, X, Image as ImageIcon, FileCode, AlertCircle, 
 import { processAttachment } from '../utils/fileExtractor';
 import { compressImage } from '../utils/imageCompressor';
 
-export default function InputDock({ onSend, isStreaming, onStop }) {
+export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = false }) {
   const [inputPrompt, setInputPrompt] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -22,6 +22,7 @@ export default function InputDock({ onSend, isStreaming, onStop }) {
   }, [attachments]);
 
   const handleKeyDown = (e) => {
+    if (readOnlyMode) return;
     const enterToSend = localStorage.getItem('pramiti_enter_to_send') !== 'false';
     if (enterToSend) {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -173,23 +174,28 @@ export default function InputDock({ onSend, isStreaming, onStop }) {
         <textarea
           rows={1}
           value={inputPrompt}
-          onChange={e => setInputPrompt(e.target.value)}
+          onChange={e => !readOnlyMode && setInputPrompt(e.target.value)}
           onKeyDown={handleKeyDown}
+          disabled={readOnlyMode || isProcessing}
           aria-label="Prompt message"
           placeholder={
-            isProcessing
+            readOnlyMode
+              ? "Sending messages is disabled during admin inspection"
+              : isProcessing
               ? "Compressing attachments..."
               : `Ask Pramiti anything... (${enterToSend ? 'Press Enter to send' : 'Press Ctrl+Enter to send'})`
           }
-          className="w-full text-sm md:text-base bg-transparent resize-none outline-none min-h-[44px] max-h-[160px] text-[#F8FAFC] placeholder-[#94A3B8] leading-relaxed px-4 py-3"
+          className={`w-full text-sm md:text-base bg-transparent resize-none outline-none min-h-[44px] max-h-[160px] text-[#F8FAFC] placeholder-[#94A3B8] leading-relaxed px-4 py-3 ${
+            readOnlyMode ? 'opacity-60 cursor-not-allowed' : ''
+          }`}
         />
 
         {/* Action Toolbar */}
         <div className="flex items-center justify-between pt-2 border-t border-[#334155]/40 mt-2">
           <div className="flex items-center gap-2">
             <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isProcessing}
+              onClick={() => !readOnlyMode && fileInputRef.current?.click()}
+              disabled={readOnlyMode || isProcessing}
               aria-label="Attach File or Image"
               className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[#1E293B] text-[#94A3B8] hover:text-[#818CF8] transition-colors disabled:opacity-40 cursor-pointer"
               title="Attach Image, Code File, or Document"
@@ -218,21 +224,20 @@ export default function InputDock({ onSend, isStreaming, onStop }) {
               type="button"
               aria-label="Stop text generation"
               className="bg-rose-500/90 hover:bg-rose-600 text-white font-medium px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
-              title="Stop Generation"
             >
-              <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+              <Square className="w-4 h-4 fill-white" aria-hidden="true" />
               <span>Stop</span>
             </button>
           ) : (
             <button
               onClick={handleSend}
-              disabled={(!inputPrompt.trim() && attachments.length === 0) || isProcessing}
+              disabled={readOnlyMode || isProcessing || (!inputPrompt.trim() && attachments.length === 0)}
               type="button"
               aria-label="Send message"
-              className="bg-[#6366F1] hover:bg-[#4F46E5] disabled:opacity-40 text-white font-medium px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md shadow-[#6366F1]/25 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
+              className="bg-[#6366F1] hover:bg-[#4F46E5] disabled:opacity-40 text-white font-semibold px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md shadow-[#6366F1]/20 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
             >
-              <span>Send</span>
-              <Send className="w-3.5 h-3.5" aria-hidden="true" />
+              <Send className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Send</span>
             </button>
           )}
         </div>

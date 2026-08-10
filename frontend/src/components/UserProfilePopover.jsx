@@ -38,8 +38,8 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
   return (
     <>
       {/* Popover Dropdown Container */}
-      <div className="absolute bottom-16 left-3 w-64 rounded-xl bg-[#111827]/90 backdrop-blur-xl border border-[#334155] shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150 text-[#F8FAFC]">
-        <div className="px-3 py-2 border-b border-[#334155] mb-1">
+      <div className="absolute bottom-full left-2 mb-2 w-64 bg-[#161b22] border border-[#334155] rounded-xl p-2 shadow-2xl z-50 text-[#F8FAFC]">
+        <div className="px-3 py-2 border-b border-[#334155] mb-1 min-w-0">
           <div className="text-xs font-semibold text-white truncate">{userName}</div>
           <div className="text-[11px] text-[#94A3B8] truncate">{userEmail}</div>
         </div>

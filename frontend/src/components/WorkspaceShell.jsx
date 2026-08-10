@@ -18,6 +18,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   const [activeModel, setActiveModel] = useState('meta-llama/llama-3.3-70b-instruct');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentView, setCurrentView] = useState('chat'); // 'chat' | 'admin'
+  const [readOnlyMode, setReadOnlyMode] = useState(false);
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState(() => `t-${Date.now()}`);
 
@@ -262,10 +263,36 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
               activeModel={activeModel}
               onSelectModel={setActiveModel}
               onToggleSidebar={handleToggleSidebar}
+              currentView={currentView}
             />
 
+            {/* Read-Only Inspection Mode Banner */}
+            {readOnlyMode && (
+              <div className="bg-[#1E293B] border-b border-amber-500/40 px-4 py-2 text-xs text-amber-300 flex items-center justify-between font-mono z-20 shadow-md">
+                <span className="font-semibold flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                  <span>🔒 Admin Read-Only Inspection Mode - Viewing user session</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReadOnlyMode(false)}
+                  className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Exit Inspection Mode
+                </button>
+              </div>
+            )}
+
             {currentView === 'admin' ? (
-              <AdminConsole user={user} onClose={() => setCurrentView('chat')} />
+              <AdminConsole
+                user={user}
+                onClose={() => setCurrentView('chat')}
+                onInspectChat={(threadId) => {
+                  setReadOnlyMode(true);
+                  setCurrentView('chat');
+                  if (threadId) setActiveThreadId(threadId);
+                }}
+              />
             ) : (
               <>
                 {/* Error Notification Banner */}
@@ -289,6 +316,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
                     onSend={sendMessage}
                     isStreaming={isStreaming}
                     onStop={stopStreaming}
+                    readOnlyMode={readOnlyMode}
                   />
                 )}
               </>

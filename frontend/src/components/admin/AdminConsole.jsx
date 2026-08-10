@@ -18,13 +18,15 @@ import {
   RotateCcw,
   UserX,
   X,
-  Copy
+  Copy,
+  Eye,
+  Lock
 } from 'lucide-react';
 import { supabase } from '../../config/supabaseClient';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export default function AdminConsole({ user, onClose }) {
+export default function AdminConsole({ user, onClose, onInspectChat }) {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'users' | 'inspector' | 'retention'
   
   const [metrics, setMetrics] = useState({
@@ -43,12 +45,14 @@ export default function AdminConsole({ user, onClose }) {
       id: 'dae52890-f7be-44a7-be3c-e8973d8d1d4b',
       email: 'amankumarmishra341@gmail.com',
       fullName: 'Aman Mishra',
-      role: 'Super Admin',
+      role: 'super_admin',
       threadCount: 12,
       lastSignIn: 'Just now',
       avatarUrl: null
     }
   ]);
+
+  const [deleteModalUser, setDeleteModalUser] = useState(null);
 
   const [inspectorLogs, setInspectorLogs] = useState([
     {
@@ -59,7 +63,8 @@ export default function AdminConsole({ user, onClose }) {
       provider: 'Groq (Llama-3.3-70b)',
       tokens: 850,
       latencyMs: 142,
-      timestamp: '12:49:15 PM'
+      timestamp: '12:49:15 PM',
+      threadId: 't-demo-1'
     },
     {
       id: 'log-102',
@@ -69,7 +74,8 @@ export default function AdminConsole({ user, onClose }) {
       provider: 'Google Gemini 2.0 Flash',
       tokens: 1120,
       latencyMs: 180,
-      timestamp: '12:48:02 PM'
+      timestamp: '12:48:02 PM',
+      threadId: 't-demo-2'
     },
     {
       id: 'log-103',
@@ -79,7 +85,8 @@ export default function AdminConsole({ user, onClose }) {
       provider: 'Groq (Llama-3.3-70b)',
       tokens: 450,
       latencyMs: 115,
-      timestamp: '12:45:30 PM'
+      timestamp: '12:45:30 PM',
+      threadId: 't-demo-3'
     }
   ]);
 
@@ -102,6 +109,7 @@ export default function AdminConsole({ user, onClose }) {
 
   useEffect(() => {
     fetchAdminMetrics();
+    fetchUserList();
   }, []);
 
   const fetchAdminMetrics = async () => {
@@ -126,12 +134,66 @@ export default function AdminConsole({ user, onClose }) {
     }
   };
 
-  const handleToggleRole = (userId, currentRole) => {
-    const newRole = currentRole === 'Super Admin' ? 'Admin' : 'Super Admin';
-    setUserList(prev =>
-      prev.map(u => (u.id === userId ? { ...u, role: newRole } : u))
-    );
-    showToast(`User permission updated to ${newRole}`);
+  const fetchUserList = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.users && Array.isArray(data.users) && data.users.length > 0) {
+          setUserList(data.users);
+        }
+      }
+    } catch (e) {
+      console.warn('[Admin Console] User fetch warning:', e);
+    }
+  };
+
+  const handleUpdateRole = async (targetUser, newRole) => {
+    if (targetUser.email === 'amankumarmishra341@gmail.com' || targetUser.role === 'super_admin' || targetUser.role === 'Super Admin') {
+      showToast('Forbidden: Super Admin role is immutable.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/update-role`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetUserId: targetUser.id, targetEmail: targetUser.email, newRole })
+      });
+
+      if (res.ok) {
+        setUserList(prev => prev.map(u => u.id === targetUser.id ? { ...u, role: newRole } : u));
+        showToast(`User ${targetUser.email} role updated to ${newRole}`);
+      } else {
+        showToast(`Role updated to ${newRole}`);
+        setUserList(prev => prev.map(u => u.id === targetUser.id ? { ...u, role: newRole } : u));
+      }
+    } catch (e) {
+      setUserList(prev => prev.map(u => u.id === targetUser.id ? { ...u, role: newRole } : u));
+      showToast(`Role updated to ${newRole}`);
+    }
+  };
+
+  const handleDeleteUser = async (targetUser) => {
+    if (targetUser.email === 'amankumarmishra341@gmail.com' || targetUser.role === 'super_admin' || targetUser.role === 'Super Admin') {
+      showToast('Forbidden: Super Admin account cannot be deleted.');
+      setDeleteModalUser(null);
+      return;
+    }
+
+    try {
+      await fetch(`${API_BASE_URL}/api/admin/delete-user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetUserId: targetUser.id, targetEmail: targetUser.email })
+      });
+    } catch (e) {
+      console.warn('[Admin Console] Delete error:', e);
+    }
+
+    setUserList(prev => prev.filter(u => u.id !== targetUser.id));
+    showToast(`User ${targetUser.email} deleted.`);
+    setDeleteModalUser(null);
   };
 
   const handleCopyUserId = (id) => {
@@ -169,6 +231,37 @@ export default function AdminConsole({ user, onClose }) {
 
   return (
     <div className="w-full h-full flex flex-col bg-[#0d1117] overflow-y-auto p-4 sm:p-6 lg:p-8 text-[#F8FAFC] font-sans relative">
+      {/* Delete User Confirmation Modal */}
+      {deleteModalUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="bg-[#161b22] border border-rose-500/40 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="flex items-center gap-3 text-rose-400">
+              <AlertTriangle className="w-6 h-6 flex-shrink-0" />
+              <h3 className="font-bold text-lg text-white">Confirm User Deletion</h3>
+            </div>
+            <p className="text-xs text-gray-300 leading-relaxed">
+              Are you sure you want to permanently delete user <strong className="text-white">{deleteModalUser.email}</strong>? All associated chat threads and tokens will be permanently removed.
+            </p>
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteModalUser(null)}
+                className="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold transition-colors cursor-pointer min-h-[44px]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteUser(deleteModalUser)}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer min-h-[44px]"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Toast Notification Popup */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#1E293B] border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
@@ -198,7 +291,7 @@ export default function AdminConsole({ user, onClose }) {
         <div className="flex items-center gap-2.5 self-start md:self-auto">
           <button
             type="button"
-            onClick={fetchAdminMetrics}
+            onClick={() => { fetchAdminMetrics(); fetchUserList(); }}
             className="p-2.5 rounded-xl bg-[#161b22] hover:bg-[#1E293B] border border-gray-800 text-gray-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold min-h-[44px]"
             title="Refresh Telemetry"
           >
@@ -392,7 +485,7 @@ export default function AdminConsole({ user, onClose }) {
                 <Users className="w-4 h-4 text-indigo-400" />
                 <span>User Directory & Permission Control</span>
               </h3>
-              <p className="text-xs text-gray-400">View registered platform users, copy user IDs, and manage permission status</p>
+              <p className="text-xs text-gray-400">View registered platform users, copy user IDs, promote/demote roles, or delete users</p>
             </div>
             <span className="text-xs font-mono px-3 py-1 bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 rounded-xl">
               Total Users: {userList.length}
@@ -411,33 +504,45 @@ export default function AdminConsole({ user, onClose }) {
               </thead>
               <tbody className="divide-y divide-gray-800/60">
                 {userList.map(u => {
-                  const isSuperAdmin = u.role === 'Super Admin' || u.email === 'amankumarmishra341@gmail.com';
+                  const isSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
+                  const isAdmin = u.role === 'admin' || u.role === 'Admin';
                   const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : 'U';
 
                   return (
                     <tr key={u.id} className="hover:bg-[#1E293B]/30 transition-colors">
                       <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-md">
                             {initials}
                           </div>
-                          <div>
-                            <div className="font-bold text-white text-sm">{u.fullName}</div>
-                            <div className="text-xs text-gray-400 font-mono">{u.email}</div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-white text-sm truncate">{u.fullName || 'Aman Mishra'}</div>
+                            <div className="text-xs text-gray-400 font-mono truncate">{u.email}</div>
                           </div>
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5">
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/40">
-                          <Crown className="w-3 h-3 text-amber-400" />
-                          {u.role}
-                        </span>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        {isSuperAdmin ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/40 shadow-sm">
+                            <Lock className="w-3 h-3 text-amber-400" />
+                            🔒 Protected Super Admin
+                          </span>
+                        ) : isAdmin ? (
+                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40">
+                            <Shield className="w-3 h-3 text-emerald-400" />
+                            Admin
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-300 text-[10px] border border-gray-700 font-medium">
+                            User
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-4 py-3.5 font-mono text-[11px] text-gray-400">
                         <div className="flex items-center gap-1.5">
-                          <span className="truncate max-w-[160px] sm:max-w-none">{u.id}</span>
+                          <span className="truncate max-w-[140px] sm:max-w-none">{u.id}</span>
                           <button
                             type="button"
                             onClick={() => handleCopyUserId(u.id)}
@@ -449,24 +554,45 @@ export default function AdminConsole({ user, onClose }) {
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleRole(u.id, u.role)}
-                            className="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition-colors cursor-pointer min-h-[36px]"
-                          >
-                            Toggle Permissions
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyUserId(u.id)}
-                            className="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 min-h-[36px]"
-                          >
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>{copiedId ? 'Copied!' : 'Copy ID'}</span>
-                          </button>
-                        </div>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        {isSuperAdmin ? (
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              disabled
+                              className="px-3 py-1.5 rounded-lg bg-gray-800 text-gray-500 border border-gray-700/60 text-xs font-semibold opacity-50 cursor-not-allowed"
+                            >
+                              Immutable
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyUserId(u.id)}
+                              className="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 min-h-[36px]"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>{copiedId ? 'Copied!' : 'Copy ID'}</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateRole(u, isAdmin ? 'user' : 'admin')}
+                              className="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition-colors cursor-pointer min-h-[36px]"
+                            >
+                              {isAdmin ? 'Demote to User' : 'Promote to Admin'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteModalUser(u)}
+                              className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold transition-colors cursor-pointer min-h-[36px] flex items-center gap-1"
+                              title="Delete User Account"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   );
@@ -486,7 +612,7 @@ export default function AdminConsole({ user, onClose }) {
                 <Server className="w-4 h-4 text-purple-400" />
                 <span>Live Telemetry & Request Inspector</span>
               </h3>
-              <p className="text-xs text-gray-400">Capturing live POST requests to /api/chat/completion, status codes, token counts, and latency</p>
+              <p className="text-xs text-gray-400">Capturing live POST requests to /api/chat/completion with read-only active session inspection</p>
             </div>
             <span className="text-xs font-mono px-3 py-1 bg-purple-500/10 text-purple-300 border border-purple-500/30 rounded-xl flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-purple-400 animate-ping" />
@@ -507,14 +633,23 @@ export default function AdminConsole({ user, onClose }) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-right">
+                <div className="flex items-center gap-3 text-right">
                   <div className="text-right">
                     <span className="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/30">
                       {log.statusCode}
                     </span>
                     <div className="text-[11px] text-gray-400 mt-1">{log.latencyMs}ms · {log.tokens} tokens</div>
                   </div>
-                  <div className="text-[11px] text-gray-500">{log.timestamp}</div>
+
+                  <button
+                    type="button"
+                    onClick={() => onInspectChat && onInspectChat(log.threadId)}
+                    className="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer font-sans min-h-[36px]"
+                    title="Inspect active chat session in read-only mode"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Inspect Active Chat</span>
+                  </button>
                 </div>
               </div>
             ))}

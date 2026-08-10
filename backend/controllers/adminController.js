@@ -147,6 +147,64 @@ export async function getAdminLogs(req, res) {
   });
 }
 
+export async function updateRole(req, res) {
+  const { targetUserId, targetEmail, newRole } = req.body || {};
+
+  if (targetEmail === 'amankumarmishra341@gmail.com') {
+    return res.status(403).json({
+      success: false,
+      error: 'Forbidden: Super Admin role is immutable and cannot be modified.'
+    });
+  }
+
+  try {
+    if (targetUserId) {
+      await supabase
+        .from('profiles')
+        .update({ role: newRole })
+        .eq('id', targetUserId);
+    }
+    return res.status(200).json({
+      success: true,
+      message: `User ${targetEmail || targetUserId} role updated to ${newRole}.`
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: 'Role update failed: ' + err.message
+    });
+  }
+}
+
+export async function deleteUser(req, res) {
+  const { targetUserId, targetEmail } = req.body || {};
+
+  if (targetEmail === 'amankumarmishra341@gmail.com') {
+    return res.status(403).json({
+      success: false,
+      error: 'Forbidden: Super Admin account cannot be deleted.'
+    });
+  }
+
+  try {
+    if (targetUserId) {
+      await supabase
+        .from('profiles')
+        .delete()
+        .eq('id', targetUserId);
+    }
+    return res.status(200).json({
+      success: true,
+      message: `User ${targetEmail || targetUserId} deleted successfully.`
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: 'User deletion failed: ' + err.message
+    });
+  }
+}
+
 export async function triggerPurge(req, res) {
   try {
     const purgeResult = await purgeExpiredData();

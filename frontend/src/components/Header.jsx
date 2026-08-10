@@ -7,7 +7,8 @@ export default function Header({
   onSelectPersona: propOnSelectPersona,
   activeModel: propModel,
   onSelectModel: propOnSelectModel,
-  onToggleSidebar
+  onToggleSidebar,
+  currentView = 'chat'
 }) {
   const chatCtx = useChatContext();
 
@@ -106,10 +107,18 @@ export default function Header({
         <Menu className="w-5 h-5" aria-hidden="true" />
       </button>
 
-      {/* Container for Dropdown Selectors */}
-      <div className="flex items-center gap-2 max-w-full py-1 flex-1 justify-between sm:justify-start shrink-0 overflow-visible">
-        {/* Left: Persona Switcher Dropdown Wrapper */}
-        <div ref={personaRef} className="relative flex-shrink-0">
+      {/* Container for Dropdown Selectors or Admin Breadcrumb */}
+      {currentView === 'admin' ? (
+        <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
+          <span className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center gap-2 font-mono">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Pramiti Admin System</span>
+          </span>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 max-w-full py-1 flex-1 justify-between sm:justify-start shrink-0 overflow-visible">
+          {/* Left: Persona Switcher Dropdown Wrapper */}
+          <div ref={personaRef} className="relative flex-shrink-0">
           <button
             type="button"
             onClick={() => setPersonaOpen(!personaOpen)}
@@ -201,6 +210,7 @@ export default function Header({
           )}
         </div>
       </div>
+      )}
     </header>
   );
 }

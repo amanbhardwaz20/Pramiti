@@ -3,6 +3,8 @@ import {
   getAdminMetrics,
   getAdminUsers,
   delegateRole,
+  updateRole,
+  deleteUser,
   getAdminLogs,
   triggerPurge
 } from '../controllers/adminController.js';
@@ -20,6 +22,8 @@ router.use(adminOnly);
 router.get('/metrics', getAdminMetrics);
 router.get('/users', getAdminUsers);
 router.post('/delegate-role', delegateRole);
+router.post('/update-role', updateRole);
+router.post('/delete-user', deleteUser);
 router.get('/logs', getAdminLogs);
 router.post('/purge-expired', triggerPurge);
 
