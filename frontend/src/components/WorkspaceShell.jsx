@@ -153,6 +153,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   // Handle + New Chat button click
   const handleNewThread = async () => {
     stopStreaming();
+    setReadOnlyMode(false);
 
     let newThreadId = `t-${Date.now()}`;
     let threadTitle = 'New Chat';
@@ -232,6 +233,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             threads={threads}
             activeThreadId={activeThreadId}
             onSelectThread={(id) => {
+              setReadOnlyMode(false);
               setActiveThreadId(id);
               setCurrentView('chat');
             }}

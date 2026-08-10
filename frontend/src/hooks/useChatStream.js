@@ -87,20 +87,22 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
       }
 
       // Normal user mode: Check localStorage cache first for instant UI response
+      let hasCached = false;
       try {
         const cached = localStorage.getItem(`pramiti_msgs_${activeThreadId}`);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && isMounted) {
+          if (Array.isArray(parsed) && parsed.length > 0 && isMounted) {
             setMessages(parsed);
-          } else if (isMounted) {
-            setMessages([]);
+            hasCached = true;
           }
-        } else if (isMounted) {
-          setMessages([]);
         }
       } catch (e) {
         console.warn('Cached message read error:', e);
+      }
+
+      if (!hasCached && isMounted) {
+        setMessages([]);
       }
 
       try {
@@ -119,71 +121,14 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           }));
           setMessages(fetchedMsgs);
           localStorage.setItem(`pramiti_msgs_${activeThreadId}`, JSON.stringify(fetchedMsgs));
-        } else if (isMounted && activeThreadId) {
-          // Anon client returned empty OR RLS-denied (other user's thread) -> try backend Service Role
-          try {
-            const { data: { session } } = await supabase.auth.getSession();
-            const token = session?.access_token;
-            if (token) {
-              const adminRes = await fetch(`${API_BASE_URL}/api/admin/thread-messages?threadId=${encodeURIComponent(activeThreadId)}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-              });
-              if (adminRes.ok) {
-                const adminData = await adminRes.json();
-                if (adminData.messages && Array.isArray(adminData.messages) && adminData.messages.length > 0 && isMounted) {
-                  const adminMsgs = adminData.messages.map(m => ({
-                    id: m.id || `msg-${Math.random()}`,
-                    role: m.role,
-                    content: m.content
-                  }));
-                  setMessages(adminMsgs);
-                } else if (isMounted) {
-                  setMessages([
-                    {
-                      id: `inspect-notice-${activeThreadId}`,
-                      role: 'assistant',
-                      content: `🔒 **Super Admin Inspection Mode**\n\nLoaded Thread: \`${activeThreadId}\`\n\n⚠️ No messages found in the database for this thread.\n\nThis can happen if:\n- The user hasn't sent any messages yet\n- Messages were saved in an older session before server-side persistence was enabled\n\nNew conversations are automatically persisted in real-time.`
-                    }
-                  ]);
-                }
-              } else {
-                const errText = await adminRes.text().catch(() => 'Unknown error');
-                console.warn('[useChatStream] Admin inspection response error:', adminRes.status, errText);
-                if (isMounted) {
-                  setMessages([
-                    {
-                      id: `inspect-error-${activeThreadId}`,
-                      role: 'assistant',
-                      content: `🔒 **Super Admin Inspection Mode**\n\n⚠️ Could not load messages (HTTP ${adminRes.status}).\n\nThread ID: \`${activeThreadId}\``
-                    }
-                  ]);
-                }
-              }
-            }
-          } catch (admErr) {
-            console.warn('[useChatStream] Admin inspection fetch warning:', admErr.message);
+        } else if (!dbErr && data && data.length === 0 && isMounted) {
+          // New thread with no messages yet -> clear messages unless cached array exists
+          if (!hasCached) {
+            setMessages([]);
           }
         }
       } catch (err) {
-        // Even on DB error, try the admin endpoint as a fallback
-        console.warn('[useChatStream] Supabase message load error, attempting admin fallback:', err.message);
-        if (isMounted && activeThreadId) {
-          try {
-            const { data: { session } } = await supabase.auth.getSession();
-            const token = session?.access_token;
-            if (token) {
-              const adminRes = await fetch(`${API_BASE_URL}/api/admin/thread-messages?threadId=${encodeURIComponent(activeThreadId)}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-              });
-              if (adminRes.ok) {
-                const adminData = await adminRes.json();
-                if (adminData.messages && Array.isArray(adminData.messages) && adminData.messages.length > 0 && isMounted) {
-                  setMessages(adminData.messages.map(m => ({ id: m.id || `m-${Math.random()}`, role: m.role, content: m.content })));
-                }
-              }
-            }
-          } catch (_) {}
-        }
+        console.warn('[useChatStream] Supabase message load notice:', err.message);
       }
     }
 
