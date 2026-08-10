@@ -8,7 +8,8 @@ export default function Header({
   activeModel: propModel,
   onSelectModel: propOnSelectModel,
   onToggleSidebar,
-  currentView = 'chat'
+  currentView = 'chat',
+  isModalOpen = false
 }) {
   const chatCtx = useChatContext();
 
@@ -17,6 +18,8 @@ export default function Header({
 
   const personaRef = useRef(null);
   const modelRef = useRef(null);
+
+  const showChatSelectors = currentView === 'chat' && !isModalOpen;
 
   const activePersona = propPersona || chatCtx.activePersona || 'general_assistant';
   const activeModel = propModel || chatCtx.activeModel || 'meta-llama/llama-3.3-70b-instruct';
@@ -107,8 +110,8 @@ export default function Header({
         <Menu className="w-5 h-5" aria-hidden="true" />
       </button>
 
-      {/* Container for Dropdown Selectors or Admin Breadcrumb */}
-      {currentView === 'admin' ? (
+      {/* Container for Dropdown Selectors or Primary Title/Breadcrumb */}
+      {!showChatSelectors ? (
         <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
           <span className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center gap-2 font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />

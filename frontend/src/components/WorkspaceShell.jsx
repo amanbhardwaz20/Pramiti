@@ -264,6 +264,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
               onSelectModel={setActiveModel}
               onToggleSidebar={handleToggleSidebar}
               currentView={currentView}
+              isModalOpen={isModalOpen}
             />
 
             {/* Read-Only Inspection Mode Banner */}
