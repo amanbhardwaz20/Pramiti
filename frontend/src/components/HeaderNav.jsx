@@ -65,7 +65,7 @@ export default function HeaderNav({
   const PersonaIcon = currentPersona.icon;
 
   return (
-    <header className="h-14 border-b border-[#334155]/60 bg-[#090D16]/80 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2 z-20 select-none min-w-0" role="banner">
+    <header className="h-14 border-b border-[#334155]/60 bg-[#090D16]/80 backdrop-blur-md w-full flex items-center justify-between gap-2 p-2 overflow-x-auto no-scrollbar shrink-0 z-20 select-none min-w-0" role="banner">
       {/* Mobile Hamburger Button */}
       <button
         onClick={onToggleSidebar}
@@ -77,7 +77,7 @@ export default function HeaderNav({
       </button>
 
       {/* Scrollable Container for Dropdown Selectors */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full py-1 flex-1 justify-between sm:justify-start">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full py-1 flex-1 justify-between sm:justify-start shrink-0">
         {/* Left: Persona Switcher Dropdown */}
         <div ref={personaRef} className="relative flex-shrink-0">
           <button
@@ -85,10 +85,10 @@ export default function HeaderNav({
             aria-expanded={isPersonaOpen}
             aria-haspopup="true"
             aria-label={`Current persona: ${currentPersona.label}. Click to select AI Persona`}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#1E293B]/80 hover:bg-[#1E293B] border border-[#334155] text-xs font-semibold text-white transition-all shadow-sm cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-white transition-all shadow-sm"
           >
             <PersonaIcon className="w-4 h-4 text-[#818CF8] flex-shrink-0" aria-hidden="true" />
-            <span className="max-w-[110px] sm:max-w-[180px] truncate text-xs md:text-sm">Persona: {currentPersona.label}</span>
+            <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">Persona: {currentPersona.label}</span>
             <ChevronDown className={`w-3.5 h-3.5 text-[#94A3B8] flex-shrink-0 transition-transform ${isPersonaOpen ? 'rotate-180 text-[#818CF8]' : ''}`} aria-hidden="true" />
           </button>
 
@@ -132,11 +132,11 @@ export default function HeaderNav({
             aria-expanded={isModelOpen}
             aria-haspopup="true"
             aria-label={`Current active model: ${currentModel.label}. Click to select active AI Model`}
-            className="bg-[#111827] hover:bg-[#1E293B] border border-[#10B981]/40 text-[#10B981] hover:text-white text-xs font-semibold px-2.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[#10B981] hover:text-white transition-all shadow-sm"
             title="Switch Active AI Engine Model"
           >
             <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse flex-shrink-0" aria-hidden="true" />
-            <span className="max-w-[110px] sm:max-w-[180px] truncate text-xs md:text-sm">{currentModel.label} Active</span>
+            <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">{currentModel.label} Active</span>
             <ChevronDown className={`w-3 h-3 text-[#10B981] flex-shrink-0 transition-transform ${isModelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 

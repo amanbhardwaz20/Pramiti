@@ -107,7 +107,7 @@ export default function PreferencesModal({ onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/75 backdrop-blur-sm">
       <div
         className="w-[92vw] max-w-lg mx-auto rounded-2xl p-4 sm:p-6 bg-[#161b22] border border-gray-800 shadow-2xl relative text-[#F8FAFC] flex flex-col max-h-[90vh]"
       >
@@ -167,7 +167,7 @@ export default function PreferencesModal({ onClose, onSave }) {
                 <select
                   value={defaultModel}
                   onChange={(e) => setDefaultModel(e.target.value)}
-                  className="w-full text-sm py-2.5 px-4 min-h-[44px] bg-[#1E293B] border border-gray-800 rounded-xl text-white focus:outline-none focus:border-[#6366F1] font-medium cursor-pointer"
+                  className="w-full min-w-0 text-sm py-2.5 px-4 min-h-[44px] bg-[#1E293B] border border-gray-800 rounded-xl text-white focus:outline-none focus:border-[#6366F1] font-medium cursor-pointer"
                 >
                   <option value="meta-llama/llama-3.3-70b-instruct">Groq: Llama-3.3 70B (Default)</option>
                   <option value="google/gemini-2.0-flash-001">Google: Gemini 2.0 Flash</option>
@@ -244,7 +244,7 @@ export default function PreferencesModal({ onClose, onSave }) {
                 <select
                   value={theme}
                   onChange={handleThemeChange}
-                  className="w-full text-sm py-2.5 px-4 min-h-[44px] bg-[#1E293B] border border-gray-800 rounded-xl text-white focus:outline-none focus:border-[#6366F1] font-medium cursor-pointer"
+                  className="w-full min-w-0 text-sm py-2.5 px-4 min-h-[44px] bg-[#1E293B] border border-gray-800 rounded-xl text-white focus:outline-none focus:border-[#6366F1] font-medium cursor-pointer"
                 >
                   <option value="Midnight Indigo">Midnight Indigo (#090D16 - Default)</option>
                   <option value="Dark Obsidian">Dark Obsidian (#0B0E14)</option>
@@ -261,7 +261,7 @@ export default function PreferencesModal({ onClose, onSave }) {
                 <select
                   value={tokenLimit}
                   onChange={(e) => setTokenLimit(e.target.value)}
-                  className="w-full text-sm py-2.5 px-4 min-h-[44px] bg-[#1E293B] border border-gray-800 rounded-xl text-white focus:outline-none focus:border-[#6366F1] font-mono cursor-pointer"
+                  className="w-full min-w-0 text-sm py-2.5 px-4 min-h-[44px] bg-[#1E293B] border border-gray-800 rounded-xl text-white focus:outline-none focus:border-[#6366F1] font-mono cursor-pointer"
                 >
                   <option value="4">System Prompt + Last 4 Messages</option>
                   <option value="6">System Prompt + Last 6 Messages (Default)</option>
@@ -274,37 +274,47 @@ export default function PreferencesModal({ onClose, onSave }) {
               </div>
 
               {/* Auto-Scroll Behavior Toggle */}
-              <div className="flex items-center justify-between bg-[#1E293B] p-3 sm:p-4 rounded-xl border border-gray-800 min-h-[44px]">
-                <div>
-                  <div className="font-semibold text-white">Auto-Scroll Streaming Response</div>
-                  <div className="text-[11px] text-[#94A3B8]">Scroll to latest token as text streams</div>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-800/40 gap-3 border border-gray-800/60">
+                <div className="flex flex-col min-w-0 flex-1">
+                  <span className="text-sm font-medium text-white">Auto-Scroll Streaming Response</span>
+                  <span className="text-xs text-gray-400">Scroll to latest token as text streams</span>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer min-h-[44px] min-w-[44px] justify-center">
-                  <input
-                    type="checkbox"
-                    checked={autoScroll}
-                    onChange={(e) => setAutoScroll(e.target.checked)}
-                    className="sr-only peer"
+                <button
+                  type="button"
+                  onClick={() => setAutoScroll(!autoScroll)}
+                  aria-label="Toggle Auto-Scroll Streaming Response"
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                    autoScroll ? 'bg-indigo-600' : 'bg-gray-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out ${
+                      autoScroll ? 'translate-x-5' : 'translate-x-0'
+                    }`}
                   />
-                  <div className="w-9 h-5 bg-[#334155] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#6366F1]"></div>
-                </label>
+                </button>
               </div>
 
               {/* Keyboard Shortcuts Toggle */}
-              <div className="flex items-center justify-between bg-[#1E293B] p-3 sm:p-4 rounded-xl border border-gray-800 min-h-[44px]">
-                <div>
-                  <div className="font-semibold text-white">Enable 'Enter' Key to Send</div>
-                  <div className="text-[11px] text-[#94A3B8]">If disabled, submit requires Ctrl + Enter</div>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-800/40 gap-3 border border-gray-800/60">
+                <div className="flex flex-col min-w-0 flex-1">
+                  <span className="text-sm font-medium text-white">Enable 'Enter' Key to Send</span>
+                  <span className="text-xs text-gray-400">If disabled, submit requires Ctrl + Enter</span>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer min-h-[44px] min-w-[44px] justify-center">
-                  <input
-                    type="checkbox"
-                    checked={enterToSend}
-                    onChange={(e) => setEnterToSend(e.target.checked)}
-                    className="sr-only peer"
+                <button
+                  type="button"
+                  onClick={() => setEnterToSend(!enterToSend)}
+                  aria-label="Toggle Enable Enter Key to Send"
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                    enterToSend ? 'bg-indigo-600' : 'bg-gray-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out ${
+                      enterToSend ? 'translate-x-5' : 'translate-x-0'
+                    }`}
                   />
-                  <div className="w-9 h-5 bg-[#334155] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#6366F1]"></div>
-                </label>
+                </button>
               </div>
             </div>
           )}
