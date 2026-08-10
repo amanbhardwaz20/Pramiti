@@ -175,7 +175,7 @@ export default function App() {
   const activeUser = user || demoUser;
 
   return (
-    <div className="h-[100dvh] w-full flex overflow-hidden bg-[#0d1117] relative">
+    <div className="flex h-screen w-full overflow-hidden bg-[#0d1117] relative">
       {oauthError && (
         <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
           <p className="font-bold">OAuth Redirect Error Detected:</p>

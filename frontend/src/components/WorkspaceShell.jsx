@@ -9,6 +9,8 @@ import { supabase } from '../config/supabaseClient';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
+import { ChatProvider } from '../context/ChatContext';
+
 export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, setSidebarOpen }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activePersona, setActivePersona] = useState('general_assistant');
@@ -208,69 +210,71 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   };
 
   return (
-    <div
-      style={{ backgroundColor: 'var(--bg-main)', color: 'var(--text-color)' }}
-      className="h-[100dvh] w-full flex overflow-hidden font-sans flex-col transition-colors duration-200"
-    >
-      {/* Offline Status Banner */}
-      <OfflineBanner />
+    <ChatProvider>
+      <div
+        style={{ backgroundColor: 'var(--bg-main)', color: 'var(--text-color)' }}
+        className="flex h-screen w-full overflow-hidden bg-[#0d1117] flex-col transition-colors duration-200"
+      >
+        {/* Offline Status Banner */}
+        <OfflineBanner />
 
-      <div className="flex-1 flex overflow-hidden w-full h-full relative">
-        {/* Left Sidebar */}
-        <Sidebar
-          threads={threads}
-          activeThreadId={activeThreadId}
-          onSelectThread={setActiveThreadId}
-          onNewThread={handleNewThread}
-          onDeleteThread={handleDeleteThread}
-          user={user}
-          onLogout={onLogout}
-          isCollapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-          onModalOpenChange={setIsModalOpen}
-          sidebarOpen={sidebarOpen}
-          onClose={() => setSidebarOpen && setSidebarOpen(false)}
-        />
-
-        {/* Main Workspace Canvas */}
-        <div
-          style={{ backgroundColor: 'var(--bg-main)' }}
-          className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200"
-        >
-          {/* Top Header Nav */}
-          <HeaderNav
-            activePersona={activePersona}
-            onSelectPersona={setActivePersona}
-            activeModel={activeModel}
-            onSelectModel={setActiveModel}
-            onToggleSidebar={handleToggleSidebar}
-          />
-
-          {/* Error Notification Banner */}
-          {error && (
-            <div className="bg-[#1E293B] border-b border-rose-500/30 px-6 py-2 text-xs text-rose-300 flex items-center justify-between">
-              <span>⚠️ {error}</span>
-            </div>
-          )}
-
-          {/* Virtualized Messages Scroll Container */}
-          <ChatContainer
-            messages={messages}
-            isStreaming={isStreaming}
+        <div className="flex-1 flex overflow-hidden w-full h-full relative">
+          {/* Left Sidebar */}
+          <Sidebar
+            threads={threads}
+            activeThreadId={activeThreadId}
+            onSelectThread={setActiveThreadId}
+            onNewThread={handleNewThread}
+            onDeleteThread={handleDeleteThread}
             user={user}
-            onRegenerate={handleRegenerate}
+            onLogout={onLogout}
+            isCollapsed={sidebarCollapsed}
+            onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+            onModalOpenChange={setIsModalOpen}
+            sidebarOpen={sidebarOpen}
+            onClose={() => setSidebarOpen && setSidebarOpen(false)}
           />
 
-          {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
-          {!isModalOpen && (
-            <InputDock
-              onSend={sendMessage}
-              isStreaming={isStreaming}
-              onStop={stopStreaming}
+          {/* Main Workspace Canvas */}
+          <div
+            style={{ backgroundColor: 'var(--bg-main)' }}
+            className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200"
+          >
+            {/* Top Header Nav */}
+            <HeaderNav
+              activePersona={activePersona}
+              onSelectPersona={setActivePersona}
+              activeModel={activeModel}
+              onSelectModel={setActiveModel}
+              onToggleSidebar={handleToggleSidebar}
             />
-          )}
+
+            {/* Error Notification Banner */}
+            {error && (
+              <div className="bg-[#1E293B] border-b border-rose-500/30 px-6 py-2 text-xs text-rose-300 flex items-center justify-between">
+                <span>⚠️ {error}</span>
+              </div>
+            )}
+
+            {/* Virtualized Messages Scroll Container */}
+            <ChatContainer
+              messages={messages}
+              isStreaming={isStreaming}
+              user={user}
+              onRegenerate={handleRegenerate}
+            />
+
+            {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
+            {!isModalOpen && (
+              <InputDock
+                onSend={sendMessage}
+                isStreaming={isStreaming}
+                onStop={stopStreaming}
+              />
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </ChatProvider>
   );
 }

@@ -1,15 +1,36 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Code, Bug, Bot, Network, Cpu, Check, Menu } from 'lucide-react';
+import { ChevronDown, Code, Sparkles, Bot, FileText, Cpu, Check, Menu } from 'lucide-react';
+import { useChatContext } from '../context/ChatContext';
 
 export default function HeaderNav({
-  activePersona,
-  onSelectPersona,
-  activeModel = 'meta-llama/llama-3.3-70b-instruct',
-  onSelectModel,
+  activePersona: propPersona,
+  onSelectPersona: propOnSelectPersona,
+  activeModel: propModel,
+  onSelectModel: propOnSelectModel,
   onToggleSidebar
 }) {
-  const [isPersonaOpen, setIsPersonaOpen] = useState(false);
-  const [isModelOpen, setIsModelOpen] = useState(false);
+  const chatCtx = useChatContext();
+
+  const [personaOpenLocal, setPersonaOpenLocal] = useState(false);
+  const [modelOpenLocal, setModelOpenLocal] = useState(false);
+
+  const personaOpen = chatCtx.personaOpen !== undefined ? chatCtx.personaOpen : personaOpenLocal;
+  const setPersonaOpen = chatCtx.setPersonaOpen || setPersonaOpenLocal;
+
+  const modelOpen = chatCtx.modelOpen !== undefined ? chatCtx.modelOpen : modelOpenLocal;
+  const setModelOpen = chatCtx.setModelOpen || setModelOpenLocal;
+
+  const activePersona = propPersona || chatCtx.activePersona || 'general_assistant';
+  const onSelectPersona = (id) => {
+    if (propOnSelectPersona) propOnSelectPersona(id);
+    if (chatCtx.setActivePersona) chatCtx.setActivePersona(id);
+  };
+
+  const activeModel = propModel || chatCtx.activeModel || 'meta-llama/llama-3.3-70b-instruct';
+  const onSelectModel = (id) => {
+    if (propOnSelectModel) propOnSelectModel(id);
+    if (chatCtx.setActiveModel) chatCtx.setActiveModel(id);
+  };
 
   const personaRef = useRef(null);
   const modelRef = useRef(null);
@@ -17,47 +38,49 @@ export default function HeaderNav({
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (personaRef.current && !personaRef.current.contains(e.target)) {
-        setIsPersonaOpen(false);
+        setPersonaOpen(false);
       }
       if (modelRef.current && !modelRef.current.contains(e.target)) {
-        setIsModelOpen(false);
+        setModelOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [setPersonaOpen, setModelOpen]);
 
   const personas = [
     {
       id: 'general_assistant',
-      label: 'General Assistant',
+      label: 'General Assistant (Default)',
       icon: Bot,
       desc: 'All-round AI developer assistant for general tasks and clean code.'
     },
     {
-      id: 'coding_tutor',
-      label: 'Coding Tutor',
+      id: 'coding_specialist',
+      label: 'Coding Specialist',
       icon: Code,
-      desc: 'Step-by-step programming guidance, pedagogical explanations & clean patterns.'
+      desc: 'Deep technical code generation, architecture analysis & refactoring.'
     },
     {
-      id: 'debugging_expert',
-      label: 'Debugging Expert',
-      icon: Bug,
-      desc: 'Analyzes stack traces, isolates root causes & provides minimal fix diffs.'
+      id: 'female_assistant',
+      label: 'Female Companion / Assistant',
+      icon: Sparkles,
+      desc: 'Warm, highly empathetic, supportive and engaging conversational AI.'
     },
     {
-      id: 'system_architect',
-      label: 'System Architect',
-      icon: Network,
-      desc: 'Focuses on high-level design, database schemas, scaling, and architectural tradeoffs.'
+      id: 'executive_brief',
+      label: 'Concise Executive Brief',
+      icon: FileText,
+      desc: 'Bullet-pointed summary format focusing strictly on facts, metrics & takeaways.'
     }
   ];
 
   const models = [
-    { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Groq: Llama-3.3', tag: 'Llama-3.3 70B' },
+    { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Groq: Llama-3.3 70B (Fast)', tag: 'Groq Llama-3.3' },
+    { id: 'google/gemini-1.5-pro', label: 'Gemini 1.5 Pro (Multimodal)', tag: 'Google Gemini 1.5' },
+    { id: 'openrouter/auto', label: 'OpenRouter: Auto Routing', tag: 'OpenRouter Auto' },
     { id: 'google/gemini-2.0-flash-001', label: 'Gemini: Flash 2.0', tag: 'Gemini 2.0 Flash' },
-    { id: 'mistralai/mistral-7b-instruct:free', label: 'Mistral: 7B', tag: 'Mistral 7B Free' }
+    { id: 'mistralai/mistral-7b-instruct:free', label: 'Mistral: 7B Free', tag: 'Mistral 7B Free' }
   ];
 
   const currentPersona = personas.find(p => p.id === activePersona) || personas[0];
@@ -81,19 +104,19 @@ export default function HeaderNav({
         {/* Left: Persona Switcher Dropdown */}
         <div ref={personaRef} className="relative flex-shrink-0">
           <button
-            onClick={() => setIsPersonaOpen(!isPersonaOpen)}
-            aria-expanded={isPersonaOpen}
+            onClick={() => setPersonaOpen(!personaOpen)}
+            aria-expanded={personaOpen}
             aria-haspopup="true"
             aria-label={`Current persona: ${currentPersona.label}. Click to select AI Persona`}
             className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-white transition-all shadow-sm"
           >
             <PersonaIcon className="w-4 h-4 text-[#818CF8] flex-shrink-0" aria-hidden="true" />
             <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">Persona: {currentPersona.label}</span>
-            <ChevronDown className={`w-3.5 h-3.5 text-[#94A3B8] flex-shrink-0 transition-transform ${isPersonaOpen ? 'rotate-180 text-[#818CF8]' : ''}`} aria-hidden="true" />
+            <ChevronDown className={`w-3.5 h-3.5 text-[#94A3B8] flex-shrink-0 transition-transform ${personaOpen ? 'rotate-180 text-[#818CF8]' : ''}`} aria-hidden="true" />
           </button>
 
-          {isPersonaOpen && (
-            <div className="absolute top-10 left-0 w-72 rounded-xl bg-[#111827]/95 backdrop-blur-xl border border-[#334155] shadow-2xl p-1.5 z-50 text-xs" role="menu" aria-label="AI Persona Options">
+          {personaOpen && (
+            <div className="absolute top-full left-0 mt-2 z-50 w-64 bg-[#161b22] border border-gray-700 rounded-xl shadow-2xl p-2 text-xs" role="menu" aria-label="AI Persona Options">
               <div className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider px-2.5 py-1">
                 Select AI Persona
               </div>
@@ -105,7 +128,7 @@ export default function HeaderNav({
                     key={p.id}
                     onClick={() => {
                       onSelectPersona(p.id);
-                      setIsPersonaOpen(false);
+                      setPersonaOpen(false);
                     }}
                     role="menuitem"
                     aria-selected={isSelected}
@@ -128,8 +151,8 @@ export default function HeaderNav({
         {/* Right: Interactive Model Selector Dropdown */}
         <div ref={modelRef} className="relative flex items-center gap-3 flex-shrink-0">
           <button
-            onClick={() => setIsModelOpen(!isModelOpen)}
-            aria-expanded={isModelOpen}
+            onClick={() => setModelOpen(!modelOpen)}
+            aria-expanded={modelOpen}
             aria-haspopup="true"
             aria-label={`Current active model: ${currentModel.label}. Click to select active AI Model`}
             className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[#10B981] hover:text-white transition-all shadow-sm"
@@ -137,11 +160,11 @@ export default function HeaderNav({
           >
             <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse flex-shrink-0" aria-hidden="true" />
             <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">{currentModel.label} Active</span>
-            <ChevronDown className={`w-3 h-3 text-[#10B981] flex-shrink-0 transition-transform ${isModelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            <ChevronDown className={`w-3 h-3 text-[#10B981] flex-shrink-0 transition-transform ${modelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
-          {isModelOpen && (
-            <div className="absolute top-10 right-0 w-64 rounded-xl bg-[#111827]/95 backdrop-blur-xl border border-[#334155] shadow-2xl p-1.5 z-50 text-xs" role="menu" aria-label="Active AI Model Options">
+          {modelOpen && (
+            <div className="absolute top-full right-0 mt-2 z-50 w-64 bg-[#161b22] border border-gray-700 rounded-xl shadow-2xl p-2 text-xs" role="menu" aria-label="Active AI Model Options">
               <div className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider px-2.5 py-1 flex items-center gap-1.5">
                 <Cpu className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
                 <span>Select Active AI Model</span>
@@ -152,8 +175,8 @@ export default function HeaderNav({
                   <button
                     key={m.id}
                     onClick={() => {
-                      onSelectModel && onSelectModel(m.id);
-                      setIsModelOpen(false);
+                      onSelectModel(m.id);
+                      setModelOpen(false);
                     }}
                     role="menuitem"
                     aria-selected={isSelected}
