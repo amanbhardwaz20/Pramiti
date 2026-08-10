@@ -257,14 +257,14 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
   // ROUTING LOGIC: If image attachments exist, route EXCLUSIVELY to vision-capable models!
   const providers = hasAttachments
     ? [
-        { name: 'Gemini 2.0 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments), timeoutMs: 10000 },
-        { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel), timeoutMs: 10000 }
-      ]
+      { name: 'Gemini 2.0 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments), timeoutMs: 10000 },
+      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel), timeoutMs: 10000 }
+    ]
     : [
-        { name: 'Gemini 2.0 Flash', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments), timeoutMs: 6000 },
-        { name: 'Groq (llama-3.3-70b-versatile)', fn: () => streamGroq(slicedMessages, systemInstruction), timeoutMs: 5000 },
-        { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel), timeoutMs: 5000 }
-      ];
+      { name: 'Gemini 2.0 Flash', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments), timeoutMs: 6000 },
+      { name: 'Groq (llama-3.3-70b-versatile)', fn: () => streamGroq(slicedMessages, systemInstruction), timeoutMs: 5000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel), timeoutMs: 5000 }
+    ];
 
   let lastError = null;
 
