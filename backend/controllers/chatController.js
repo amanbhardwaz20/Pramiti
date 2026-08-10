@@ -74,8 +74,12 @@ export async function handleChatCompletion(req, res) {
       if (threadId) {
         try {
           const userIdToSave = req.user?.id || '00000000-0000-0000-0000-000000000000';
+          const { data: existingThread } = await supabase.from('threads').select('title').eq('id', threadId).single();
+          const quickTitle = prompt ? (prompt.length > 25 ? prompt.slice(0, 25).trim() + '...' : prompt.trim()) : 'New Chat';
+          const titleToUse = (existingThread && existingThread.title && existingThread.title !== 'New Chat') ? existingThread.title : quickTitle;
+
           await supabase.from('threads').upsert(
-            { id: threadId, user_id: userIdToSave, updated_at: new Date().toISOString() },
+            { id: threadId, user_id: userIdToSave, title: titleToUse, updated_at: new Date().toISOString() },
             { onConflict: 'id' }
           );
 

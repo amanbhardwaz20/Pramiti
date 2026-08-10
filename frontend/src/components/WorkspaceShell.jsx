@@ -55,6 +55,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   }, []);
 
   // 2. Fetch threads from Supabase when user is authenticated
+  // 2. Fetch threads from Supabase when user is authenticated
   const fetchThreads = useCallback(async () => {
     if (!user?.id) return;
     try {
@@ -65,13 +66,22 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         .order('created_at', { ascending: false });
 
       if (!dbErr && data && data.length > 0) {
-        const formattedThreads = data.map(t => ({
-          id: t.id,
-          title: t.title || 'New Chat',
-          group: 'Today'
-        }));
-        setThreads(formattedThreads);
-        setActiveThreadId(prev => (prev && formattedThreads.some(f => f.id === prev) ? prev : data[0].id));
+        setThreads(prev => {
+          const mapPrev = new Map(prev.map(p => [p.id, p]));
+          return data.map(t => {
+            const existing = mapPrev.get(t.id);
+            // If DB title is null or 'New Chat', but local thread has a real title, keep local title
+            const title = (t.title && t.title !== 'New Chat') 
+              ? t.title 
+              : (existing?.title && existing.title !== 'New Chat' ? existing.title : (t.title || 'New Chat'));
+            return {
+              id: t.id,
+              title,
+              group: 'Today'
+            };
+          });
+        });
+        setActiveThreadId(prev => (prev && data.some(f => f.id === prev) ? prev : data[0].id));
       }
     } catch (err) {
       console.warn('Error fetching threads:', err);
@@ -101,13 +111,33 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       setThreads(prev =>
         prev.map(t => (t.id === targetThreadId ? { ...t, title: initialPromptOrTitle, isTitling: false } : t))
       );
+      if (user?.id) {
+        try {
+          await supabase.from('threads').upsert(
+            { id: targetThreadId, user_id: user.id, title: initialPromptOrTitle, updated_at: new Date().toISOString() },
+            { onConflict: 'id' }
+          );
+        } catch (_) {}
+      }
       return;
     }
 
     const quickTitle = initialPromptOrTitle.length > 25 ? initialPromptOrTitle.slice(0, 25).trim() + '...' : initialPromptOrTitle.trim();
+    
+    // Immediately set quickTitle in UI & local state
     setThreads(prev =>
       prev.map(t => (t.id === targetThreadId ? { ...t, title: quickTitle, isTitling: true } : t))
     );
+
+    // Save quickTitle to Supabase immediately so fetchThreads won't overwrite with 'New Chat'
+    if (user?.id) {
+      try {
+        await supabase.from('threads').upsert(
+          { id: targetThreadId, user_id: user.id, title: quickTitle, updated_at: new Date().toISOString() },
+          { onConflict: 'id' }
+        );
+      } catch (_) {}
+    }
 
     try {
       const titleRes = await fetch(`${API_BASE_URL}/api/chat/auto-title`, {
@@ -117,24 +147,20 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       });
       const titleData = await titleRes.json();
 
-      if (titleData && titleData.title) {
-        setThreads(prev =>
-          prev.map(t => (t.id === targetThreadId ? { ...t, title: titleData.title, isTitling: false } : t))
-        );
+      const finalTitle = titleData && titleData.title ? titleData.title : quickTitle;
 
-        if (user?.id && targetThreadId) {
-          await supabase
-            .from('threads')
-            .update({ title: titleData.title })
-            .eq('id', targetThreadId);
-        }
-      } else {
-        setThreads(prev =>
-          prev.map(t => (t.id === targetThreadId ? { ...t, isTitling: false } : t))
+      setThreads(prev =>
+        prev.map(t => (t.id === targetThreadId ? { ...t, title: finalTitle, isTitling: false } : t))
+      );
+
+      if (user?.id && targetThreadId) {
+        await supabase.from('threads').upsert(
+          { id: targetThreadId, user_id: user.id, title: finalTitle, updated_at: new Date().toISOString() },
+          { onConflict: 'id' }
         );
       }
     } catch (e) {
-      console.warn('Auto-titling failed:', e);
+      console.warn('Auto-titling notice:', e);
       setThreads(prev =>
         prev.map(t => (t.id === targetThreadId ? { ...t, isTitling: false } : t))
       );
