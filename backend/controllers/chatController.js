@@ -1,4 +1,13 @@
 import { streamChatCompletion, generateAutoTitle } from '../services/aiRouter.js';
+import { generateChatTitle } from '../services/titleService.js';
+import { createClient } from '@supabase/supabase-js';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const supabaseUrl = process.env.SUPABASE_URL || 'https://rhrlpoivovwwpxrlglxg.supabase.co';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+const supabase = createClient(supabaseUrl, supabaseServiceKey || 'placeholder');
 
 export const CALL_VISION_MODELS = [
   "openrouter/free",
@@ -58,6 +67,32 @@ export async function handleChatCompletion(req, res) {
     }
 
     if (isClientConnected) {
+      // Auto-Title Trigger Logic (Runs when messageCount === 1 or messageCount % 10 === 0)
+      if (threadId) {
+        try {
+          const userMsgs = (messages || []).filter(m => m.role === 'user');
+          const messageCount = userMsgs.length + 1;
+
+          if (messageCount === 1 || messageCount % 10 === 0) {
+            let currentTitle = 'New Chat';
+            const { data: threadRow } = await supabase.from('threads').select('title').eq('id', threadId).single();
+            if (threadRow && threadRow.title) {
+              currentTitle = threadRow.title;
+            }
+
+            const allMessages = [...(messages || []), { role: 'user', content: prompt || '' }];
+            const newTitle = await generateChatTitle(allMessages, currentTitle);
+
+            if (newTitle && newTitle !== currentTitle) {
+              await supabase.from('threads').update({ title: newTitle }).eq('id', threadId);
+              res.write(`data: ${JSON.stringify({ updatedTitle: newTitle })}\n\n`);
+            }
+          }
+        } catch (tErr) {
+          console.warn('[ChatController] Auto-title trigger notice:', tErr.message);
+        }
+      }
+
       res.write('data: [DONE]\n\n');
       res.end();
     }

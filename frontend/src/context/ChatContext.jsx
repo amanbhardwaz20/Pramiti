@@ -13,6 +13,7 @@ export function ChatProvider({ children }) {
 
   const [personaOpen, setPersonaOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
+  const [threads, setThreads] = useState([]);
 
   const setActivePersona = (personaId) => {
     setActivePersonaState(personaId);
@@ -32,6 +33,12 @@ export function ChatProvider({ children }) {
     }
   };
 
+  const updateThreadTitle = (threadId, newTitle) => {
+    setThreads(prev =>
+      prev.map(t => (t.id === threadId ? { ...t, title: newTitle } : t))
+    );
+  };
+
   return (
     <ChatContext.Provider
       value={{
@@ -43,6 +50,9 @@ export function ChatProvider({ children }) {
         setPersonaOpen,
         modelOpen,
         setModelOpen,
+        threads,
+        setThreads,
+        updateThreadTitle,
       }}
     >
       {children}

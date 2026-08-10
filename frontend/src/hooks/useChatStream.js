@@ -210,6 +210,9 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
 
             try {
               const parsed = JSON.parse(dataStr);
+              if (parsed.updatedTitle && onAutoTitle) {
+                onAutoTitle(activeThreadId, parsed.updatedTitle, true);
+              }
               if (parsed.text) {
                 accumulatedText += parsed.text;
                 setMessages(prev =>

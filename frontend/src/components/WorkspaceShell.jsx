@@ -94,10 +94,17 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   }, [threads]);
 
   // Handle Dynamic Auto-Titling
-  const handleAutoTitle = useCallback(async (targetThreadId, initialPrompt) => {
-    if (!targetThreadId || !initialPrompt) return;
+  const handleAutoTitle = useCallback(async (targetThreadId, initialPromptOrTitle, isDirectTitle = false) => {
+    if (!targetThreadId || !initialPromptOrTitle) return;
 
-    const quickTitle = initialPrompt.length > 25 ? initialPrompt.slice(0, 25).trim() + '...' : initialPrompt.trim();
+    if (isDirectTitle) {
+      setThreads(prev =>
+        prev.map(t => (t.id === targetThreadId ? { ...t, title: initialPromptOrTitle, isTitling: false } : t))
+      );
+      return;
+    }
+
+    const quickTitle = initialPromptOrTitle.length > 25 ? initialPromptOrTitle.slice(0, 25).trim() + '...' : initialPromptOrTitle.trim();
     setThreads(prev =>
       prev.map(t => (t.id === targetThreadId ? { ...t, title: quickTitle, isTitling: true } : t))
     );
@@ -106,7 +113,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       const titleRes = await fetch(`${API_BASE_URL}/api/chat/auto-title`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initialPrompt })
+        body: JSON.stringify({ initialPrompt: initialPromptOrTitle })
       });
       const titleData = await titleRes.json();
 
