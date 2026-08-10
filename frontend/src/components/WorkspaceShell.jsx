@@ -97,8 +97,9 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   const handleAutoTitle = useCallback(async (targetThreadId, initialPrompt) => {
     if (!targetThreadId || !initialPrompt) return;
 
+    const quickTitle = initialPrompt.length > 25 ? initialPrompt.slice(0, 25).trim() + '...' : initialPrompt.trim();
     setThreads(prev =>
-      prev.map(t => (t.id === targetThreadId ? { ...t, isTitling: true } : t))
+      prev.map(t => (t.id === targetThreadId ? { ...t, title: quickTitle, isTitling: true } : t))
     );
 
     try {
@@ -109,7 +110,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       });
       const titleData = await titleRes.json();
 
-      if (titleData.title) {
+      if (titleData && titleData.title) {
         setThreads(prev =>
           prev.map(t => (t.id === targetThreadId ? { ...t, title: titleData.title, isTitling: false } : t))
         );

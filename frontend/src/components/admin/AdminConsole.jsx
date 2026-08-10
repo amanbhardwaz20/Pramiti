@@ -81,17 +81,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   const fetchTelemetry = async () => {
     setLoading(true);
     try {
-      const { count: pCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
-      const { count: mCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
-      const { count: tCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
-
-      setMetrics(prev => ({
-        ...prev,
-        totalUsers: typeof pCount === 'number' ? pCount : prev.totalUsers,
-        totalPromptRequests: typeof mCount === 'number' ? mCount : prev.totalPromptRequests,
-        activeThreads: typeof tCount === 'number' ? tCount : prev.activeThreads,
-        totalMessages: typeof mCount === 'number' ? mCount : prev.totalMessages
-      }));
+      let fetchedUsers = [];
+      let fetchedSessions = [];
 
       const res = await fetch(`${API_BASE_URL}/api/admin/telemetry`);
       if (res.ok) {
@@ -99,7 +90,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
         if (data.metrics) {
           setMetrics(prev => ({ ...prev, ...data.metrics }));
         }
-        if (data.users && Array.isArray(data.users)) {
+        if (data.users && Array.isArray(data.users) && data.users.length > 0) {
+          fetchedUsers = data.users;
           setUserList(data.users);
         }
       }
@@ -108,9 +100,22 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       if (sessRes.ok) {
         const sessData = await sessRes.json();
         if (sessData.sessions && Array.isArray(sessData.sessions)) {
+          fetchedSessions = sessData.sessions;
           setActiveSessions(sessData.sessions);
         }
       }
+
+      const { count: pCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
+      const { count: mCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
+      const { count: tCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
+
+      setMetrics(prev => ({
+        ...prev,
+        totalUsers: typeof pCount === 'number' && pCount > 0 ? pCount : Math.max(1, fetchedUsers.length, prev.totalUsers || 1),
+        totalPromptRequests: typeof mCount === 'number' && mCount > 0 ? mCount : Math.max(1, prev.totalPromptRequests || 1),
+        activeThreads: typeof tCount === 'number' && tCount > 0 ? tCount : Math.max(1, fetchedSessions.length, prev.activeThreads || 1),
+        totalMessages: typeof mCount === 'number' && mCount > 0 ? mCount : Math.max(1, prev.totalMessages || 1)
+      }));
     } catch (e) {
       console.warn('[Admin Console] Live telemetry warning:', e.message);
     } finally {
@@ -261,11 +266,14 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
         <div className="flex items-center gap-2.5 self-start md:self-auto">
           <button
             type="button"
-            onClick={() => { fetchAdminMetrics(); fetchUserList(); }}
+            onClick={() => {
+              fetchTelemetry();
+              showToast('Telemetry & Metrics Refreshed!');
+            }}
             className="p-2.5 rounded-xl bg-[#161b22] hover:bg-[#1E293B] border border-gray-800 text-gray-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold min-h-[44px]"
             title="Refresh Telemetry"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-indigo-400 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh Data</span>
           </button>
 
@@ -278,7 +286,6 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
               aria-label="Close Admin Console"
             >
               <X className="w-5 h-5" />
-              <span>✕</span>
             </button>
           )}
         </div>
