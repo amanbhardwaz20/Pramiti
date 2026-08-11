@@ -1,0 +1,22 @@
+name: Keep Backend Alive
+
+on:
+  schedule:
+    # Runs every 10 minutes (GitHub Actions minimum is 5 minutes)
+    - cron: '*/10 * * * *'
+  workflow_dispatch: # Allow manual trigger from GitHub UI
+
+jobs:
+  ping:
+    name: Ping Render Backend Health Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" ${{ secrets.RENDER_BACKEND_URL }}/api/health)
+          echo "Health check response: $STATUS"
+          if [ "$STATUS" -ne 200 ]; then
+            echo "⚠️ Backend returned status $STATUS — Render may be cold starting"
+          else
+            echo "✅ Backend is alive and warm"
+          fi
