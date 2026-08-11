@@ -521,7 +521,15 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-color)]">
-                {userList.map(u => {
+                {[...userList].sort((a, b) => {
+                  const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
+                  const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
+
+                  if (isSuperA && !isSuperB) return -1;
+                  if (isSuperB && !isSuperA) return 1;
+
+                  return new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0);
+                }).map(u => {
                   const isSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
                   const isAdmin = u.role === 'admin' || u.role === 'Admin';
                   const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : (u.name ? u.name.split(' ').map(n => n[0]).join('').toUpperCase() : 'AM');

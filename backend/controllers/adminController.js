@@ -65,8 +65,16 @@ export async function getAdminTelemetry(req, res) {
       }
     }
 
-    // Sort most recent users joined on top
-    usersList.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    // Lock Super Admin (amankumarmishra341@gmail.com) at top #1, rest sorted by most recent created date
+    usersList.sort((a, b) => {
+      const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
+      const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
+
+      if (isSuperA && !isSuperB) return -1;
+      if (isSuperB && !isSuperA) return 1;
+
+      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+    });
 
     const { count: threadCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
     const { count: messageCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
@@ -246,8 +254,16 @@ export async function getAdminUsers(req, res) {
       }
     }
 
-    // Sort most recent users joined on top
-    usersList.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    // Lock Super Admin (amankumarmishra341@gmail.com) at top #1, rest sorted by most recent created date
+    usersList.sort((a, b) => {
+      const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
+      const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
+
+      if (isSuperA && !isSuperB) return -1;
+      if (isSuperB && !isSuperA) return 1;
+
+      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+    });
 
     return res.status(200).json({
       success: true,
