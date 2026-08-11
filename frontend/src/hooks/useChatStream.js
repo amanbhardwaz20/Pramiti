@@ -39,10 +39,11 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
         return;
       }
 
-      // Check localStorage cache first for instant UI response
+      // Check localStorage cache first for instant UI response (user-scoped)
       let hasCached = false;
+      const cacheKey = user?.id ? `pramiti_${user.id}_msgs_${activeThreadId}` : `pramiti_msgs_${activeThreadId}`;
       try {
-        const cached = localStorage.getItem(`pramiti_msgs_${activeThreadId}`);
+        const cached = localStorage.getItem(cacheKey);
         if (cached) {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && parsed.length > 0 && isMounted) {
@@ -73,11 +74,12 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
             content: m.content
           }));
           setMessages(fetchedMsgs);
-          localStorage.setItem(`pramiti_msgs_${activeThreadId}`, JSON.stringify(fetchedMsgs));
+          localStorage.setItem(cacheKey, JSON.stringify(fetchedMsgs));
         } else if (!dbErr && (!data || data.length === 0) && isMounted) {
           // No messages in database for this thread -> purge stale local cache & clear canvas
           setMessages([]);
           try {
+            localStorage.removeItem(cacheKey);
             localStorage.removeItem(`pramiti_msgs_${activeThreadId}`);
           } catch (_) {}
         }

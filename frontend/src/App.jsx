@@ -49,18 +49,36 @@ export default function App() {
       setOauthError({ code, desc, raw: window.location.href });
     }
 
-    // 2. Initial Active Session Check (Server User Validation)
+    // 2. Initial Active Session Check (Server User Validation & Cache Isolation)
     supabase.auth.getUser().then(({ data: { user: serverUser }, error: userErr }) => {
       if (!isMounted) return;
       if (userErr || !serverUser) {
         if (userErr) console.warn('[Auth Check] Server session validation notice:', userErr.message);
-        // User was deleted from Supabase Auth or token revoked -> sign out cleanly
+        // User was deleted from Supabase Auth or token revoked -> sign out & purge local cache
         supabase.auth.signOut().catch(() => {});
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith('pramiti_')) localStorage.removeItem(k);
+          });
+        } catch (_) {}
         setUser(null);
         setIsAuthenticated(false);
         setLoading(false);
       } else {
         const userRole = serverUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+
+        // Cross-check: Purge stale browser data if user ID changed or user re-created
+        const lastUserId = localStorage.getItem('pramiti_active_user_id');
+        if (lastUserId !== serverUser.id) {
+          console.warn('[Auth Check] User ID changed or fresh account session. Purging legacy local caches...');
+          try {
+            Object.keys(localStorage).forEach(k => {
+              if (k.startsWith('pramiti_')) localStorage.removeItem(k);
+            });
+          } catch (_) {}
+          localStorage.setItem('pramiti_active_user_id', serverUser.id);
+        }
+
         setUser({ ...serverUser, role: userRole });
         setIsAuthenticated(true);
         setLoading(false);
@@ -79,14 +97,35 @@ export default function App() {
         if (verifyErr || !verifiedUser) {
           console.warn('[Auth State] User account no longer exists in Supabase. Revoking session...');
           await supabase.auth.signOut().catch(() => {});
+          try {
+            Object.keys(localStorage).forEach(k => {
+              if (k.startsWith('pramiti_')) localStorage.removeItem(k);
+            });
+          } catch (_) {}
           setUser(null);
           setIsAuthenticated(false);
         } else {
           const userRole = verifiedUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+          
+          const lastUserId = localStorage.getItem('pramiti_active_user_id');
+          if (lastUserId !== verifiedUser.id) {
+            try {
+              Object.keys(localStorage).forEach(k => {
+                if (k.startsWith('pramiti_')) localStorage.removeItem(k);
+              });
+            } catch (_) {}
+            localStorage.setItem('pramiti_active_user_id', verifiedUser.id);
+          }
+
           setUser({ ...verifiedUser, role: userRole });
           setIsAuthenticated(true);
         }
       } else if (event === 'SIGNED_OUT') {
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith('pramiti_')) localStorage.removeItem(k);
+          });
+        } catch (_) {}
         setUser(null);
         setIsAuthenticated(false);
       }

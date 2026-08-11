@@ -39,13 +39,15 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         document.documentElement.setAttribute('data-theme', cachedKey);
       }
 
-      const cached = localStorage.getItem('pramiti_saved_threads');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setThreads(parsed);
-          setActiveThreadId(parsed[0].id);
-          return;
+      if (user?.id) {
+        const cached = localStorage.getItem(`pramiti_${user.id}_saved_threads`);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setThreads(parsed);
+            setActiveThreadId(parsed[0].id);
+            return;
+          }
         }
       }
     } catch (e) {
@@ -55,7 +57,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     const initialId = `t-${Date.now()}`;
     setThreads([{ id: initialId, title: 'New Chat', group: 'Today' }]);
     setActiveThreadId(initialId);
-  }, []);
+  }, [user?.id]);
 
   // 2. Handle Dynamic Auto-Titling
   const handleAutoTitle = useCallback(async (targetThreadId, initialPromptOrTitle, isDirectTitle = false) => {
@@ -205,9 +207,9 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           setActiveThreadId(freshId);
           setMessages([]);
           try {
-            localStorage.removeItem('pramiti_saved_threads');
+            if (user?.id) localStorage.removeItem(`pramiti_${user.id}_saved_threads`);
             Object.keys(localStorage).forEach(k => {
-              if (k.startsWith('pramiti_msgs_')) localStorage.removeItem(k);
+              if (k.startsWith('pramiti_msgs_') || (user?.id && k.startsWith(`pramiti_${user.id}_msgs_`))) localStorage.removeItem(k);
             });
           } catch (_) {}
         }
@@ -221,16 +223,16 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     fetchThreads();
   }, [fetchThreads]);
 
-  // 6. Sync active threads array to localStorage
+  // 6. Sync active threads array to localStorage (user-scoped)
   useEffect(() => {
-    if (threads && threads.length > 0) {
+    if (user?.id && threads && threads.length > 0) {
       try {
-        localStorage.setItem('pramiti_saved_threads', JSON.stringify(threads));
+        localStorage.setItem(`pramiti_${user.id}_saved_threads`, JSON.stringify(threads));
       } catch (e) {
         console.warn('Error saving threads to localStorage:', e);
       }
     }
-  }, [threads]);
+  }, [threads, user?.id]);
 
   // Handle + New Chat button click
   const handleNewThread = async () => {
