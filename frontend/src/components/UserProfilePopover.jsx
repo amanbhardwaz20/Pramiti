@@ -188,6 +188,12 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
                       Shift + Enter
                     </kbd>
                   </div>
+                  <div className="flex justify-between items-center bg-[var(--secondary-bg)] p-2.5 rounded-lg border border-indigo-500/30 text-[var(--secondary-text)]">
+                    <span className="flex items-center gap-1.5 text-indigo-300 font-medium">Generate AI Image</span>
+                    <kbd className="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-mono text-[10px] shadow-sm font-bold">
+                      /image &lt;prompt&gt;
+                    </kbd>
+                  </div>
                 </div>
               </div>
             )}
