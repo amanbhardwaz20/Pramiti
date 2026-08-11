@@ -1,14 +1,20 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { personas } from '../config/personas';
 
 const ChatContext = createContext(null);
 
 export function ChatProvider({ children }) {
+  const [hasManualModelOverride, setHasManualModelOverride] = useState(false);
+
   const [activePersona, setActivePersonaState] = useState(() => {
     return localStorage.getItem('pramiti_active_persona') || 'general_assistant';
   });
 
   const [activeModel, setActiveModelState] = useState(() => {
-    return localStorage.getItem('pramiti_active_model') || 'meta-llama/llama-3.3-70b-instruct';
+    const cachedModel = localStorage.getItem('pramiti_active_model');
+    if (cachedModel) return cachedModel;
+    const personaConfig = personas[activePersona] || personas['general_assistant'] || personas['general'];
+    return personaConfig?.defaultModelFrontend || personaConfig?.defaultModel || 'meta-llama/llama-3.3-70b-instruct';
   });
 
   const [personaOpen, setPersonaOpen] = useState(false);
@@ -22,9 +28,27 @@ export function ChatProvider({ children }) {
     } catch (e) {
       console.warn('LocalStorage save error:', e);
     }
+
+    // Unless user manually toggled an explicit model override in the current session,
+    // automatically update selectedModel state to match persona's bound default model
+    if (!hasManualModelOverride) {
+      const personaConfig = personas[personaId] || personas['general_assistant'] || personas['general'];
+      const boundModel = personaConfig?.defaultModelFrontend || personaConfig?.defaultModel;
+      if (boundModel) {
+        setActiveModelState(boundModel);
+        try {
+          localStorage.setItem('pramiti_active_model', boundModel);
+        } catch (e) {
+          console.warn('LocalStorage model save error:', e);
+        }
+      }
+    }
   };
 
-  const setActiveModel = (modelId) => {
+  const setActiveModel = (modelId, isManual = true) => {
+    if (isManual) {
+      setHasManualModelOverride(true);
+    }
     setActiveModelState(modelId);
     try {
       localStorage.setItem('pramiti_active_model', modelId);
@@ -46,6 +70,8 @@ export function ChatProvider({ children }) {
         setActivePersona,
         activeModel,
         setActiveModel,
+        hasManualModelOverride,
+        setHasManualModelOverride,
         personaOpen,
         setPersonaOpen,
         modelOpen,
@@ -66,3 +92,4 @@ export function useChatContext() {
 }
 
 export default ChatContext;
+

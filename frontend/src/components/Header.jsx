@@ -45,24 +45,31 @@ export default function Header({
   }, []);
 
   const handleSelectPersona = (id) => {
-    if (propOnSelectPersona) propOnSelectPersona(id);
-    if (chatCtx.setActivePersona) chatCtx.setActivePersona(id);
-    try {
-      localStorage.setItem('pramiti_active_persona', id);
-    } catch (e) {
-      console.warn('LocalStorage persona save error:', e);
+    if (chatCtx.setActivePersona) {
+      chatCtx.setActivePersona(id);
+    } else {
+      if (propOnSelectPersona) propOnSelectPersona(id);
+      try {
+        localStorage.setItem('pramiti_active_persona', id);
+      } catch (e) {
+        console.warn('LocalStorage persona save error:', e);
+      }
     }
     setPersonaOpen(false);
   };
 
   const handleSelectModel = (id) => {
-    if (propOnSelectModel) propOnSelectModel(id);
-    if (chatCtx.setActiveModel) chatCtx.setActiveModel(id);
-    try {
-      localStorage.setItem('pramiti_active_model', id);
-    } catch (e) {
-      console.warn('LocalStorage model save error:', e);
+    if (chatCtx.setActiveModel) {
+      chatCtx.setActiveModel(id, true);
+    } else {
+      if (propOnSelectModel) propOnSelectModel(id);
+      try {
+        localStorage.setItem('pramiti_active_model', id);
+      } catch (e) {
+        console.warn('LocalStorage model save error:', e);
+      }
     }
+    setPersonaOpen(false);
     setModelOpen(false);
   };
 
@@ -94,16 +101,20 @@ export default function Header({
   ];
 
   const models = [
-    { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Groq: Llama-3.3 70B (Fast)', tag: 'Groq Llama-3.3' },
-    { id: 'google/gemini-1.5-pro', label: 'Gemini 1.5 Pro (Multimodal)', tag: 'Google Gemini 1.5' },
-    { id: 'openrouter/auto', label: 'OpenRouter: Auto Routing', tag: 'OpenRouter Auto' },
-    { id: 'google/gemini-2.0-flash-001', label: 'Gemini: Flash 2.0', tag: 'Gemini 2.0 Flash' },
-    { id: 'mistralai/mistral-7b-instruct:free', label: 'Mistral: 7B Free', tag: 'Mistral 7B Free' }
+    { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Groq: Llama-3.3 70B (Fast)', badgeLabel: 'Groq Llama-3.3', tag: 'Groq Llama-3.3' },
+    { id: 'groq/llama-3.3-70b', label: 'Groq: Llama-3.3 70B', badgeLabel: 'Groq Llama-3.3', tag: 'Groq Llama-3.3' },
+    { id: 'google/gemini-1.5-pro', label: 'Gemini 1.5 Pro (Multimodal)', badgeLabel: 'Gemini 1.5 Pro', tag: 'Google Gemini 1.5' },
+    { id: 'openrouter/auto', label: 'OpenRouter: Auto Routing', badgeLabel: 'OpenRouter Auto', tag: 'OpenRouter Auto' },
+    { id: 'google/gemini-2.0-flash-001', label: 'Gemini: Flash 2.0', badgeLabel: 'Gemini 2.0 Flash', tag: 'Gemini 2.0 Flash' },
+    { id: 'gemini-2.0-flash', label: 'Gemini: Flash 2.0', badgeLabel: 'Gemini 2.0 Flash', tag: 'Gemini 2.0 Flash' },
+    { id: 'mistralai/mistral-7b-instruct:free', label: 'Mistral: 7B Free', badgeLabel: 'Mistral 7B Free', tag: 'Mistral 7B Free' }
   ];
 
   const currentPersona = personas.find(p => p.id === activePersona) || personas[0];
-  const currentModel = models.find(m => m.id === activeModel) || models[0];
+  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-2.0-flash') && activeModel.includes('gemini-2.0-flash')) || (m.id.includes('llama-3.3-70b') && activeModel.includes('llama-3.3-70b'))) || models[0];
   const PersonaIcon = currentPersona.icon;
+
+  const displayBadgeText = currentModel.badgeLabel || currentModel.tag || currentModel.label;
 
   return (
     <header className="h-14 border-b border-[var(--border-color)] bg-[var(--bg-card)] text-white shadow-md w-full flex items-center justify-between gap-2 px-3 sm:px-4 shrink-0 z-30 select-none relative overflow-visible" role="banner">
@@ -185,7 +196,7 @@ export default function Header({
             title="Switch Active AI Engine Model"
           >
             <span className="w-2 h-2 rounded-full bg-[var(--primary-hover)] animate-pulse flex-shrink-0" aria-hidden="true" />
-            <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">{currentModel.label} Active</span>
+            <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">{displayBadgeText} Active</span>
             <ChevronDown className={`w-3.5 h-3.5 text-[var(--badge-text)] flex-shrink-0 transition-transform ${modelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
