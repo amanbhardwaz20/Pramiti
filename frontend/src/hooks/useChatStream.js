@@ -222,23 +222,31 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
       // Client-side message persistence (anon key satisfies RLS INSERT policy, backend Service Role reads for inspection)
       if (user?.id && activeThreadId) {
         try {
+          const formatUuid = (str) => {
+            if (!str || typeof str !== 'string') return '123e4567-e89b-12d3-a456-426614174000';
+            const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+            if (uuidRegex.test(str)) return str;
+            const hex = str.replace(/[^0-9a-f]/gi, '').padEnd(32, '0').slice(0, 32);
+            return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+          };
+
+          const validThreadId = formatUuid(activeThreadId);
+
           // Ensure thread exists first
           const { error: threadErr } = await supabase.from('threads').upsert(
-            { id: activeThreadId, user_id: user.id, updated_at: new Date().toISOString() },
+            { id: validThreadId, user_id: user.id, updated_at: new Date().toISOString() },
             { onConflict: 'id', ignoreDuplicates: false }
           );
 
           if (!threadErr) {
             await supabase.from('messages').insert([
               {
-                thread_id: activeThreadId,
-                user_id: user.id,
+                thread_id: validThreadId,
                 role: 'user',
                 content: formattedPrompt || promptText
               },
               {
-                thread_id: activeThreadId,
-                user_id: user.id,
+                thread_id: validThreadId,
                 role: 'assistant',
                 content: accumulatedText
               }

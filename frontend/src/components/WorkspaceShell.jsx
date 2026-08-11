@@ -54,7 +54,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       console.warn('Error reading cached state:', e);
     }
 
-    const initialId = `t-${Date.now()}`;
+    const initialId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `123e4567-e89b-12d3-a456-${Date.now().toString().padStart(12, '0').slice(-12)}`;
     setThreads([{ id: initialId, title: 'New Chat', group: 'Today' }]);
     setActiveThreadId(initialId);
   }, [user?.id]);
@@ -243,7 +243,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     await cleanupActiveIfEmpty();
 
     // 2. Create clean local thread (do NOT insert empty row into DB yet)
-    const newThreadId = `t-${Date.now()}`;
+    const newThreadId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `123e4567-e89b-12d3-a456-${Date.now().toString().padStart(12, '0').slice(-12)}`;
     const newThreadItem = { id: newThreadId, title: 'New Chat', group: 'Today' };
 
     setThreads(prev => [newThreadItem, ...prev.filter(t => t.id !== newThreadId)]);

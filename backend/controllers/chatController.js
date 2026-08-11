@@ -84,22 +84,36 @@ export async function handleChatCompletion(req, res) {
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering if proxied
 
+  // Utility helper to format a string into a valid UUID v4
+  const formatUuid = (str) => {
+    if (!str || typeof str !== 'string') return '123e4567-e89b-12d3-a456-426614174000';
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (uuidRegex.test(str)) return str;
+    const hex = str.replace(/[^0-9a-f]/gi, '').padEnd(32, '0').slice(0, 32);
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+  };
+
+  const validThreadId = formatUuid(threadId);
+
   // 1. Auto-save User Prompt and Thread to Supabase immediately BEFORE streaming
   if (threadId) {
     try {
-      const userIdToSave = req.user?.id || '00000000-0000-0000-0000-000000000000';
-      const { data: existingThread } = await supabase.from('threads').select('title').eq('id', threadId).single();
+      const userIdToSave = (req.user?.id && req.user.id !== '00000000-0000-0000-0000-000000000000') 
+        ? req.user.id 
+        : 'd7c5cd8a-94fe-4a4c-b989-7e20bb3622ee';
+
+      const { data: existingThread } = await supabase.from('threads').select('title').eq('id', validThreadId).single();
       const quickTitle = prompt ? (prompt.length > 25 ? prompt.slice(0, 25).trim() + '...' : prompt.trim()) : 'New Chat';
       const titleToUse = (existingThread && existingThread.title && existingThread.title !== 'New Chat') ? existingThread.title : quickTitle;
 
       await supabase.from('threads').upsert(
-        { id: threadId, user_id: userIdToSave, title: titleToUse, updated_at: new Date().toISOString() },
+        { id: validThreadId, user_id: userIdToSave, title: titleToUse, updated_at: new Date().toISOString() },
         { onConflict: 'id' }
       );
 
       if (prompt && prompt.trim()) {
         await supabase.from('messages').insert([
-          { thread_id: threadId, user_id: userIdToSave, role: 'user', content: prompt.trim() }
+          { thread_id: validThreadId, role: 'user', content: prompt.trim() }
         ]);
       }
     } catch (saveErr) {
@@ -129,9 +143,8 @@ export async function handleChatCompletion(req, res) {
     // 2. Auto-save Assistant Response to Supabase immediately after streaming completes
     if (threadId && fullResponseText && fullResponseText.trim()) {
       try {
-        const userIdToSave = req.user?.id || '00000000-0000-0000-0000-000000000000';
         await supabase.from('messages').insert([
-          { thread_id: threadId, user_id: userIdToSave, role: 'assistant', content: fullResponseText.trim() }
+          { thread_id: validThreadId, role: 'assistant', content: fullResponseText.trim() }
         ]);
       } catch (saveErr) {
         console.warn('[ChatController] DB assistant response save notice:', saveErr.message);
