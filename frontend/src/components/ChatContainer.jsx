@@ -47,7 +47,7 @@ export default function ChatContainer({
     <div
       ref={parentRef}
       onScroll={handleScroll}
-      className="w-full flex-1 overflow-y-auto flex flex-col items-center px-4 md:px-6 py-4 pb-32 scroll-smooth"
+      className="w-full flex-1 flex flex-col items-center overflow-y-auto px-4 py-4 pb-32 scroll-smooth"
     >
       {/* Empty State Welcome Screen featuring Pramiti Logo */}
       {safeMessages.length === 0 && !isStreaming && (
@@ -64,7 +64,7 @@ export default function ChatContainer({
         </div>
       )}
 
-      <div className="max-w-4xl mx-auto w-full flex flex-col space-y-2">
+      <div className="w-full max-w-4xl mx-auto flex flex-col gap-6 py-6">
         {safeMessages.map((msg, index) => {
           const isLast = index === safeMessages.length - 1;
 
@@ -81,7 +81,7 @@ export default function ChatContainer({
 
         {/* Gemini-Style Loading Indicator */}
         {isWaitingInitialToken && (
-          <div className="pt-2 flex justify-start w-full max-w-3xl mx-auto">
+          <div className="pt-2 flex justify-start w-full">
             <GeminiLoadingIndicator />
           </div>
         )}

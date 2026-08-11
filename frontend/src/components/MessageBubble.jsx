@@ -43,7 +43,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
   return (
     <div className="w-full">
       {isAssistant ? (
-        <div className="w-full max-w-3xl mx-auto flex items-start gap-4 mb-6 justify-start relative">
+        <div className="w-full flex items-start gap-4 justify-start my-2">
           {/* Assistant AI Avatar */}
           <img
             src="/pramiti-logo.png"
@@ -177,7 +177,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
         </div>
       ) : (
         /* User Message Bubble */
-        <div className="w-full max-w-3xl mx-auto flex justify-end mb-6 gap-3 items-start relative">
+        <div className="w-full flex items-center gap-3 justify-end my-2">
           <div className="max-w-[80%] bg-[var(--primary)] text-[var(--primary-text)] font-semibold p-4 rounded-2xl shadow-sm rounded-tr-none text-sm leading-relaxed">
             {/* Direct Single Image Attachment Object Rendering */}
             {message.attachment && (
