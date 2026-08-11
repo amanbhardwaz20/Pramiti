@@ -41,9 +41,9 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
   };
 
   return (
-    <div className="w-full flex flex-col gap-2 py-1.5 clear-both relative">
+    <div className="w-full">
       {isAssistant ? (
-        <div className="flex items-start gap-3 w-full justify-start relative my-2">
+        <div className="w-full max-w-3xl mx-auto flex items-start gap-4 mb-6 justify-start relative">
           {/* Assistant AI Avatar */}
           <img
             src="/pramiti-logo.png"
@@ -52,7 +52,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
           />
 
           {/* Assistant Content Block */}
-          <div className="flex-1 min-w-0 max-w-full">
+          <div className="flex-1 min-w-0">
             <div className="bg-[var(--bg-card)] border border-[var(--border-color)] text-gray-100 rounded-2xl p-4 text-sm leading-relaxed shadow-sm rounded-tl-none">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
@@ -177,8 +177,8 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
         </div>
       ) : (
         /* User Message Bubble */
-        <div className="self-end ml-auto max-w-[80%] flex items-start gap-3 justify-end relative my-2">
-          <div className="bg-[var(--primary)] text-[var(--primary-text)] rounded-2xl p-4 text-sm leading-relaxed shadow-md rounded-tr-none font-semibold">
+        <div className="w-full max-w-3xl mx-auto flex justify-end mb-6 gap-3 items-start relative">
+          <div className="max-w-[80%] bg-[var(--primary)] text-[var(--primary-text)] font-semibold p-4 rounded-2xl shadow-sm rounded-tr-none text-sm leading-relaxed">
             {/* Direct Single Image Attachment Object Rendering */}
             {message.attachment && (
               <div className="my-2 overflow-hidden rounded-lg border border-black/20 max-w-[220px] shadow-md">

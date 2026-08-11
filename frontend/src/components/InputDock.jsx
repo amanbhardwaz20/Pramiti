@@ -106,7 +106,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
   const enterToSend = localStorage.getItem('pramiti_enter_to_send') !== 'false';
 
   return (
-    <div className="w-full max-w-5xl mx-auto p-1.5 sm:p-2 shrink-0 z-30" role="region" aria-label="Chat Input Dock">
+    <div className="max-w-4xl mx-auto w-full px-4 pb-4 shrink-0 z-30" role="region" aria-label="Chat Input Dock">
       {/* Upload Error Alert */}
       {uploadError && (
         <div className="mb-2 p-2 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-300 flex items-center justify-between" role="alert">

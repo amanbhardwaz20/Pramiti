@@ -47,7 +47,7 @@ export default function ChatContainer({
     <div
       ref={parentRef}
       onScroll={handleScroll}
-      className="flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4 space-y-4 max-w-5xl mx-auto w-full pb-32 flex flex-col scroll-smooth"
+      className="w-full flex-1 overflow-y-auto flex flex-col items-center px-4 md:px-6 py-4 pb-32 scroll-smooth"
     >
       {/* Empty State Welcome Screen featuring Pramiti Logo */}
       {safeMessages.length === 0 && !isStreaming && (
@@ -64,7 +64,7 @@ export default function ChatContainer({
         </div>
       )}
 
-      <div className="flex flex-col space-y-6 w-full">
+      <div className="max-w-4xl mx-auto w-full flex flex-col space-y-2">
         {safeMessages.map((msg, index) => {
           const isLast = index === safeMessages.length - 1;
 
@@ -78,14 +78,14 @@ export default function ChatContainer({
             />
           );
         })}
-      </div>
 
-      {/* Gemini-Style Loading Indicator */}
-      {isWaitingInitialToken && (
-        <div className="pt-2 flex justify-start">
-          <GeminiLoadingIndicator />
-        </div>
-      )}
+        {/* Gemini-Style Loading Indicator */}
+        {isWaitingInitialToken && (
+          <div className="pt-2 flex justify-start w-full max-w-3xl mx-auto">
+            <GeminiLoadingIndicator />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
