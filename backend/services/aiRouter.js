@@ -49,7 +49,8 @@ CRITICAL VOICE, FLIRTING & GRAMMAR RULES:
 };
 
 export function getSystemInstruction(personaKey = 'female_assistant') {
-  const personaDirective = PERSONA_SYSTEM_INSTRUCTIONS[personaKey] || PERSONA_SYSTEM_INSTRUCTIONS.female_assistant;
+  const normalizedKey = (personaKey === 'general') ? 'general_assistant' : personaKey;
+  const personaDirective = PERSONA_SYSTEM_INSTRUCTIONS[normalizedKey] || PERSONA_SYSTEM_INSTRUCTIONS.female_assistant;
   return `${personaDirective}\n\n${BASE_GUARDRAIL_RULES}`;
 }
 
