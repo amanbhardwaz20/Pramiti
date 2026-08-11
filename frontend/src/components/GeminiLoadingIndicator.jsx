@@ -3,7 +3,7 @@ import { Sparkles } from 'lucide-react';
 
 export default function GeminiLoadingIndicator() {
   return (
-    <div className="bg-[#1E293B]/60 border border-[#334155] rounded-xl px-4 py-2.5 w-fit flex items-center gap-3 shadow-md backdrop-blur-sm">
+    <div className="bg-[var(--secondary-bg)] border border-[var(--border-color)] text-[var(--secondary-text)] rounded-xl px-4 py-2.5 w-fit flex items-center gap-3 shadow-sm backdrop-blur-sm transition-colors">
       <Sparkles className="w-4 h-4 text-[#818CF8] animate-pulse" />
 
       {/* Tingling Animated Dots */}
@@ -22,7 +22,7 @@ export default function GeminiLoadingIndicator() {
         />
       </div>
 
-      <span className="text-xs font-medium tracking-wide text-[#CBD5E1]">
+      <span className="text-xs font-medium tracking-wide text-[var(--secondary-text)]">
         Pramiti is thinking...
       </span>
 
