@@ -154,5 +154,8 @@ User Request
    - NEVER call `localStorage.clear()` indiscriminately for valid active users during session checks. Doing so wipes Supabase's `pramiti-auth-token`.
    - **Instant Deleted User Eviction**: `AuthContext.jsx` runs a **15-second background server check** + **window focus listener** (`supabase.auth.getUser()`). If an admin deletes a user, the open chat screen is instantly wiped to blank, `localStorage.clear()` purges all cached messages, and the user is redirected to `/login` immediately—even if they leave the tab open without clicking anything!
 
-5. **Updating This Mind Map**:
+5. **Single-Turn Message Regeneration & Database Row Replacement**:
+   - When a user clicks **Retry**, `useChatStream.js` (`regenerateResponse`) automatically deletes the previous `assistant` message row from Supabase DB `messages` table and updates the UI bubble in-place. Duplicate user/assistant rows are prohibited.
+
+6. **Updating This Mind Map**:
    - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.

@@ -151,6 +151,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     isStreaming,
     error,
     sendMessage,
+    regenerateResponse,
     stopStreaming
   } = useChatStream({ activeThreadId, user, activePersona, activeModel, onAutoTitle: handleAutoTitle, isInspectionMode: readOnlyMode });
 
@@ -326,9 +327,8 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   }, []);
 
   const handleRegenerate = () => {
-    const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
-    if (lastUserMsg) {
-      sendMessage(lastUserMsg.content);
+    if (typeof regenerateResponse === 'function') {
+      regenerateResponse();
     }
   };
 

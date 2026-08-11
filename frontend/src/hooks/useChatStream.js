@@ -314,12 +314,213 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
     }
   };
 
+  // Regenerate/Retry response cleanly without creating duplicate messages in DB or UI
+  const regenerateResponse = async () => {
+    if (isStreaming) return;
+    setError(null);
+
+    const cleanHistory = messages.filter(m => m.content && !m.content.startsWith('⚠️') && !m.content.includes('provider endpoints failed'));
+
+    // Find the last user message
+    const lastUserMsgIndex = [...cleanHistory].map(m => m.role).lastIndexOf('user');
+    if (lastUserMsgIndex === -1) return;
+
+    const lastUserMsg = cleanHistory[lastUserMsgIndex];
+    const userPromptText = lastUserMsg.content;
+
+    // Truncate state history up to the last user message
+    const truncatedHistory = cleanHistory.slice(0, lastUserMsgIndex + 1);
+
+    // Delete last assistant message from Supabase DB to prevent duplicate database rows
+    if (activeThreadId) {
+      try {
+        const formatUuid = (str) => {
+          if (!str || typeof str !== 'string') return '123e4567-e89b-12d3-a456-426614174000';
+          const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+          if (uuidRegex.test(str)) return str;
+          const hex = str.replace(/[^0-9a-f]/gi, '').padEnd(32, '0').slice(0, 32);
+          return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+        };
+        const validThreadId = formatUuid(activeThreadId);
+
+        const { data: lastAsstMsgs } = await supabase
+          .from('messages')
+          .select('id')
+          .eq('thread_id', validThreadId)
+          .eq('role', 'assistant')
+          .order('created_at', { ascending: false })
+          .limit(1);
+
+        if (lastAsstMsgs && lastAsstMsgs.length > 0) {
+          await supabase.from('messages').delete().eq('id', lastAsstMsgs[0].id);
+        }
+      } catch (dbErr) {
+        console.warn('[useChatStream] DB retry cleanup notice:', dbErr.message);
+      }
+    }
+
+    const assistantMsgId = `a-${Date.now()}`;
+    const updatedMessages = [...truncatedHistory, { id: assistantMsgId, role: 'assistant', content: '' }];
+    setMessages(updatedMessages);
+    setIsStreaming(true);
+
+    abortControllerRef.current = new AbortController();
+
+    try {
+      const storedLimit = localStorage.getItem('pramiti_token_limit');
+      const tokenWindowLimit = storedLimit ? parseInt(storedLimit, 10) : 6;
+      const customPrompt = localStorage.getItem('pramiti_custom_system_prompt');
+
+      let payloadPrompt = userPromptText;
+      if (customPrompt && customPrompt.trim()) {
+        payloadPrompt = `[System Instructions Directives: ${customPrompt.trim()}]\n\n${userPromptText}`;
+      }
+
+      let { data: { session } } = await supabase.auth.getSession();
+      let token = session?.access_token;
+
+      if (!token) {
+        const { data: refreshData, error: refreshErr } = await supabase.auth.refreshSession();
+        if (!refreshErr && refreshData?.session?.access_token) {
+          token = refreshData.session.access_token;
+        }
+      }
+
+      if (!token) {
+        throw new Error('Authentication required: Please log in to start chatting.');
+      }
+
+      const activePersonaKey = activePersona || 'female_assistant';
+      const activePersonaObj = personas[activePersonaKey] || personas['female_assistant'] || personas['general_assistant'];
+
+      const payloadBody = {
+        prompt: payloadPrompt,
+        messages: truncatedHistory.map(m => ({ role: m.role, content: m.content })),
+        attachments: lastUserMsg.attachments || [],
+        persona: activePersonaKey,
+        systemPrompt: activePersonaObj?.systemPrompt,
+        temperature: activePersonaObj?.temperature,
+        topP: activePersonaObj?.top_p,
+        model: activeModel,
+        tokenWindowLimit,
+        threadId: activeThreadId
+      };
+
+      let response = await fetch(`${API_BASE_URL}/api/chat/completion`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        signal: abortControllerRef.current.signal,
+        body: JSON.stringify(payloadBody)
+      });
+
+      if (response.status === 401) {
+        const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
+        if (refreshError || !refreshData?.session) {
+          try { await supabase.auth.signOut(); } catch (_) {}
+          window.location.href = '/login';
+          return;
+        }
+        token = refreshData.session.access_token;
+        response = await fetch(`${API_BASE_URL}/api/chat/completion`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          signal: abortControllerRef.current.signal,
+          body: JSON.stringify(payloadBody)
+        });
+
+        if (response.status === 401) {
+          try { await supabase.auth.signOut(); } catch (_) {}
+          window.location.href = '/login';
+          return;
+        }
+      }
+
+      if (!response.ok) {
+        throw new Error(`Server error: HTTP ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulatedText = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const dataStr = line.replace('data: ', '').trim();
+            if (dataStr === '[DONE]') break;
+
+            try {
+              const parsed = JSON.parse(dataStr);
+              if (parsed.updatedTitle && onAutoTitle) {
+                onAutoTitle(activeThreadId, parsed.updatedTitle, true);
+              }
+              if (parsed.text) {
+                accumulatedText += parsed.text;
+                setMessages(prev =>
+                  prev.map(m => (m.id === assistantMsgId ? { ...m, content: accumulatedText } : m))
+                );
+              } else if (parsed.error) {
+                accumulatedText += `\n⚠️ ${parsed.error}`;
+                setMessages(prev =>
+                  prev.map(m => (m.id === assistantMsgId ? { ...m, content: accumulatedText } : m))
+                );
+              }
+            } catch (e) {}
+          }
+        }
+      }
+
+      if (activeThreadId && accumulatedText) {
+        try {
+          const cacheKey = user?.id ? `pramiti_${user.id}_msgs_${activeThreadId}` : `pramiti_msgs_${activeThreadId}`;
+          const cleanUserMsg = { id: lastUserMsg.id, role: 'user', content: userPromptText };
+          const cleanAsstMsg = { id: assistantMsgId, role: 'assistant', content: accumulatedText };
+          localStorage.setItem(cacheKey, JSON.stringify([...truncatedHistory.filter(m => m.id !== lastUserMsg.id), cleanUserMsg, cleanAsstMsg]));
+        } catch (_) {}
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        console.log('Stream stopped by user.');
+      } else {
+        console.error('Regenerate failure:', err);
+        setError(err.message);
+        const isAuthMsg = err.message?.includes('Authentication required');
+        const displayContent = isAuthMsg
+          ? `⚠️ ${err.message}`
+          : `⚠️ Error: ${err.message}. Please check your connection.`;
+        setMessages(prev =>
+          prev.map(m =>
+            m.id === assistantMsgId
+              ? { ...m, content: displayContent }
+              : m
+          )
+        );
+      }
+    } finally {
+      setIsStreaming(false);
+      abortControllerRef.current = null;
+    }
+  };
+
   return {
     messages,
     setMessages,
     isStreaming,
     error,
     sendMessage,
+    regenerateResponse,
     stopStreaming
   };
 }
