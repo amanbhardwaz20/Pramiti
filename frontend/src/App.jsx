@@ -176,7 +176,7 @@ export default function App() {
               />
             )}
 
-            {!isAuthenticated || !user ? (
+            {(!isAuthenticated || !user || window.location.pathname === '/login') ? (
               <LandingPage
                 onGoogleSignIn={handleGoogleSignIn}
                 authError={authError}
