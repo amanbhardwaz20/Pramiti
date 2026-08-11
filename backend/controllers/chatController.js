@@ -38,8 +38,8 @@ export async function handleChatCompletion(req, res) {
     });
   }
 
-  const activePersonaKey = persona || 'general';
-  const personaConfig = personas[activePersonaKey] || personas['general'];
+  const activePersonaKey = persona || 'general_assistant';
+  const personaConfig = personas[activePersonaKey] || personas['general_assistant'] || personas['general'];
 
   const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
 

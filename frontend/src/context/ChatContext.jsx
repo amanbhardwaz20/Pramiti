@@ -6,9 +6,7 @@ const ChatContext = createContext(null);
 export function ChatProvider({ children }) {
   const [hasManualModelOverride, setHasManualModelOverride] = useState(false);
 
-  const [activePersona, setActivePersonaState] = useState(() => {
-    return localStorage.getItem('pramiti_active_persona') || 'general_assistant';
-  });
+  const [activePersona, setActivePersonaState] = useState('general_assistant');
 
   const [activeModel, setActiveModelState] = useState(() => {
     const cachedModel = localStorage.getItem('pramiti_active_model');
