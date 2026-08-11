@@ -5,6 +5,7 @@ import { supabase } from './config/supabaseClient';
 import { signInWithGoogle, signOut } from './services/authService';
 import { ThemeProvider } from './context/ThemeContext';
 import { ChatProvider } from './context/ChatContext';
+import { AuthProvider } from './context/AuthContext';
 
 /**
  * Utility function to decode JWT payload safely on client
@@ -57,9 +58,8 @@ export default function App() {
         // User was deleted from Supabase Auth or token revoked -> sign out & purge local cache
         supabase.auth.signOut().catch(() => {});
         try {
-          Object.keys(localStorage).forEach(k => {
-            if (k.startsWith('pramiti_')) localStorage.removeItem(k);
-          });
+          localStorage.clear();
+          sessionStorage.clear();
         } catch (_) {}
         setUser(null);
         setIsAuthenticated(false);
@@ -72,9 +72,8 @@ export default function App() {
         if (lastUserId !== serverUser.id) {
           console.warn('[Auth Check] User ID changed or fresh account session. Purging legacy local caches...');
           try {
-            Object.keys(localStorage).forEach(k => {
-              if (k.startsWith('pramiti_')) localStorage.removeItem(k);
-            });
+            localStorage.clear();
+            sessionStorage.clear();
           } catch (_) {}
           localStorage.setItem('pramiti_active_user_id', serverUser.id);
         }
@@ -88,7 +87,7 @@ export default function App() {
       if (isMounted) setLoading(false);
     });
 
-    // 3. Real-time Subscription for Auth State Changes (Handles Google OAuth Redirects)
+    // 3. Real-time Subscription for Auth State Changes (Handles Google OAuth Redirects & Auto-Refresh)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!isMounted) return;
 
@@ -96,12 +95,7 @@ export default function App() {
         const { data: { user: verifiedUser }, error: verifyErr } = await supabase.auth.getUser();
         if (verifyErr || !verifiedUser) {
           console.warn('[Auth State] User account no longer exists in Supabase. Revoking session...');
-          await supabase.auth.signOut().catch(() => {});
-          try {
-            Object.keys(localStorage).forEach(k => {
-              if (k.startsWith('pramiti_')) localStorage.removeItem(k);
-            });
-          } catch (_) {}
+          await signOut();
           setUser(null);
           setIsAuthenticated(false);
         } else {
@@ -110,9 +104,8 @@ export default function App() {
           const lastUserId = localStorage.getItem('pramiti_active_user_id');
           if (lastUserId !== verifiedUser.id) {
             try {
-              Object.keys(localStorage).forEach(k => {
-                if (k.startsWith('pramiti_')) localStorage.removeItem(k);
-              });
+              localStorage.clear();
+              sessionStorage.clear();
             } catch (_) {}
             localStorage.setItem('pramiti_active_user_id', verifiedUser.id);
           }
@@ -122,9 +115,8 @@ export default function App() {
         }
       } else if (event === 'SIGNED_OUT') {
         try {
-          Object.keys(localStorage).forEach(k => {
-            if (k.startsWith('pramiti_')) localStorage.removeItem(k);
-          });
+          localStorage.clear();
+          sessionStorage.clear();
         } catch (_) {}
         setUser(null);
         setIsAuthenticated(false);
@@ -148,13 +140,6 @@ export default function App() {
 
   const handleLogout = async () => {
     await signOut();
-    try {
-      Object.keys(localStorage).forEach(key => {
-        if (key.startsWith('pramiti_')) localStorage.removeItem(key);
-      });
-    } catch (_) {}
-    setUser(null);
-    setIsAuthenticated(false);
   };
 
   if (loading) {
@@ -172,39 +157,41 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <ChatProvider>
-        <div className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white relative">
-          {oauthError && (
-            <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
-              <p className="font-bold">OAuth Redirect Error Detected:</p>
-              <p><strong>Code:</strong> {oauthError.code}</p>
-              <p><strong>Description:</strong> {decodeURIComponent(oauthError.desc)}</p>
-              <p className="text-xs opacity-60 mt-2 break-all"><strong>Full URL:</strong> {oauthError.raw}</p>
-            </div>
-          )}
+      <AuthProvider>
+        <ChatProvider>
+          <div className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white relative">
+            {oauthError && (
+              <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
+                <p className="font-bold">OAuth Redirect Error Detected:</p>
+                <p><strong>Code:</strong> {oauthError.code}</p>
+                <p><strong>Description:</strong> {decodeURIComponent(oauthError.desc)}</p>
+                <p className="text-xs opacity-60 mt-2 break-all"><strong>Full URL:</strong> {oauthError.raw}</p>
+              </div>
+            )}
 
-          {sidebarOpen && (
-            <div
-              onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
-            />
-          )}
+            {sidebarOpen && (
+              <div
+                onClick={() => setSidebarOpen(false)}
+                className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
+              />
+            )}
 
-          {!isAuthenticated || !user ? (
-            <LandingPage
-              onGoogleSignIn={handleGoogleSignIn}
-              authError={authError}
-            />
-          ) : (
-            <WorkspaceShell
-              user={user}
-              onLogout={handleLogout}
-              sidebarOpen={sidebarOpen}
-              setSidebarOpen={setSidebarOpen}
-            />
-          )}
-        </div>
-      </ChatProvider>
+            {!isAuthenticated || !user ? (
+              <LandingPage
+                onGoogleSignIn={handleGoogleSignIn}
+                authError={authError}
+              />
+            ) : (
+              <WorkspaceShell
+                user={user}
+                onLogout={handleLogout}
+                sidebarOpen={sidebarOpen}
+                setSidebarOpen={setSidebarOpen}
+              />
+            )}
+          </div>
+        </ChatProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

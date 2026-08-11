@@ -29,5 +29,11 @@ export const signOut = async () => {
     await supabase.auth.signOut();
   } catch (e) {
     console.warn('Sign out warning:', e);
+  } finally {
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch (_) {}
+    window.location.href = '/login';
   }
 };

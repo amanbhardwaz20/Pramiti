@@ -157,10 +157,10 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
       }
 
       // Fetch active session token for Bearer authentication
-      const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token;
+      let { data: { session } } = await supabase.auth.getSession();
+      let token = session?.access_token;
 
-      const response = await fetch(`${API_BASE_URL}/api/chat/completion`, {
+      let response = await fetch(`${API_BASE_URL}/api/chat/completion`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -178,12 +178,51 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
         })
       });
 
-      // Handle 401 Unauthorized (expired session) by signing out gracefully
+      // Handle 401 Unauthorized by attempting background token rotation
       if (response.status === 401) {
-        console.warn('[ChatStream] Session unauthorized (401). Signing out user...');
-        await supabase.auth.signOut();
-        window.location.reload();
-        return;
+        console.warn('[ChatStream] Session unauthorized (401). Attempting background token rotation...');
+        const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
+        
+        if (refreshError || !refreshData?.session) {
+          console.warn('[ChatStream] Refresh failed. Performing clean logout...');
+          try {
+            await supabase.auth.signOut();
+          } catch (_) {}
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '/login';
+          return;
+        }
+
+        // Retry with rotated token
+        token = refreshData.session.access_token;
+        response = await fetch(`${API_BASE_URL}/api/chat/completion`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          signal: abortControllerRef.current.signal,
+          body: JSON.stringify({
+            prompt: payloadPrompt,
+            messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
+            attachments: imagePayloads,
+            persona: activePersona,
+            model: activeModel,
+            tokenWindowLimit,
+            threadId: activeThreadId
+          })
+        });
+
+        if (response.status === 401) {
+          try {
+            await supabase.auth.signOut();
+          } catch (_) {}
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '/login';
+          return;
+        }
       }
 
       if (!response.ok) {

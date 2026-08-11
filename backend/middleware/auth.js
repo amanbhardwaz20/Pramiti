@@ -18,7 +18,8 @@ export async function authenticateSupabaseUser(req, res, next) {
   if (!token) {
     return res.status(401).json({
       success: false,
-      error: 'Unauthorized access: Missing authentication credentials.'
+      error: 'token_expired',
+      message: 'Unauthorized access: Missing authentication credentials.'
     });
   }
 
@@ -28,7 +29,8 @@ export async function authenticateSupabaseUser(req, res, next) {
       console.warn('[Auth Middleware] Invalid/deleted user token rejected:', error?.message || 'User not found in Supabase Auth');
       return res.status(401).json({
         success: false,
-        error: 'Unauthorized: Account has been deleted or session has expired.'
+        error: 'token_expired',
+        message: 'Unauthorized: Session expired or token invalid.'
       });
     }
 
@@ -38,7 +40,8 @@ export async function authenticateSupabaseUser(req, res, next) {
     console.warn('[Auth Middleware] Token verification exception:', err.message);
     return res.status(401).json({
       success: false,
-      error: 'Unauthorized: Invalid authentication token.'
+      error: 'token_expired',
+      message: 'Unauthorized: Invalid authentication token.'
     });
   }
 }
