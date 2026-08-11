@@ -164,9 +164,8 @@ User Request
    - If the input consists exclusively of whitespace or null characters, the **Send button is visually greyed out (`opacity-40 pointer-events-none`)** and keyboard `Enter` submission is completely blocked until an actual character or attachment is added.
    - **Dynamic Multi-Line Expansion**: Single-line prompts render in a sleek `rounded-full` pill. Typing multi-line prompts or pressing `Shift + Enter` triggers auto-height expansion up to 160px and morphs the container into a `rounded-2xl` card with `items-end` alignment, ensuring line 1 is 100% visible at the top with zero text clipping ([InputDock.jsx](file:///d:/Pramiti/frontend/src/components/InputDock.jsx)).
 
-7. **Free AI Image Generation & Context-Scoped Ephemeral File Exporter**:
-   - Users can generate high-resolution AI images via `/image <prompt>` command, natural prompt phrases ("generate an image of...", "create a cinematic shot..."), or follow-up requests ("can you generate it?"), rendered directly in chat using the free Pollinations FLUX.1 engine ([imageGenService.js](file:///d:/Pramiti/frontend/src/services/imageGenService.js)). Wrapping quotes (`"..."`) are automatically stripped, and follow-ups pull prompt context from history ([useChatStream.js](file:///d:/Pramiti/frontend/src/hooks/useChatStream.js)).
-   - **Context-Scoped File Downloads**: The **Download File** button is scoped strictly to generated code blocks, document blocks, and AI images. Casual text messages render only `Copy` and `Retry` in the footer. Clicking `Download File` on a code/document block exports **only that specific block** without conversational chat filler via [fileExporter.js](file:///d:/Pramiti/frontend/src/utils/fileExporter.js).
+7. **Clean UI Interface & 7-Minute Auto-Purge Storage Purger**:
+   - Message bubbles render clean `Copy` and `Retry` actions in the footer. Download buttons and extra file dropdown menus are removed from message blocks for a distraction-free conversation flow.
    - **7-Minute Auto-Purge Storage Rule**: Every generated Blob file URL and image memory item is registered with an automated 7-minute timer (`420,000 ms`). After 7 minutes, `URL.revokeObjectURL()` automatically evicts the item from memory to guarantee zero storage bloat and enforce storage constraints.
 
 8. **Updating This Mind Map**:

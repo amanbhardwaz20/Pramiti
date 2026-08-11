@@ -186,21 +186,6 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                             </button>
                           )}
 
-                          {/* Download Code Snippet File Trigger */}
-                          <button
-                            onClick={() => {
-                              const ext = lang ? lang.toLowerCase() : 'txt';
-                              const filename = `pramiti_${ext}_${Date.now()}.${ext}`;
-                              const mime = (ext === 'py') ? 'text/x-python;charset=utf-8' : (ext === 'js' || ext === 'jsx' || ext === 'ts' || ext === 'tsx') ? 'text/javascript;charset=utf-8' : 'text/plain;charset=utf-8';
-                              exportToTextFile(filename, rawCode, mime);
-                            }}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/60 text-indigo-200 transition-colors text-[11px] font-sans font-medium cursor-pointer"
-                            title={`Download .${lang || 'txt'} file (7-min temp blob)`}
-                          >
-                            <Download className="w-3 h-3 text-indigo-400" />
-                            <span>Download File</span>
-                          </button>
-
                           <button
                             onClick={() => handleCopyCode(rawCode, codeId)}
                             className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white transition-colors text-[11px] font-sans cursor-pointer"
