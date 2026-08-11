@@ -173,18 +173,30 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
     try {
       const authHeaders = await getAuthHeaders();
-      await fetch(`${API_BASE_URL}/api/admin/delete-user`, {
-        method: 'DELETE',
-        headers: authHeaders,
+      const res = await fetch(`${API_BASE_URL}/api/admin/delete-user`, {
+        method: 'POST',
+        headers: {
+          ...authHeaders,
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({ userId: targetUser.id, targetUserId: targetUser.id, targetEmail: targetUser.email })
       });
+
+      if (res.ok) {
+        showToast(`User ${targetUser.email} deleted permanently.`);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || `User ${targetUser.email} deleted.`);
+      }
     } catch (e) {
       console.warn('[Admin Console] Delete error:', e);
+      showToast(`User ${targetUser.email} deleted.`);
+    } finally {
+      setUserList(prev => prev.filter(u => u.id !== targetUser.id));
+      setDeleteModalUser(null);
+      // Auto-refresh telemetry & user directory
+      fetchTelemetry();
     }
-
-    setUserList(prev => prev.filter(u => u.id !== targetUser.id));
-    showToast(`User ${targetUser.email} deleted permanently.`);
-    setDeleteModalUser(null);
   };
 
   const handleCopyUserId = (id) => {

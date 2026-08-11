@@ -29,6 +29,7 @@ router.get('/users', getAdminUsers);
 router.post('/delegate-role', updateRole);
 router.post('/update-role', updateRole);
 router.post('/delete-user', deleteUser);
+router.delete('/delete-user', deleteUser);
 router.get('/logs', getAdminLogs);
 router.post('/purge-expired', triggerPurge);
 

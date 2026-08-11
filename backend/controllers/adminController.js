@@ -38,7 +38,7 @@ export async function getAdminTelemetry(req, res) {
     }
 
     if (usersList.length === 0) {
-      const { data: dbProfiles, count } = await supabase.from('profiles').select('*', { count: 'exact' });
+      const { data: dbProfiles, count } = await supabase.from('profiles').select('*', { count: 'exact' }).order('created_at', { ascending: false });
       if (dbProfiles && dbProfiles.length > 0) {
         totalUsersCount = count || dbProfiles.length;
         usersList = dbProfiles.map(u => ({
@@ -64,6 +64,9 @@ export async function getAdminTelemetry(req, res) {
         ];
       }
     }
+
+    // Sort most recent users joined on top
+    usersList.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
     const { count: threadCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
     const { count: messageCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
@@ -241,6 +244,9 @@ export async function getAdminUsers(req, res) {
       }
     }
 
+    // Sort most recent users joined on top
+    usersList.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
     return res.status(200).json({
       success: true,
       users: usersList
@@ -347,8 +353,9 @@ export async function getAdminThreadMessages(req, res) {
 }
 
 export async function deleteUser(req, res) {
-  const { userId, targetUserId, targetEmail } = req.body || {};
-  const idToDelete = userId || targetUserId;
+  const payload = { ...req.query, ...req.body };
+  let { userId, targetUserId, targetEmail } = payload;
+  let idToDelete = userId || targetUserId;
 
   if (targetEmail === 'amankumarmishra341@gmail.com') {
     return res.status(403).json({
@@ -358,6 +365,31 @@ export async function deleteUser(req, res) {
   }
 
   try {
+    // If idToDelete is not provided, try to find user ID by targetEmail
+    if (!idToDelete && targetEmail && supabase?.auth?.admin) {
+      try {
+        const { data: authData } = await supabase.auth.admin.listUsers();
+        const found = authData?.users?.find(u => u.email === targetEmail);
+        if (found) idToDelete = found.id;
+      } catch (findErr) {
+        console.warn('[Admin DeleteUser] Email lookup notice:', findErr.message);
+      }
+    }
+
+    if (!idToDelete && targetEmail) {
+      try {
+        const { data: prof } = await supabase.from('profiles').select('id').eq('email', targetEmail).single();
+        if (prof) idToDelete = prof.id;
+      } catch (_) {}
+    }
+
+    if (idToDelete && idToDelete === 'dae52890-f7be-44a7-be3c-e8973d8d1d4b') {
+      return res.status(403).json({
+        success: false,
+        error: 'Forbidden: Super Admin account cannot be deleted.'
+      });
+    }
+
     if (supabase && supabase.auth && supabase.auth.admin && idToDelete) {
       try {
         await supabase.auth.admin.signOut(idToDelete, 'global');
