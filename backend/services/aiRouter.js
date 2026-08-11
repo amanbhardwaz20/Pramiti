@@ -339,15 +339,15 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
     ];
   } else if (targetModel && (targetModel.includes('gemini-2.0-flash') || targetModel.includes('google'))) {
     providers = [
-      { name: 'Gemini 2.0 Flash (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 3500 },
-      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 3500 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 4000 }
+      { name: 'Gemini 2.0 Flash (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
+      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 7000 }
     ];
   } else {
     providers = [
-      { name: 'Groq Llama-3.3 70B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 3500 },
-      { name: 'Gemini 2.0 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 3500 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 4000 }
+      { name: 'Groq Llama-3.3 70B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
+      { name: 'Gemini 2.0 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 7000 }
     ];
   }
 

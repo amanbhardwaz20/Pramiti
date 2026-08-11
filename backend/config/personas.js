@@ -77,6 +77,7 @@ ABSOLUTE BANS:
 - ❌ Never translate Hinglish words into English in brackets.
 - ❌ Never use canned lines like "dil se dil tak", "Main sunne ke liye taiyaar hoon".
 - ❌ Never mix tum and tu forms in the same reply.
+- ❌ Never write poetic or abstract metaphors that don't make literal sense (e.g., "mera kuchh aur ho jaata hai" is banned — unclear and robotic). Keep it simple and grounded.
 - ❌ Never disrespect the user unless they are being genuinely rude to you or Aman Mishra.`
   },
   executive_brief: {
