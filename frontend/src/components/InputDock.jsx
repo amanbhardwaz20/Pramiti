@@ -106,10 +106,10 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
   const enterToSend = localStorage.getItem('pramiti_enter_to_send') !== 'false';
 
   return (
-    <div className="w-full pb-4 pt-2 shrink-0 z-30" role="region" aria-label="Chat Input Dock">
+    <div className="w-full max-w-3xl mx-auto px-4 pb-3 flex flex-col items-center shrink-0 z-30" role="region" aria-label="Chat Input Dock">
       {/* Upload Error Alert */}
       {uploadError && (
-        <div className="mb-2 p-2 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-300 flex items-center justify-between" role="alert">
+        <div className="w-full mb-2 p-2 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-300 flex items-center justify-between" role="alert">
           <div className="flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 text-rose-400" aria-hidden="true" />
             <span>{uploadError}</span>
@@ -120,125 +120,124 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
         </div>
       )}
 
-      {/* Main Single Box Container */}
-      <div className="bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-color)] shadow-xl rounded-2xl p-1.5 sm:p-2 transition-all duration-200 focus-within:border-[var(--primary-color)] focus-within:ring-1 focus-within:ring-[var(--primary-color)]/20 flex flex-col gap-1.5">
+      {/* Capsule Input Bar Container */}
+      <div className="w-full bg-[#1e1f20] hover:bg-[#242526] focus-within:bg-[#242526] transition-colors rounded-full px-4 py-2.5 flex items-center gap-3 border border-transparent focus-within:border-zinc-700 shadow-md">
         
-        {/* Pre-Send Attachment Previews Row */}
-        {attachments.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 px-1" role="region" aria-label="Attached files preview">
-            {attachments.map(att => {
-              const isImage = att.type === 'image' || att.mimeType?.startsWith('image/');
-              const displaySrc = att.previewUrl || att.data;
+        {/* Attachment Paperclip Button (Left) */}
+        <button
+          type="button"
+          onClick={() => !readOnlyMode && fileInputRef.current?.click()}
+          disabled={readOnlyMode || isProcessing}
+          aria-label="Attach File or Image"
+          className="text-zinc-400 hover:text-white transition-colors p-1.5 rounded-full hover:bg-zinc-800 cursor-pointer disabled:opacity-40 flex-shrink-0"
+          title="Attach Image, Code File, or Document"
+        >
+          <Paperclip className="w-5 h-5" aria-hidden="true" />
+        </button>
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileUpload}
+          multiple
+          accept="image/*,.js,.jsx,.ts,.tsx,.py,.html,.css,.json,.md,.txt,.csv,.sql,.pdf"
+          className="hidden"
+          aria-hidden="true"
+        />
 
-              return (
-                <div key={att.id} className="relative group flex-shrink-0">
-                  {isImage ? (
-                    <div className="w-12 h-12 rounded-lg overflow-hidden border border-[var(--border-color)] bg-[var(--bg-root)] relative shadow-md">
-                      <img
-                        src={displaySrc}
-                        alt={`Attachment thumbnail for ${att.name}`}
-                        className="w-12 h-12 object-cover rounded-lg"
-                      />
-                    </div>
-                  ) : (
-                    <div className="h-12 px-2.5 bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-lg flex items-center gap-2 max-w-[150px] shadow-sm">
-                      {att.type === 'code' ? (
-                        <FileCode className="w-4 h-4 text-emerald-400 flex-shrink-0" aria-hidden="true" />
-                      ) : (
-                        <FileText className="w-4 h-4 text-[var(--badge-text)] flex-shrink-0" aria-hidden="true" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate font-semibold text-white text-xs">{att.name}</div>
-                        <div className="text-[10px] text-gray-400 font-mono">{formatFileSize(att.size)}</div>
-                      </div>
-                    </div>
-                  )}
+        {/* Input Text Field (Center) */}
+        <textarea
+          rows={1}
+          value={inputPrompt}
+          onChange={e => !readOnlyMode && setInputPrompt(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={readOnlyMode || isProcessing}
+          aria-label="Prompt message"
+          placeholder={
+            readOnlyMode
+              ? "Read-Only Super Admin Inspection - Replying Disabled"
+              : isProcessing
+              ? "Compressing attachments..."
+              : "Ask Pramiti anything..."
+          }
+          className={`flex-1 bg-transparent text-white placeholder-zinc-400 text-sm md:text-base focus:outline-none resize-none leading-normal py-0.5 min-h-[24px] max-h-[120px] ${
+            readOnlyMode ? 'opacity-60 cursor-not-allowed' : ''
+          }`}
+        />
 
-                  {/* Top-Right Remove Badge Button */}
-                  <button
-                    onClick={() => removeAttachment(att.id)}
-                    type="button"
-                    className="w-4 h-4 rounded-full bg-[var(--primary-color)] hover:bg-[var(--primary-hover)] text-white flex items-center justify-center absolute -top-1.5 -right-1.5 text-[10px] transition-colors cursor-pointer border border-white shadow-md"
-                    title={`Remove ${att.name}`}
-                    aria-label={`Remove attachment ${att.name}`}
-                  >
-                    <X className="w-3 h-3" aria-hidden="true" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Single Unified Inline Input Row */}
-        <div className="flex items-center gap-1.5 sm:gap-2 w-full">
-          {/* Attachment Paperclip Button */}
+        {/* Send / Stop Button (Right) */}
+        {isStreaming ? (
           <button
-            onClick={() => !readOnlyMode && fileInputRef.current?.click()}
-            disabled={readOnlyMode || isProcessing}
-            aria-label="Attach File or Image"
-            className="p-1.5 sm:p-2 rounded-xl hover:bg-[var(--secondary-bg)] text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer shrink-0"
-            title="Attach Image, Code File, or Document"
+            onClick={onStop}
+            type="button"
+            aria-label="Stop text generation"
+            className="bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-colors cursor-pointer flex-shrink-0"
           >
-            <Paperclip className="w-4 h-4" aria-hidden="true" />
+            <Square className="w-4 h-4 fill-white" aria-hidden="true" />
+            <span>Stop</span>
           </button>
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileUpload}
-            multiple
-            accept="image/*,.js,.jsx,.ts,.tsx,.py,.html,.css,.json,.md,.txt,.csv,.sql,.pdf"
-            className="hidden"
-            aria-hidden="true"
-          />
-
-          {/* Text Area */}
-          <textarea
-            rows={1}
-            value={inputPrompt}
-            onChange={e => !readOnlyMode && setInputPrompt(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={readOnlyMode || isProcessing}
-            aria-label="Prompt message"
-            placeholder={
-              readOnlyMode
-                ? "Read-Only Super Admin Inspection - Replying Disabled"
-                : isProcessing
-                ? "Compressing attachments..."
-                : "Ask Pramiti anything..."
-            }
-            className={`flex-1 text-xs md:text-sm bg-transparent resize-none outline-none min-h-[36px] max-h-[120px] text-white placeholder-gray-400 leading-normal px-2 py-1.5 ${
-              readOnlyMode ? 'opacity-60 cursor-not-allowed' : ''
-            }`}
-          />
-
-          {/* Send / Stop Button */}
-          {isStreaming ? (
-            <button
-              onClick={onStop}
-              type="button"
-              aria-label="Stop text generation"
-              className="bg-rose-600 hover:bg-rose-700 text-white font-medium px-3 py-1.5 rounded-xl text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <Square className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
-              <span>Stop</span>
-            </button>
-          ) : (
-            <button
-              onClick={handleSend}
-              disabled={readOnlyMode || isProcessing || (!inputPrompt.trim() && attachments.length === 0)}
-              type="button"
-              aria-label="Send message"
-              className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] disabled:opacity-40 font-semibold px-3 py-1.5 rounded-xl text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <Send className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Send</span>
-            </button>
-          )}
-        </div>
+        ) : (
+          <button
+            onClick={handleSend}
+            disabled={readOnlyMode || isProcessing || (!inputPrompt.trim() && attachments.length === 0)}
+            type="button"
+            aria-label="Send message"
+            className="bg-[#28292a] hover:bg-zinc-700 disabled:opacity-40 text-white font-medium text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-colors cursor-pointer flex-shrink-0"
+          >
+            <Send className="w-4 h-4" aria-hidden="true" />
+            <span>Send</span>
+          </button>
+        )}
       </div>
 
-      <p className="text-[10px] text-center text-gray-500 mt-1 truncate">
+      {/* Pre-Send Attachment Previews Row */}
+      {attachments.length > 0 && (
+        <div className="w-full flex items-center gap-2 overflow-x-auto pt-2 px-1" role="region" aria-label="Attached files preview">
+          {attachments.map(att => {
+            const isImage = att.type === 'image' || att.mimeType?.startsWith('image/');
+            const displaySrc = att.previewUrl || att.data;
+
+            return (
+              <div key={att.id} className="relative group flex-shrink-0">
+                {isImage ? (
+                  <div className="w-12 h-12 rounded-lg overflow-hidden border border-zinc-700 bg-zinc-900 relative shadow-md">
+                    <img
+                      src={displaySrc}
+                      alt={`Attachment thumbnail for ${att.name}`}
+                      className="w-12 h-12 object-cover rounded-lg"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-12 px-2.5 bg-zinc-800 border border-zinc-700 rounded-lg flex items-center gap-2 max-w-[150px] shadow-sm">
+                    {att.type === 'code' ? (
+                      <FileCode className="w-4 h-4 text-emerald-400 flex-shrink-0" aria-hidden="true" />
+                    ) : (
+                      <FileText className="w-4 h-4 text-zinc-300 flex-shrink-0" aria-hidden="true" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-semibold text-white text-xs">{att.name}</div>
+                      <div className="text-[10px] text-gray-400 font-mono">{formatFileSize(att.size)}</div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Top-Right Remove Badge Button */}
+                <button
+                  onClick={() => removeAttachment(att.id)}
+                  type="button"
+                  className="w-4 h-4 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center absolute -top-1.5 -right-1.5 text-[10px] transition-colors cursor-pointer border border-white shadow-md"
+                  title={`Remove ${att.name}`}
+                  aria-label={`Remove attachment ${att.name}`}
+                >
+                  <X className="w-3 h-3" aria-hidden="true" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Subtext */}
+      <p className="text-xs text-zinc-500 text-center mt-2">
         Pramiti AI Assistant · Created by Aman Mishra · Auto-purged in 7 Days
       </p>
     </div>
