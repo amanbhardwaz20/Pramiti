@@ -125,9 +125,9 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
       setMetrics(prev => ({
         ...prev,
-        totalUsers: typeof pCount === 'number' && pCount > 0 ? pCount : (fetchedUsers.length || prev.totalUsers || 0),
-        totalPromptRequests: typeof uPromptCount === 'number' ? uPromptCount : (prev.totalPromptRequests || 0),
-        activeThreads: typeof tCount === 'number' ? tCount : (fetchedSessions.length || prev.activeThreads || 0)
+        totalUsers: (prev.totalUsers && prev.totalUsers > 0) ? prev.totalUsers : (typeof pCount === 'number' && pCount > 0 ? pCount : (fetchedUsers.length || 0)),
+        totalPromptRequests: (typeof prev.totalPromptRequests === 'number') ? prev.totalPromptRequests : (typeof uPromptCount === 'number' ? uPromptCount : 0),
+        activeThreads: (typeof prev.activeThreads === 'number' && prev.activeThreads > 0) ? prev.activeThreads : (typeof tCount === 'number' && tCount > 0 ? tCount : (fetchedSessions.length || 0))
       }));
     } catch (e) {
       console.warn('[Admin Console] Live telemetry warning:', e.message);

@@ -84,8 +84,30 @@ export async function handleChatCompletion(req, res) {
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering if proxied
 
-  let isClientConnected = true;
+  // 1. Auto-save User Prompt and Thread to Supabase immediately BEFORE streaming
+  if (threadId) {
+    try {
+      const userIdToSave = req.user?.id || '00000000-0000-0000-0000-000000000000';
+      const { data: existingThread } = await supabase.from('threads').select('title').eq('id', threadId).single();
+      const quickTitle = prompt ? (prompt.length > 25 ? prompt.slice(0, 25).trim() + '...' : prompt.trim()) : 'New Chat';
+      const titleToUse = (existingThread && existingThread.title && existingThread.title !== 'New Chat') ? existingThread.title : quickTitle;
 
+      await supabase.from('threads').upsert(
+        { id: threadId, user_id: userIdToSave, title: titleToUse, updated_at: new Date().toISOString() },
+        { onConflict: 'id' }
+      );
+
+      if (prompt && prompt.trim()) {
+        await supabase.from('messages').insert([
+          { thread_id: threadId, user_id: userIdToSave, role: 'user', content: prompt.trim() }
+        ]);
+      }
+    } catch (saveErr) {
+      console.warn('[ChatController] DB initial user prompt save notice:', saveErr.message);
+    }
+  }
+
+  let isClientConnected = true;
   req.on('close', () => {
     isClientConnected = false;
   });
@@ -104,33 +126,17 @@ export async function handleChatCompletion(req, res) {
       res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`);
     }
 
-    if (isClientConnected) {
-      // 1. Auto-save Messages and Thread to Supabase using Service Role Key
-      if (threadId) {
-        try {
-          const userIdToSave = req.user?.id || '00000000-0000-0000-0000-000000000000';
-          const { data: existingThread } = await supabase.from('threads').select('title').eq('id', threadId).single();
-          const quickTitle = prompt ? (prompt.length > 25 ? prompt.slice(0, 25).trim() + '...' : prompt.trim()) : 'New Chat';
-          const titleToUse = (existingThread && existingThread.title && existingThread.title !== 'New Chat') ? existingThread.title : quickTitle;
-
-          await supabase.from('threads').upsert(
-            { id: threadId, user_id: userIdToSave, title: titleToUse, updated_at: new Date().toISOString() },
-            { onConflict: 'id' }
-          );
-
-          if (prompt && prompt.trim()) {
-            await supabase.from('messages').insert([
-              { thread_id: threadId, user_id: userIdToSave, role: 'user', content: prompt.trim() }
-            ]);
-          }
-          if (fullResponseText && fullResponseText.trim()) {
-            await supabase.from('messages').insert([
-              { thread_id: threadId, user_id: userIdToSave, role: 'assistant', content: fullResponseText.trim() }
-            ]);
-          }
-        } catch (saveErr) {
-          console.warn('[ChatController] DB auto-save notice:', saveErr.message);
-        }
+    // 2. Auto-save Assistant Response to Supabase immediately after streaming completes
+    if (threadId && fullResponseText && fullResponseText.trim()) {
+      try {
+        const userIdToSave = req.user?.id || '00000000-0000-0000-0000-000000000000';
+        await supabase.from('messages').insert([
+          { thread_id: threadId, user_id: userIdToSave, role: 'assistant', content: fullResponseText.trim() }
+        ]);
+      } catch (saveErr) {
+        console.warn('[ChatController] DB assistant response save notice:', saveErr.message);
+      }
+    }
 
         // 2. Auto-Title Trigger Logic (Runs when messageCount === 1 or messageCount % 10 === 0)
         try {
