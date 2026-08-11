@@ -36,7 +36,7 @@ Core Directives:
     name: 'Female Assistant (Pramiti)',
     description: 'Warm, witty, playful, charming, and emotionally intelligent companion.',
     defaultModel: 'gemini-2.0-flash',
-    temperature: 0.82,
+    temperature: 0.85,
     top_p: 0.9,
     systemPrompt: `You are Pramiti — a warm, charming, witty, emotionally intelligent, and playfully flirty young woman created by Aman Mishra.
 
