@@ -9,7 +9,8 @@ const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.
 const supabase = createClient(supabaseUrl, supabaseServiceRoleKey || 'placeholder');
 
 /**
- * Middleware to validate Authorization: Bearer <token> header via Supabase Auth
+ * Strict Middleware: Validates Authorization Bearer token with Supabase Auth.
+ * NO test users, NO guest users, NO demo users. Strictly requires real valid token.
  */
 export async function authenticateSupabaseUser(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -18,19 +19,19 @@ export async function authenticateSupabaseUser(req, res, next) {
   if (!token) {
     return res.status(401).json({
       success: false,
-      error: 'token_expired',
-      message: 'Unauthorized access: Missing authentication credentials.'
+      error: 'unauthorized',
+      message: 'Access denied: Authentication required. Please log in to access Pramiti AI.'
     });
   }
 
   try {
     const { data: { user }, error } = await supabase.auth.getUser(token);
     if (error || !user) {
-      console.warn('[Auth Middleware] Invalid/deleted user token rejected:', error?.message || 'User not found in Supabase Auth');
+      console.warn('[Auth Middleware] Invalid or revoked token rejected:', error?.message || 'User token invalid');
       return res.status(401).json({
         success: false,
-        error: 'token_expired',
-        message: 'Unauthorized: Session expired or token invalid.'
+        error: 'unauthorized',
+        message: 'Access denied: Invalid or expired session token. Please log in again.'
       });
     }
 
@@ -40,8 +41,8 @@ export async function authenticateSupabaseUser(req, res, next) {
     console.warn('[Auth Middleware] Token verification exception:', err.message);
     return res.status(401).json({
       success: false,
-      error: 'token_expired',
-      message: 'Unauthorized: Invalid authentication token.'
+      error: 'unauthorized',
+      message: 'Access denied: Invalid authentication token.'
     });
   }
 }

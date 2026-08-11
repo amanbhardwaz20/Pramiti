@@ -161,6 +161,10 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
       let { data: { session } } = await supabase.auth.getSession();
       let token = session?.access_token;
 
+      if (!token) {
+        throw new Error('Authentication required: Please log in to start chatting.');
+      }
+
       const activePersonaKey = activePersona || 'female_assistant';
       const activePersonaObj = personas[activePersonaKey] || personas['female_assistant'] || personas['general_assistant'];
 
@@ -181,7 +185,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': token ? `Bearer ${token}` : ''
+          'Authorization': `Bearer ${token}`
         },
         signal: abortControllerRef.current.signal,
         body: JSON.stringify(payloadBody)
@@ -193,7 +197,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
         const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
         
         if (refreshError || !refreshData?.session) {
-          console.warn('[ChatStream] Refresh failed. Performing clean logout...');
+          console.warn('[ChatStream] Refresh failed. Session expired or revoked. Performing clean logout...');
           try {
             await supabase.auth.signOut();
           } catch (_) {}
