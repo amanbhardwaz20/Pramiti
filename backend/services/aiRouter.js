@@ -70,6 +70,11 @@ const fetchWithTimeout = (promise, ms = 8000) => {
 function prepareMessages(prompt, messages = [], tokenWindowLimit = 6) {
   const normalized = Array.isArray(messages) ? [...messages] : [];
 
+  let systemMsg = null;
+  if (normalized.length > 0 && normalized[0].role === 'system') {
+    systemMsg = normalized.shift();
+  }
+
   if (prompt && typeof prompt === 'string' && prompt.trim()) {
     const lastMsg = normalized[normalized.length - 1];
     if (!lastMsg || lastMsg.role !== 'user' || lastMsg.content !== prompt) {
@@ -78,16 +83,18 @@ function prepareMessages(prompt, messages = [], tokenWindowLimit = 6) {
   }
 
   const limit = typeof tokenWindowLimit === 'number' && !isNaN(tokenWindowLimit) ? tokenWindowLimit : 6;
-  if (limit > 0) {
-    return normalized.slice(-limit);
+  const sliced = limit > 0 ? normalized.slice(-limit) : normalized;
+
+  if (systemMsg) {
+    sliced.unshift(systemMsg);
   }
-  return normalized;
+  return sliced;
 }
 
 /**
  * Stream provider 1: Google Gemini 2.0 Flash (Fast Primary Multimodal Vision Engine)
  */
-async function* streamGemini(slicedMessages, systemInstruction, attachments = []) {
+async function* streamGemini(slicedMessages, systemInstruction, attachments = [], options = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.includes('your_gemini_api_key')) {
     throw new Error('Gemini API Key is not configured.');
@@ -95,7 +102,14 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
 
   const ai = new GoogleGenAI({ apiKey });
 
-  const contents = slicedMessages.map(msg => ({
+  const messageList = [...slicedMessages];
+  let customInstruction = systemInstruction;
+  if (messageList.length > 0 && messageList[0].role === 'system') {
+    const sysMsg = messageList.shift();
+    customInstruction = `${sysMsg.content}\n\n${BASE_GUARDRAIL_RULES}`;
+  }
+
+  const contents = messageList.map(msg => ({
     role: msg.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: msg.content }]
   }));
@@ -126,12 +140,16 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
     }
   }
 
+  const config = {
+    systemInstruction: customInstruction
+  };
+  if (typeof options.temperature === 'number') config.temperature = options.temperature;
+  if (typeof options.top_p === 'number') config.topP = options.top_p;
+
   const responseStream = await ai.models.generateContentStream({
     model: 'gemini-2.0-flash',
     contents: contents,
-    config: {
-      systemInstruction: systemInstruction
-    }
+    config: config
   });
 
   for await (const chunk of responseStream) {
@@ -144,7 +162,7 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
 /**
  * Stream provider 2: Groq API (llama-3.3-70b-versatile - Text Only)
  */
-async function* streamGroq(slicedMessages, systemInstruction) {
+async function* streamGroq(slicedMessages, systemInstruction, options = {}) {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey || apiKey.includes('your_groq_api_key')) {
     throw new Error('Groq API Key is not configured.');
@@ -152,16 +170,27 @@ async function* streamGroq(slicedMessages, systemInstruction) {
 
   const groq = new Groq({ apiKey });
 
+  const messageList = [...slicedMessages];
+  let customInstruction = systemInstruction;
+  if (messageList.length > 0 && messageList[0].role === 'system') {
+    const sysMsg = messageList.shift();
+    customInstruction = `${sysMsg.content}\n\n${BASE_GUARDRAIL_RULES}`;
+  }
+
   const payload = [
-    { role: 'system', content: systemInstruction },
-    ...slicedMessages.map(m => ({ role: m.role, content: m.content }))
+    { role: 'system', content: customInstruction },
+    ...messageList.map(m => ({ role: m.role, content: m.content }))
   ];
 
-  const stream = await groq.chat.completions.create({
+  const groqParams = {
     model: 'llama-3.3-70b-versatile',
     messages: payload,
     stream: true,
-  });
+  };
+  if (typeof options.temperature === 'number') groqParams.temperature = options.temperature;
+  if (typeof options.top_p === 'number') groqParams.top_p = options.top_p;
+
+  const stream = await groq.chat.completions.create(groqParams);
 
   for await (const chunk of stream) {
     const content = chunk.choices[0]?.delta?.content || '';
@@ -174,7 +203,7 @@ async function* streamGroq(slicedMessages, systemInstruction) {
 /**
  * Stream provider 3: OpenRouter (Resilient Vision/Text Model Fallback Loop)
  */
-async function* streamOpenRouter(slicedMessages, systemInstruction, attachments = [], targetModel = 'openrouter/free') {
+async function* streamOpenRouter(slicedMessages, systemInstruction, attachments = [], targetModel = 'openrouter/free', options = {}) {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey || apiKey.includes('your_openrouter_api_key')) {
     throw new Error('OpenRouter API Key is not configured.');
@@ -189,9 +218,16 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
     }
   });
 
+  const messageList = [...slicedMessages];
+  let customInstruction = systemInstruction;
+  if (messageList.length > 0 && messageList[0].role === 'system') {
+    const sysMsg = messageList.shift();
+    customInstruction = `${sysMsg.content}\n\n${BASE_GUARDRAIL_RULES}`;
+  }
+
   const payload = [
-    { role: 'system', content: systemInstruction },
-    ...slicedMessages.map(m => ({ ...m }))
+    { role: 'system', content: customInstruction },
+    ...messageList.map(m => ({ ...m }))
   ];
 
   if (attachments && attachments.length > 0) {
@@ -213,18 +249,22 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
   }
 
   const hasAttachments = attachments && attachments.length > 0;
-  const modelList = hasAttachments ? CALL_VISION_MODELS : CALL_TEXT_MODELS;
+  const modelList = hasAttachments ? CALL_VISION_MODELS : [targetModel, ...CALL_TEXT_MODELS.filter(m => m !== targetModel)];
 
   let lastError = null;
 
   for (const modelSlug of modelList) {
     try {
       console.log(`[OpenRouter] Attempting model slug: ${modelSlug} (Vision: ${hasAttachments})`);
-      const stream = await openrouter.chat.completions.create({
+      const routerParams = {
         model: modelSlug,
         messages: payload,
         stream: true,
-      });
+      };
+      if (typeof options.temperature === 'number') routerParams.temperature = options.temperature;
+      if (typeof options.top_p === 'number') routerParams.top_p = options.top_p;
+
+      const stream = await openrouter.chat.completions.create(routerParams);
 
       for await (const chunk of stream) {
         const content = chunk.choices[0]?.delta?.content || '';
@@ -246,7 +286,7 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
  * Priority Stream Routing Engine
  * Automatically filters provider candidates based on whether images are attached
  */
-export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-2.0-flash-001') {
+export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-2.0-flash-001', options = {}) {
   const { history: compressedHistory, processedAttachments } = compressAttachmentsAndContext(messages, attachments);
   const slicedMessages = prepareMessages(prompt, compressedHistory, tokenWindowLimit);
   const systemInstruction = getSystemInstruction(persona);
@@ -254,17 +294,26 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
   const activeAttachments = (attachments && attachments.length > 0) ? attachments : (processedAttachments || []);
   const hasAttachments = activeAttachments.length > 0;
 
-  // ROUTING LOGIC: If image attachments exist, route EXCLUSIVELY to vision-capable models!
-  const providers = hasAttachments
-    ? [
-      { name: 'Gemini 2.0 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments), timeoutMs: 10000 },
-      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel), timeoutMs: 10000 }
-    ]
-    : [
-      { name: 'Gemini 2.0 Flash', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments), timeoutMs: 6000 },
-      { name: 'Groq (llama-3.3-70b-versatile)', fn: () => streamGroq(slicedMessages, systemInstruction), timeoutMs: 5000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel), timeoutMs: 5000 }
+  // ROUTING LOGIC: Dynamically prioritize providers based on targetModel and attachments
+  let providers;
+  if (hasAttachments) {
+    providers = [
+      { name: 'Gemini 2.0 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 10000 },
+      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 10000 }
     ];
+  } else if (targetModel && (targetModel.includes('groq') || targetModel.includes('llama'))) {
+    providers = [
+      { name: 'Groq (llama-3.3-70b-versatile)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
+      { name: 'Gemini 2.0 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 5000 }
+    ];
+  } else {
+    providers = [
+      { name: 'Gemini 2.0 Flash', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
+      { name: 'Groq (llama-3.3-70b-versatile)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 5000 }
+    ];
+  }
 
   let lastError = null;
 
@@ -290,4 +339,5 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
 
   throw new Error(`All fast AI vision/text provider endpoints failed. Last error: ${lastError?.message || 'Unknown Error'}`);
 }
+
 

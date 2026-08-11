@@ -2,6 +2,7 @@ import { streamChatCompletion } from '../services/aiRouter.js';
 import { generateChatTitle } from '../services/titleService.js';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
+import { personas } from '../config/personas.js';
 
 dotenv.config();
 
@@ -36,12 +37,43 @@ export async function handleChatCompletion(req, res) {
     });
   }
 
+  const activePersonaKey = persona || 'general';
+  const personaConfig = personas[activePersonaKey] || personas['general'];
+
   const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
-  let targetModel = model || (hasAttachments ? CALL_VISION_MODELS[0] : CALL_TEXT_MODELS[0]);
+
+  // Model auto-routing logic:
+  // When persona 'general' (or active persona config) is active, auto-route to defaultModel ('groq/llama-3.3-70b') if no manual model override is selected.
+  let targetModel = model;
+  if (!targetModel) {
+    if (hasAttachments) {
+      targetModel = CALL_VISION_MODELS[0];
+    } else if (personaConfig && personaConfig.defaultModel) {
+      targetModel = personaConfig.defaultModel;
+    } else {
+      targetModel = CALL_TEXT_MODELS[0];
+    }
+  }
 
   if (hasAttachments) {
     console.log(`[ChatController] Image attachment detected. Dispatching vision fallback loop starting with: ${targetModel}`);
   }
+
+  // Inject systemPrompt at index 0 of conversation payload
+  let conversationPayload = Array.isArray(messages) ? [...messages] : [];
+  if (personaConfig && personaConfig.systemPrompt) {
+    if (conversationPayload.length > 0 && conversationPayload[0].role === 'system') {
+      conversationPayload[0] = { role: 'system', content: personaConfig.systemPrompt };
+    } else {
+      conversationPayload.unshift({ role: 'system', content: personaConfig.systemPrompt });
+    }
+  }
+
+  // Additional stream configuration options (temperature, top_p)
+  const options = {
+    temperature: personaConfig?.temperature ?? 0.5,
+    top_p: personaConfig?.top_p ?? 0.9
+  };
 
   // Set SSE Headers
   res.setHeader('Content-Type', 'text/event-stream');
@@ -56,7 +88,7 @@ export async function handleChatCompletion(req, res) {
   });
 
   try {
-    const generator = streamChatCompletion(prompt, messages, attachments, tokenWindowLimit, persona, targetModel);
+    const generator = streamChatCompletion(prompt, conversationPayload, attachments, tokenWindowLimit, activePersonaKey, targetModel, options);
 
     let fullResponseText = '';
 
