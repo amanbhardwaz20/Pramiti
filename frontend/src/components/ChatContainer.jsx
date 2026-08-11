@@ -47,7 +47,7 @@ export default function ChatContainer({
     <div
       ref={parentRef}
       onScroll={handleScroll}
-      className="flex-1 w-full overflow-y-auto space-y-6 py-6 pr-2 scroll-smooth"
+      className="flex-1 w-full overflow-y-auto space-y-6 py-6 pb-16 pr-2 scroll-smooth"
     >
       {/* Empty State Welcome Screen featuring Pramiti Logo */}
       {safeMessages.length === 0 && !isStreaming && (
@@ -85,6 +85,9 @@ export default function ChatContainer({
             <GeminiLoadingIndicator />
           </div>
         )}
+
+        {/* Buffer Spacer Element */}
+        <div className="h-8 flex-shrink-0" />
       </div>
     </div>
   );
