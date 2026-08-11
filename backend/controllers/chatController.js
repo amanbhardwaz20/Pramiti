@@ -138,7 +138,7 @@ export async function handleChatCompletion(req, res) {
       }
     }
 
-        // 2. Auto-Title Trigger Logic (Runs when messageCount === 1 or messageCount % 10 === 0)
+        // 3. Auto-Title Trigger Logic (Runs when messageCount === 1 or messageCount % 10 === 0)
         try {
           const userMsgs = (messages || []).filter(m => m.role === 'user');
           const messageCount = userMsgs.length + 1;
@@ -161,11 +161,9 @@ export async function handleChatCompletion(req, res) {
         } catch (tErr) {
           console.warn('[ChatController] Auto-title trigger notice:', tErr.message);
         }
-      }
 
-      res.write('data: [DONE]\n\n');
-      res.end();
-    }
+    res.write('data: [DONE]\n\n');
+    res.end();
   } catch (err) {
     console.error('[ChatController] Completion Error:', err.message);
 
