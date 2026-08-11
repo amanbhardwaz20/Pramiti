@@ -334,20 +334,20 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
   let providers;
   if (hasAttachments) {
     providers = [
-      { name: 'Gemini 2.0 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 10000 },
-      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 10000 }
+      { name: 'Gemini 2.0 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
+      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 6000 }
     ];
-  } else if (targetModel && (targetModel.includes('groq') || targetModel.includes('llama'))) {
+  } else if (targetModel && (targetModel.includes('gemini-2.0-flash') || targetModel.includes('google'))) {
     providers = [
-      { name: 'Groq (llama-3.3-70b-versatile)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
-      { name: 'Gemini 2.0 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 5000 }
+      { name: 'Gemini 2.0 Flash (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 3500 },
+      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 3500 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 4000 }
     ];
   } else {
     providers = [
-      { name: 'Gemini 2.0 Flash', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
-      { name: 'Groq (llama-3.3-70b-versatile)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 5000 }
+      { name: 'Groq Llama-3.3 70B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 3500 },
+      { name: 'Gemini 2.0 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 3500 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 4000 }
     ];
   }
 
@@ -356,19 +356,33 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
   for (const provider of providers) {
     try {
       console.log(`[AIRouter] Provider attempt: ${provider.name} (HasAttachments: ${hasAttachments}, Count: ${activeAttachments.length})`);
-      const stream = await fetchWithTimeout(Promise.resolve(provider.fn()), provider.timeoutMs);
-      let hasYielded = false;
+      const generator = provider.fn();
 
-      for await (const chunk of stream) {
-        hasYielded = true;
+      // Race the initial chunk against first-byte timeout (Max 3.5s)
+      const firstChunkPromise = generator.next();
+      let timer;
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`First chunk timeout after ${provider.timeoutMs}ms`)), provider.timeoutMs);
+      });
+
+      const firstResult = await Promise.race([firstChunkPromise, timeoutPromise]).finally(() => clearTimeout(timer));
+
+      if (firstResult.done) {
+        // Stream completed without content, try next provider
+        continue;
+      }
+
+      // First chunk arrived within target window! Yield first chunk immediately
+      yield firstResult.value;
+
+      // Stream remaining chunks as they arrive
+      for await (const chunk of generator) {
         yield chunk;
       }
 
-      if (hasYielded) {
-        return; // Streamed successfully
-      }
+      return; // Streamed successfully!
     } catch (err) {
-      console.warn(`[AIRouter] ${provider.name} failed (${err.message}). Trying next provider...`);
+      console.warn(`[AIRouter] ${provider.name} failed or timed out (${err.message}). Trying next fast provider...`);
       lastError = err;
     }
   }
