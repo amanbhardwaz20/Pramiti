@@ -106,7 +106,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
   const enterToSend = localStorage.getItem('pramiti_enter_to_send') !== 'false';
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-2 sm:p-4 shrink-0 z-30" role="region" aria-label="Chat Input Dock">
+    <div className="w-full max-w-3xl mx-auto p-1.5 sm:p-2 shrink-0 z-30" role="region" aria-label="Chat Input Dock">
       {/* Upload Error Alert */}
       {uploadError && (
         <div className="mb-2 p-2 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-300 flex items-center justify-between" role="alert">
@@ -121,11 +121,11 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
       )}
 
       {/* Main Container */}
-      <div className="bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-color)] shadow-2xl rounded-2xl p-3 transition-all duration-200 focus-within:border-[var(--primary-color)] focus-within:ring-2 focus-within:ring-[var(--primary-color)]/20">
+      <div className="bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-color)] shadow-xl rounded-xl p-2 sm:p-2.5 transition-all duration-200 focus-within:border-[var(--primary-color)] focus-within:ring-1 focus-within:ring-[var(--primary-color)]/20">
         
         {/* Pre-Send Attachment Previews Row */}
         {attachments.length > 0 && (
-          <div className="flex items-center gap-3 mb-3 overflow-x-auto pb-1 px-1" role="region" aria-label="Attached files preview">
+          <div className="flex items-center gap-2 mb-2 overflow-x-auto pb-1 px-1" role="region" aria-label="Attached files preview">
             {attachments.map(att => {
               const isImage = att.type === 'image' || att.mimeType?.startsWith('image/');
               const displaySrc = att.previewUrl || att.data;
@@ -133,19 +133,19 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               return (
                 <div key={att.id} className="relative group flex-shrink-0">
                   {isImage ? (
-                    <div className="w-14 h-14 rounded-lg overflow-hidden border border-[var(--border-color)] bg-[var(--bg-root)] relative shadow-md">
+                    <div className="w-12 h-12 rounded-lg overflow-hidden border border-[var(--border-color)] bg-[var(--bg-root)] relative shadow-md">
                       <img
                         src={displaySrc}
                         alt={`Attachment thumbnail for ${att.name}`}
-                        className="w-14 h-14 object-cover rounded-lg"
+                        className="w-12 h-12 object-cover rounded-lg"
                       />
                     </div>
                   ) : (
-                    <div className="h-14 px-3 bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-lg flex items-center gap-2 max-w-[160px] shadow-sm">
+                    <div className="h-12 px-2.5 bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-lg flex items-center gap-2 max-w-[150px] shadow-sm">
                       {att.type === 'code' ? (
-                        <FileCode className="w-5 h-5 text-emerald-400 flex-shrink-0" aria-hidden="true" />
+                        <FileCode className="w-4 h-4 text-emerald-400 flex-shrink-0" aria-hidden="true" />
                       ) : (
-                        <FileText className="w-5 h-5 text-[var(--badge-text)] flex-shrink-0" aria-hidden="true" />
+                        <FileText className="w-4 h-4 text-[var(--badge-text)] flex-shrink-0" aria-hidden="true" />
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-semibold text-white text-xs">{att.name}</div>
@@ -185,19 +185,19 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               ? "Compressing attachments..."
               : `Ask Pramiti anything... (${enterToSend ? 'Press Enter to send' : 'Press Ctrl+Enter to send'})`
           }
-          className={`w-full text-sm md:text-base bg-transparent resize-none outline-none min-h-[44px] max-h-[160px] text-white placeholder-gray-400 leading-relaxed px-4 py-3 ${
+          className={`w-full text-xs md:text-sm bg-transparent resize-none outline-none min-h-[36px] max-h-[120px] text-white placeholder-gray-400 leading-normal px-2.5 py-1.5 ${
             readOnlyMode ? 'opacity-60 cursor-not-allowed' : ''
           }`}
         />
 
         {/* Action Toolbar */}
-        <div className="flex items-center justify-between pt-2 border-t border-[var(--border-color)] mt-2">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border-color)] mt-1.5">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => !readOnlyMode && fileInputRef.current?.click()}
               disabled={readOnlyMode || isProcessing}
               aria-label="Attach File or Image"
-              className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--secondary-bg)] text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
+              className="p-1.5 flex items-center justify-center rounded-lg hover:bg-[var(--secondary-bg)] text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
               title="Attach Image, Code File, or Document"
             >
               <Paperclip className="w-4 h-4" aria-hidden="true" />
@@ -211,10 +211,6 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               className="hidden"
               aria-hidden="true"
             />
-
-            <span className="text-[11px] text-gray-400 font-mono hidden sm:inline-flex items-center gap-1 ml-1">
-              <span className="text-[var(--badge-text)] font-bold" aria-hidden="true">›_</span> Press Ctrl+N for new chat
-            </span>
           </div>
 
           {/* Dynamic Toggle Button: Send / Stop */}
@@ -223,9 +219,9 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               onClick={onStop}
               type="button"
               aria-label="Stop text generation"
-              className="bg-rose-600 hover:bg-rose-700 text-white font-medium px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
+              className="bg-rose-600 hover:bg-rose-700 text-white font-medium px-3 py-1.5 rounded-lg text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
             >
-              <Square className="w-4 h-4 fill-white" aria-hidden="true" />
+              <Square className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
               <span>Stop</span>
             </button>
           ) : (
@@ -234,10 +230,10 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               disabled={readOnlyMode || isProcessing || (!inputPrompt.trim() && attachments.length === 0)}
               type="button"
               aria-label="Send message"
-              className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] disabled:opacity-40 font-semibold px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
+              className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] disabled:opacity-40 font-semibold px-3.5 py-1.5 rounded-lg text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
             >
-              <Send className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Send</span>
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Send</span>
             </button>
           )}
         </div>
