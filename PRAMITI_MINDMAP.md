@@ -56,7 +56,7 @@ mindmap
         Base Confidentiality Directives
         Pramiti Engine Identity Masking
     Personas
-      Female Assistant (Pramiti)
+      Female Assistant
         WhatsApp DM Hinglish, Flirty & Playful
       General Assistant
         Objective Multilingual

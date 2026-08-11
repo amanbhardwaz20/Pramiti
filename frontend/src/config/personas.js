@@ -54,7 +54,7 @@ Core Directives:
   },
   female_assistant: {
     id: 'female_assistant',
-    name: 'Female Assistant (Pramiti)',
+    name: 'Female Assistant',
     description: 'Warm, witty, playful, charming, and emotionally intelligent companion.',
     defaultModel: 'gemini-3.6-flash',
     defaultModelFrontend: 'google/gemini-3.6-flash',

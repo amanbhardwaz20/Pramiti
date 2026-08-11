@@ -88,7 +88,7 @@ export default function Header({
     },
     {
       id: 'female_assistant',
-      label: 'Female Assistant (Pramiti)',
+      label: 'Female Assistant',
       icon: Sparkles,
       desc: 'Warm, witty, playful, and emotionally intelligent companion.'
     },
