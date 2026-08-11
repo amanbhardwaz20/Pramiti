@@ -8,7 +8,19 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
   const [attachments, setAttachments] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadError, setUploadError] = useState(null);
+  const [isMultiline, setIsMultiline] = useState(false);
   const fileInputRef = useRef(null);
+  const textareaRef = useRef(null);
+
+  // Auto-expand textarea height dynamically up to 160px and toggle multiline styling
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      const scrollH = textareaRef.current.scrollHeight;
+      textareaRef.current.style.height = `${Math.min(scrollH, 160)}px`;
+      setIsMultiline(scrollH > 36 || (inputPrompt && inputPrompt.includes('\n')));
+    }
+  }, [inputPrompt]);
 
   // Clean up object URLs on unmount to prevent memory leaks
   useEffect(() => {
@@ -58,6 +70,9 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
     setInputPrompt('');
     setAttachments([]);
     setUploadError(null);
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+    }
   };
 
   const handleFileUpload = async (e) => {
@@ -135,8 +150,10 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
         </div>
       )}
 
-      {/* Capsule Input Bar Container */}
-      <div className="w-full bg-[#1e1f20] hover:bg-[#242526] focus-within:bg-[#242526] transition-colors rounded-full px-4 py-2.5 flex items-center gap-3 border border-transparent focus-within:border-zinc-700 shadow-md">
+      {/* Capsule Input Bar Container (Transitions from rounded-full pill to rounded-2xl card on multi-line text) */}
+      <div className={`w-full bg-[#1e1f20] hover:bg-[#242526] focus-within:bg-[#242526] transition-all px-4 py-2.5 flex ${
+        isMultiline ? 'rounded-2xl items-end' : 'rounded-full items-center'
+      } gap-3 border border-transparent focus-within:border-zinc-700 shadow-md`}>
         
         {/* Attachment Paperclip Button (Left) */}
         <button
@@ -144,7 +161,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
           onClick={() => !readOnlyMode && fileInputRef.current?.click()}
           disabled={readOnlyMode || isProcessing}
           aria-label="Attach File or Image"
-          className="text-zinc-400 hover:text-white transition-colors p-1.5 rounded-full hover:bg-zinc-800 cursor-pointer disabled:opacity-40 flex-shrink-0"
+          className="text-zinc-400 hover:text-white transition-colors p-1.5 rounded-full hover:bg-zinc-800 cursor-pointer disabled:opacity-40 flex-shrink-0 mb-0.5"
           title="Attach Image, Code File, or Document"
         >
           <Paperclip className="w-5 h-5" aria-hidden="true" />
@@ -161,6 +178,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
 
         {/* Input Text Field (Center) */}
         <textarea
+          ref={textareaRef}
           rows={1}
           value={inputPrompt}
           onChange={e => !readOnlyMode && setInputPrompt(e.target.value)}
@@ -174,7 +192,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               ? "Compressing attachments..."
               : "Ask Pramiti anything..."
           }
-          className={`flex-1 bg-transparent text-white placeholder-zinc-400 text-sm md:text-base focus:outline-none resize-none leading-normal py-0.5 min-h-[24px] max-h-[120px] ${
+          className={`flex-1 bg-transparent text-white placeholder-zinc-400 text-sm md:text-base focus:outline-none resize-none leading-relaxed py-1 min-h-[24px] max-h-[160px] overflow-y-auto ${
             readOnlyMode ? 'opacity-60 cursor-not-allowed' : ''
           }`}
         />

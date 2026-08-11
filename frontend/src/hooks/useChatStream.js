@@ -149,20 +149,48 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
 
     const assistantMsgId = `a-${Date.now()}`;
 
-    // Check if this prompt is an AI Image Generation Request (/image command or prompt phrase)
+    // Check if this prompt is an AI Image Generation Request (/image command, prompt phrase, or follow-up)
     const lowerPrompt = sanitizedPromptText.toLowerCase().trim();
-    const isImageReq = lowerPrompt.startsWith('/image') || lowerPrompt.includes('generate an image') || lowerPrompt.includes('create an image') || lowerPrompt.includes('generate image') || lowerPrompt.includes('draw an image');
+    const isImageReq = lowerPrompt.startsWith('/image') 
+      || lowerPrompt.includes('generate an image') 
+      || lowerPrompt.includes('create an image') 
+      || lowerPrompt.includes('generate image') 
+      || lowerPrompt.includes('create image') 
+      || lowerPrompt.includes('draw an image')
+      || lowerPrompt.includes('make an image')
+      || lowerPrompt.includes('picture of')
+      || lowerPrompt.includes('can you generate it')
+      || lowerPrompt.includes('generate this image')
+      || lowerPrompt.includes('can you generate this')
+      || lowerPrompt.includes('create a cinematic shot');
 
     if (isImageReq) {
-      const imgPrompt = sanitizedPromptText
+      let rawImgPrompt = sanitizedPromptText
         .replace(/^\/image/i, '')
         .replace(/generate an image of/gi, '')
         .replace(/create an image of/gi, '')
         .replace(/generate image of/gi, '')
+        .replace(/create image of/gi, '')
         .replace(/draw an image of/gi, '')
+        .replace(/make an image of/gi, '')
+        .replace(/can you generate it/gi, '')
+        .replace(/generate this image/gi, '')
+        .replace(/can you generate this/gi, '')
+        .replace(/^[\s"'\:]+|[\s"'\:]+$/g, '') // Clean wrapping quotes, colons, and spaces
         .trim();
 
-      const finalImgPrompt = imgPrompt || 'futuristic artwork';
+      // If prompt is a follow-up like "can you generate it?", extract context from recent history
+      if (!rawImgPrompt || rawImgPrompt.length < 3) {
+        const lastUserWithContent = [...cleanHistory].reverse().find(m => m.role === 'user' && m.content && m.content.length > 10);
+        if (lastUserWithContent) {
+          rawImgPrompt = lastUserWithContent.content
+            .replace(/^\/image/i, '')
+            .replace(/^[\s"'\:]+|[\s"'\:]+$/g, '')
+            .trim();
+        }
+      }
+
+      const finalImgPrompt = rawImgPrompt || 'futuristic artwork';
 
       setMessages(prev => [
         ...prev,
