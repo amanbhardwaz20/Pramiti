@@ -180,6 +180,8 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           supabase.from('threads').delete().in('id', emptyIds).catch(() => {});
         }
 
+        const validThreads = dbThreads.filter(t => activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
+
         if (validThreads.length > 0) {
           setThreads(prev => {
             const mapPrev = new Map(prev.map(p => [p.id, p]));
@@ -204,6 +206,9 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           setMessages([]);
           try {
             localStorage.removeItem('pramiti_saved_threads');
+            Object.keys(localStorage).forEach(k => {
+              if (k.startsWith('pramiti_msgs_')) localStorage.removeItem(k);
+            });
           } catch (_) {}
         }
       }

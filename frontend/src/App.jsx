@@ -109,6 +109,11 @@ export default function App() {
 
   const handleLogout = async () => {
     await signOut();
+    try {
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('pramiti_')) localStorage.removeItem(key);
+      });
+    } catch (_) {}
     setUser(null);
     setIsAuthenticated(false);
   };
@@ -125,8 +130,6 @@ export default function App() {
       </ThemeProvider>
     );
   }
-
-  const activeUser = user || demoUser;
 
   return (
     <ThemeProvider>
