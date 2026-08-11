@@ -29,7 +29,7 @@ export const CALL_TEXT_MODELS = [
  * Streams text chunks using Server-Sent Events (SSE)
  */
 export async function handleChatCompletion(req, res) {
-  const { prompt, messages, attachments, persona, tokenWindowLimit, model, threadId } = req.body || {};
+  const { prompt, messages, attachments, persona, tokenWindowLimit, model, threadId, systemPrompt, temperature, topP, top_p } = req.body || {};
 
   if (!prompt && (!Array.isArray(messages) || messages.length === 0)) {
     return res.status(400).json({
@@ -38,13 +38,12 @@ export async function handleChatCompletion(req, res) {
     });
   }
 
-  const activePersonaKey = persona || 'general_assistant';
-  const personaConfig = personas[activePersonaKey] || personas['general_assistant'] || personas['general'];
+  const activePersonaKey = persona || 'female_assistant';
+  const personaConfig = personas[activePersonaKey] || personas['female_assistant'] || personas['general_assistant'] || personas['general'];
 
   const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
 
   // Model auto-routing logic:
-  // When persona 'general' (or active persona config) is active, auto-route to defaultModel ('groq/llama-3.3-70b') if no manual model override is selected.
   let targetModel = model;
   if (!targetModel) {
     if (hasAttachments) {
@@ -63,19 +62,14 @@ export async function handleChatCompletion(req, res) {
   // Prepend GLOBAL_CORE_DIRECTIVE into root system prompt payload
   let conversationPayload = Array.isArray(messages) ? [...messages] : [];
   const baseDirective = GLOBAL_CORE_DIRECTIVE.trim();
-  const personaPrompt = (personaConfig && personaConfig.systemPrompt) ? personaConfig.systemPrompt.trim() : '';
+  const personaPrompt = systemPrompt || (personaConfig && personaConfig.systemPrompt) ? (systemPrompt || personaConfig.systemPrompt).trim() : '';
   const combinedSystemPrompt = personaPrompt ? `${baseDirective}\n\n${personaPrompt}` : baseDirective;
 
-  if (conversationPayload.length > 0 && conversationPayload[0].role === 'system') {
-    conversationPayload[0] = { role: 'system', content: combinedSystemPrompt };
-  } else {
-    conversationPayload.unshift({ role: 'system', content: combinedSystemPrompt });
-  }
-
-  // Additional stream configuration options (temperature, top_p)
+  // Additional stream configuration options (systemPrompt, temperature, top_p)
   const options = {
-    temperature: personaConfig?.temperature ?? 0.5,
-    top_p: personaConfig?.top_p ?? 0.9
+    systemPrompt: combinedSystemPrompt,
+    temperature: typeof temperature === 'number' ? temperature : (personaConfig?.temperature ?? 0.85),
+    top_p: typeof topP === 'number' ? topP : (typeof top_p === 'number' ? top_p : (personaConfig?.top_p ?? 0.92))
   };
 
   // Set SSE Headers

@@ -103,16 +103,18 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
   const ai = new GoogleGenAI({ apiKey });
 
   const messageList = [...slicedMessages];
-  let customInstruction = systemInstruction;
+  let customInstruction = options.systemPrompt || systemInstruction;
   if (messageList.length > 0 && messageList[0].role === 'system') {
     const sysMsg = messageList.shift();
     customInstruction = `${sysMsg.content}\n\n${BASE_GUARDRAIL_RULES}`;
   }
 
-  const contents = messageList.map(msg => ({
-    role: msg.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: msg.content }]
-  }));
+  const contents = messageList
+    .filter(msg => msg.role !== 'system')
+    .map(msg => ({
+      role: msg.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: msg.content }]
+    }));
 
   if (contents.length === 0) {
     contents.push({ role: 'user', parts: [{ text: 'Hello' }] });
@@ -141,10 +143,15 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
   }
 
   const config = {
-    systemInstruction: customInstruction
+    systemInstruction: {
+      parts: [{ text: customInstruction }],
+      role: 'system'
+    }
   };
   if (typeof options.temperature === 'number') config.temperature = options.temperature;
-  if (typeof options.top_p === 'number') config.topP = options.top_p;
+  if (typeof options.top_p === 'number' || typeof options.topP === 'number') {
+    config.topP = options.top_p ?? options.topP;
+  }
 
   const responseStream = await ai.models.generateContentStream({
     model: 'gemini-2.0-flash',

@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { supabase } from '../config/supabaseClient';
 import { formatPromptWithAttachments } from '../utils/fileExtractor';
+import { personas } from '../config/personas';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export function useChatStream({ activeThreadId, user, activePersona = 'general_assistant', activeModel = 'meta-llama/llama-3.3-70b-instruct', onAutoTitle, isInspectionMode = false }) {
+export function useChatStream({ activeThreadId, user, activePersona = 'female_assistant', activeModel = 'google/gemini-2.0-flash-001', onAutoTitle, isInspectionMode = false }) {
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState(null);
@@ -160,6 +161,22 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
       let { data: { session } } = await supabase.auth.getSession();
       let token = session?.access_token;
 
+      const activePersonaKey = activePersona || 'female_assistant';
+      const activePersonaObj = personas[activePersonaKey] || personas['female_assistant'] || personas['general_assistant'];
+
+      const payloadBody = {
+        prompt: payloadPrompt,
+        messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
+        attachments: imagePayloads,
+        persona: activePersonaKey,
+        systemPrompt: activePersonaObj?.systemPrompt,
+        temperature: activePersonaObj?.temperature,
+        topP: activePersonaObj?.top_p,
+        model: activeModel,
+        tokenWindowLimit,
+        threadId: activeThreadId
+      };
+
       let response = await fetch(`${API_BASE_URL}/api/chat/completion`, {
         method: 'POST',
         headers: {
@@ -167,15 +184,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
           'Authorization': token ? `Bearer ${token}` : ''
         },
         signal: abortControllerRef.current.signal,
-        body: JSON.stringify({
-          prompt: payloadPrompt,
-          messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
-          attachments: imagePayloads,
-          persona: activePersona,
-          model: activeModel,
-          tokenWindowLimit,
-          threadId: activeThreadId
-        })
+        body: JSON.stringify(payloadBody)
       });
 
       // Handle 401 Unauthorized by attempting background token rotation
@@ -203,15 +212,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
             'Authorization': `Bearer ${token}`
           },
           signal: abortControllerRef.current.signal,
-          body: JSON.stringify({
-            prompt: payloadPrompt,
-            messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
-            attachments: imagePayloads,
-            persona: activePersona,
-            model: activeModel,
-            tokenWindowLimit,
-            threadId: activeThreadId
-          })
+          body: JSON.stringify(payloadBody)
         });
 
         if (response.status === 401) {
