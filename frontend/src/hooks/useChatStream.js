@@ -39,16 +39,26 @@ export function useChatStream({ activeThreadId, user, activePersona = 'general_a
         return;
       }
 
-      // Check localStorage cache first for instant UI response (user-scoped)
+      // Check localStorage cache first for instant UI response (user-scoped with 7-day expiration)
       let hasCached = false;
       const cacheKey = user?.id ? `pramiti_${user.id}_msgs_${activeThreadId}` : `pramiti_msgs_${activeThreadId}`;
       try {
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0 && isMounted) {
-            setMessages(parsed);
-            hasCached = true;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const lastMsg = parsed[parsed.length - 1];
+            const lastTime = lastMsg?.created_at || lastMsg?.createdAt || lastMsg?.timestamp;
+            const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const isExpired = lastTime && new Date(lastTime).getTime() < sevenDaysAgoMs;
+
+            if (isExpired) {
+              localStorage.removeItem(cacheKey);
+              localStorage.removeItem(`pramiti_msgs_${activeThreadId}`);
+            } else if (isMounted) {
+              setMessages(parsed);
+              hasCached = true;
+            }
           }
         }
       } catch (e) {

@@ -18,31 +18,45 @@ let lastPurgeLog = {
 };
 
 export async function purgeExpiredData() {
-  console.log('[PurgeJob] Starting 7-day automated data retention purge...');
+  console.log('[PurgeJob] Starting 7-day data retention purge (targeting sessions inactive for >7 days since last query)...');
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
   try {
-    // 1. Delete expired messages older than 7 days
-    const { data: deletedMsgs, error: msgErr } = await supabase
-      .from('messages')
-      .delete()
-      .lt('created_at', sevenDaysAgo)
-      .select('id');
-
-    const msgCount = deletedMsgs ? deletedMsgs.length : 0;
-    if (msgErr) console.warn('[PurgeJob] Message purge warning:', msgErr.message);
-
-    // 2. Delete expired threads older than 7 days
-    const { data: deletedThreads, error: threadErr } = await supabase
+    // 1. Identify threads where the last query/activity (updated_at) was sent more than 7 days ago
+    const { data: expiredThreads, error: fetchErr } = await supabase
       .from('threads')
-      .delete()
-      .lt('created_at', sevenDaysAgo)
-      .select('id');
+      .select('id')
+      .lt('updated_at', sevenDaysAgo);
 
-    const threadCount = deletedThreads ? deletedThreads.length : 0;
-    if (threadErr) console.warn('[PurgeJob] Thread purge warning:', threadErr.message);
+    if (fetchErr) console.warn('[PurgeJob] Error fetching expired threads:', fetchErr.message);
 
-    // 3. Delete all empty threads with 0 messages
+    const expiredThreadIds = (expiredThreads || []).map(t => t.id);
+    let msgCount = 0;
+    let threadCount = 0;
+
+    if (expiredThreadIds.length > 0) {
+      // 2. Delete messages belonging to expired threads (last query >7 days ago)
+      const { data: deletedMsgs, error: msgErr } = await supabase
+        .from('messages')
+        .delete()
+        .in('thread_id', expiredThreadIds)
+        .select('id');
+
+      msgCount = deletedMsgs ? deletedMsgs.length : 0;
+      if (msgErr) console.warn('[PurgeJob] Message purge warning:', msgErr.message);
+
+      // 3. Delete expired threads where updated_at < sevenDaysAgo
+      const { data: deletedThreads, error: threadErr } = await supabase
+        .from('threads')
+        .delete()
+        .in('id', expiredThreadIds)
+        .select('id');
+
+      threadCount = deletedThreads ? deletedThreads.length : 0;
+      if (threadErr) console.warn('[PurgeJob] Thread purge warning:', threadErr.message);
+    }
+
+    // 4. Delete orphaned messages or empty threads with 0 messages
     const { data: allThreads } = await supabase.from('threads').select('id');
     let emptyPurgeCount = 0;
     if (allThreads && allThreads.length > 0) {

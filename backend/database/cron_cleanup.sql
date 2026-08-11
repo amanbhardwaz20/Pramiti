@@ -23,16 +23,16 @@ BEGIN
           AND created_at < NOW() - INTERVAL '7 days';
     END IF;
 
-    -- Delete threads created more than 7 days ago
+    -- Delete threads where last query / activity occurred more than 7 days ago (based on updated_at)
     -- Note: ON DELETE CASCADE on messages table will automatically remove associated messages
     WITH deleted_threads AS (
         DELETE FROM public.threads
-        WHERE created_at < NOW() - INTERVAL '7 days'
+        WHERE updated_at < NOW() - INTERVAL '7 days'
         RETURNING id
     )
     SELECT COUNT(*) INTO deleted_count FROM deleted_threads;
 
-    RAISE NOTICE 'Automated Cleanup Completed: % chat threads older than 7 days were purged.', deleted_count;
+    RAISE NOTICE 'Automated Cleanup Completed: % chat threads with no queries in the last 7 days were purged.', deleted_count;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 

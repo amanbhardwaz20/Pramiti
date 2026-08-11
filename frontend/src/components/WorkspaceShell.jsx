@@ -31,7 +31,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     }
   };
 
-  // 1. Load cached local threads & theme on initial mount
+  // 1. Load cached local threads & theme on initial mount (with 7-day auto-purge filter)
   useEffect(() => {
     try {
       const cachedKey = localStorage.getItem('pramiti_theme_key');
@@ -44,9 +44,30 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         if (cached) {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            setThreads(parsed);
-            setActiveThreadId(parsed[0].id);
-            return;
+            const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const validLocalThreads = parsed.filter(t => {
+              const lastActivity = t.updatedAt || t.updated_at || t.createdAt || t.created_at;
+              if (!lastActivity) return true;
+              return new Date(lastActivity).getTime() >= sevenDaysAgoMs;
+            });
+
+            // Evict expired local message caches
+            const expiredThreads = parsed.filter(t => {
+              const lastActivity = t.updatedAt || t.updated_at || t.createdAt || t.created_at;
+              return lastActivity && new Date(lastActivity).getTime() < sevenDaysAgoMs;
+            });
+            expiredThreads.forEach(exp => {
+              try {
+                localStorage.removeItem(`pramiti_${user.id}_msgs_${exp.id}`);
+                localStorage.removeItem(`pramiti_msgs_${exp.id}`);
+              } catch (_) {}
+            });
+
+            if (validLocalThreads.length > 0) {
+              setThreads(validLocalThreads);
+              setActiveThreadId(validLocalThreads[0].id);
+              return;
+            }
           }
         }
       }
@@ -55,7 +76,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     }
 
     const initialId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `123e4567-e89b-12d3-a456-${Date.now().toString().padStart(12, '0').slice(-12)}`;
-    setThreads([{ id: initialId, title: 'New Chat', group: 'Today' }]);
+    setThreads([{ id: initialId, title: 'New Chat', group: 'Today', updatedAt: new Date().toISOString() }]);
     setActiveThreadId(initialId);
   }, [user?.id]);
 
@@ -175,6 +196,26 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
 
         const activeMsgSet = new Set((msgRows || []).map(m => m.thread_id));
 
+        const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+        // Identify & purge threads whose last query (updated_at) is older than 7 days
+        const expiredDbThreads = dbThreads.filter(t => {
+          const lastActivity = t.updated_at || t.created_at;
+          return lastActivity && new Date(lastActivity).getTime() < sevenDaysAgoMs;
+        });
+
+        if (expiredDbThreads.length > 0) {
+          const expiredIds = expiredDbThreads.map(t => t.id);
+          supabase.from('messages').delete().in('thread_id', expiredIds).catch(() => {});
+          supabase.from('threads').delete().in('id', expiredIds).catch(() => {});
+          expiredIds.forEach(id => {
+            try {
+              localStorage.removeItem(`pramiti_${user.id}_msgs_${id}`);
+              localStorage.removeItem(`pramiti_msgs_${id}`);
+            } catch (_) {}
+          });
+        }
+
         // Purge empty database threads (threads with 0 messages titled 'New Chat')
         const emptyDbThreads = dbThreads.filter(t => !activeMsgSet.has(t.id) && (t.title === 'New Chat' || !t.title));
         if (emptyDbThreads.length > 0) {
@@ -182,7 +223,11 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           supabase.from('threads').delete().in('id', emptyIds).catch(() => {});
         }
 
-        const validThreads = dbThreads.filter(t => activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
+        const validThreads = dbThreads.filter(t => {
+          const lastActivity = t.updated_at || t.created_at;
+          const isRecent = !lastActivity || new Date(lastActivity).getTime() >= sevenDaysAgoMs;
+          return isRecent && (activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
+        });
 
         if (validThreads.length > 0) {
           setThreads(prev => {
@@ -195,7 +240,8 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
               return {
                 id: t.id,
                 title,
-                group: 'Today'
+                group: 'Today',
+                updatedAt: t.updated_at || t.created_at
               };
             });
           });
