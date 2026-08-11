@@ -52,7 +52,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
           />
 
           {/* Assistant Content Block */}
-          <div className="max-w-[85%] bg-[var(--bg-card)] border border-[var(--border-color)] text-gray-100 rounded-2xl p-4 text-sm leading-relaxed shadow-sm rounded-tl-none">
+          <div className="max-w-[85%] bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--secondary-text)] rounded-2xl p-4 text-sm leading-relaxed shadow-sm rounded-tl-none">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
@@ -60,21 +60,21 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                   <strong className="font-semibold text-[var(--badge-text)]" {...props} />
                 ),
                 p: ({ node, ...props }) => (
-                  <p className="mb-2 last:mb-0 leading-relaxed text-gray-100" {...props} />
+                  <p className="mb-2 last:mb-0 leading-relaxed text-[var(--secondary-text)]" {...props} />
                 ),
                 ul: ({ node, ...props }) => (
-                  <ul className="list-disc list-inside space-y-1 my-2 text-gray-200" {...props} />
+                  <ul className="list-disc list-inside space-y-1 my-2 text-[var(--secondary-text)]" {...props} />
                 ),
                 ol: ({ node, ...props }) => (
-                  <ol className="list-decimal list-inside space-y-1 my-2 text-gray-200" {...props} />
+                  <ol className="list-decimal list-inside space-y-1 my-2 text-[var(--secondary-text)]" {...props} />
                 ),
                 table: ({ node, ...props }) => (
                   <div className="overflow-x-auto my-3 rounded-xl border border-[var(--border-color)]">
-                    <table className="w-full text-xs text-left text-gray-200" {...props} />
+                    <table className="w-full text-xs text-left text-[var(--secondary-text)]" {...props} />
                   </div>
                 ),
                 th: ({ node, ...props }) => (
-                  <th className="bg-[var(--secondary-bg)] px-3 py-2 border-b border-[var(--border-color)] font-semibold text-white" {...props} />
+                  <th className="bg-[var(--secondary-bg)] px-3 py-2 border-b border-[var(--border-color)] font-semibold text-[var(--badge-text)]" {...props} />
                 ),
                 td: ({ node, ...props }) => (
                   <td className="px-3 py-2 border-b border-[var(--border-color)]" {...props} />
@@ -88,7 +88,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
                   if (inline) {
                     return (
                       <code
-                        className="bg-[var(--badge-bg)] text-[var(--badge-text)] px-1.5 py-0.5 rounded font-mono text-xs font-semibold"
+                        className="bg-[var(--badge-bg)] text-[var(--badge-text)] px-1.5 py-0.5 rounded font-mono text-xs font-semibold border border-[var(--badge-border)]"
                         {...props}
                       >
                         {children}
@@ -150,10 +150,10 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
             </ReactMarkdown>
 
             {/* Response Footer Actions */}
-            <div className="flex items-center gap-2 mt-2 px-1 text-xs text-gray-400">
+            <div className="flex items-center gap-2 mt-2 px-1 text-xs text-[var(--secondary-text)] opacity-80">
               <button
                 onClick={handleCopyText}
-                className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer py-1 px-2 rounded hover:bg-[var(--secondary-bg)]"
+                className="flex items-center gap-1 hover:opacity-100 transition-opacity cursor-pointer py-1 px-2 rounded hover:bg-[var(--secondary-bg)]"
                 title="Copy entire response"
               >
                 {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -163,7 +163,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
               {onRegenerate && (
                 <button
                   onClick={onRegenerate}
-                  className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer py-1 px-2 rounded hover:bg-[var(--secondary-bg)]"
+                  className="flex items-center gap-1 hover:opacity-100 transition-opacity cursor-pointer py-1 px-2 rounded hover:bg-[var(--secondary-bg)]"
                   title="Regenerate AI Response"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
