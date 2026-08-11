@@ -148,6 +148,58 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
     }
 
     const assistantMsgId = `a-${Date.now()}`;
+
+    // Check if this prompt is an AI Image Generation Request (/image command or prompt phrase)
+    const lowerPrompt = sanitizedPromptText.toLowerCase().trim();
+    const isImageReq = lowerPrompt.startsWith('/image') || lowerPrompt.includes('generate an image') || lowerPrompt.includes('create an image') || lowerPrompt.includes('generate image') || lowerPrompt.includes('draw an image');
+
+    if (isImageReq) {
+      const imgPrompt = sanitizedPromptText
+        .replace(/^\/image/i, '')
+        .replace(/generate an image of/gi, '')
+        .replace(/create an image of/gi, '')
+        .replace(/generate image of/gi, '')
+        .replace(/draw an image of/gi, '')
+        .trim();
+
+      const finalImgPrompt = imgPrompt || 'futuristic artwork';
+
+      setMessages(prev => [
+        ...prev,
+        {
+          id: assistantMsgId,
+          role: 'assistant',
+          content: `🎨 Generating high-resolution AI image for prompt: **"${finalImgPrompt}"**...`
+        }
+      ]);
+
+      try {
+        const imgResult = await generateAiImage(finalImgPrompt);
+        setMessages(prev =>
+          prev.map(m =>
+            m.id === assistantMsgId
+              ? {
+                  ...m,
+                  content: `Here is your generated AI image for: **"${finalImgPrompt}"**.\n\n*Note: Ephemeral memory item — automatically evicted from RAM after 7 minutes.*`,
+                  generatedImage: imgResult
+                }
+              : m
+          )
+        );
+      } catch (imgErr) {
+        setMessages(prev =>
+          prev.map(m =>
+            m.id === assistantMsgId
+              ? { ...m, content: `⚠️ Failed to generate AI image: ${imgErr.message}` }
+              : m
+          )
+        );
+      } finally {
+        setIsStreaming(false);
+      }
+      return;
+    }
+
     setMessages(prev => [...prev, { id: assistantMsgId, role: 'assistant', content: '' }]);
 
     abortControllerRef.current = new AbortController();

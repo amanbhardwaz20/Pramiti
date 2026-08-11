@@ -161,5 +161,10 @@ User Request
    - All user prompts are automatically sanitized before sending (`replace(/[\s\0]+$/, '')`) to strip trailing spaces, newlines, and null characters (`\0`).
    - If the input consists exclusively of whitespace or null characters, the **Send button is visually greyed out (`opacity-40 pointer-events-none`)** and keyboard `Enter` submission is completely blocked until an actual character or attachment is added.
 
-7. **Updating This Mind Map**:
+7. **Free AI Image Generation & 7-Minute Ephemeral Storage Purger**:
+   - Users can generate high-resolution AI images via `/image <prompt>` or prompt phrases ("generate an image of..."), rendered directly in chat using the free Pollinations FLUX.1 engine ([imageGenService.js](file:///d:/Pramiti/frontend/src/services/imageGenService.js)).
+   - Users can export responses directly as Word (`.docx`), PDF (`.pdf`), Excel (`.csv`), Python (`.py`), or Plain Text (`.txt`) files via [fileExporter.js](file:///d:/Pramiti/frontend/src/utils/fileExporter.js).
+   - **7-Minute Auto-Purge Storage Rule**: Every generated Blob file URL and image memory item is registered with an automated 7-minute timer (`420,000 ms`). After 7 minutes, `URL.revokeObjectURL()` automatically evicts the item from memory to guarantee zero storage bloat and enforce storage constraints.
+
+8. **Updating This Mind Map**:
    - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.
