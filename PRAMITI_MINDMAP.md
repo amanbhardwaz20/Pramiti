@@ -157,5 +157,9 @@ User Request
 5. **Single-Turn Message Regeneration & Database Row Replacement**:
    - When a user clicks **Retry**, `useChatStream.js` (`regenerateResponse`) automatically deletes the previous `assistant` message row from Supabase DB `messages` table and updates the UI bubble in-place. Duplicate user/assistant rows are prohibited.
 
-6. **Updating This Mind Map**:
+6. **Client-Side Prompt Sanitization & Whitespace-Only Blocking**:
+   - All user prompts are automatically sanitized before sending (`replace(/[\s\0]+$/, '')`) to strip trailing spaces, newlines, and null characters (`\0`).
+   - Submissions consisting exclusively of whitespace or null characters are blocked completely on the frontend before any API request is sent.
+
+7. **Updating This Mind Map**:
    - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.

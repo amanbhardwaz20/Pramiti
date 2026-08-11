@@ -118,18 +118,21 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
 
   // Send message and stream response
   const sendMessage = async (promptText, rawAttachments = []) => {
-    if ((!promptText || !promptText.trim()) && (!rawAttachments || rawAttachments.length === 0)) return;
+    // Sanitize prompt text (trim trailing spaces, newlines, and null bytes)
+    const sanitizedPromptText = (promptText || '').replace(/[\s\0]+$/, '');
+
+    if ((!sanitizedPromptText || !sanitizedPromptText.trim()) && (!rawAttachments || rawAttachments.length === 0)) return;
     if (isStreaming) return;
 
     setError(null);
 
-    const { promptText: formattedPrompt, imagePayloads } = formatPromptWithAttachments(promptText, rawAttachments);
+    const { promptText: formattedPrompt, imagePayloads } = formatPromptWithAttachments(sanitizedPromptText, rawAttachments);
 
     const userMessageId = `u-${Date.now()}`;
     const userMsg = {
       id: userMessageId,
       role: 'user',
-      content: promptText || formattedPrompt,
+      content: sanitizedPromptText || formattedPrompt,
       attachments: rawAttachments.length > 0 ? rawAttachments : imagePayloads
     };
     // Filter out previous error messages from active history

@@ -38,8 +38,13 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
   };
 
   const handleSend = () => {
-    if ((!inputPrompt.trim() && attachments.length === 0) || isStreaming || isProcessing) return;
-    onSend(inputPrompt, attachments);
+    // Trim trailing spaces, newlines, and null characters (\0) from prompt end
+    const sanitizedPrompt = (inputPrompt || '').replace(/[\s\0]+$/, '');
+    
+    // Block dispatch if prompt consists exclusively of whitespace and no attachments are present
+    if ((!sanitizedPrompt.trim() && attachments.length === 0) || isStreaming || isProcessing) return;
+
+    onSend(sanitizedPrompt, attachments);
     setInputPrompt('');
     setAttachments([]);
     setUploadError(null);
