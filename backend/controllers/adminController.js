@@ -70,19 +70,21 @@ export async function getAdminTelemetry(req, res) {
 
     const { count: threadCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
     const { count: messageCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
+    const { count: userPromptCount } = await supabase.from('messages').select('*', { count: 'exact', head: true }).eq('role', 'user');
 
-    const realPrompts = typeof messageCount === 'number' ? messageCount : 0;
+    const realUserPrompts = typeof userPromptCount === 'number' ? userPromptCount : (typeof messageCount === 'number' ? Math.ceil(messageCount / 2) : 0);
+    const realTotalMessages = typeof messageCount === 'number' ? messageCount : 0;
     const realThreads = typeof threadCount === 'number' ? threadCount : 0;
 
     return res.status(200).json({
       success: true,
       metrics: {
-        totalUsers: totalUsersCount,
-        totalPromptRequests: realPrompts,
+        totalUsers: usersList.length || totalUsersCount,
+        totalPromptRequests: realUserPrompts,
         activeModelRoute: 'Groq: Llama 3.3 70B',
         servicesOperational: 3,
         activeThreads: realThreads,
-        totalMessages: realPrompts,
+        totalMessages: realTotalMessages,
         routerHealth: '100% Operational',
         dataRetentionPolicy: '7-Day Auto Purge Active',
         lastPurge: getLastPurgeStatus()

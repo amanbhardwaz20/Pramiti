@@ -120,15 +120,14 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       }
 
       const { count: pCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
-      const { count: mCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
+      const { count: uPromptCount } = await supabase.from('messages').select('*', { count: 'exact', head: true }).eq('role', 'user');
       const { count: tCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
 
       setMetrics(prev => ({
         ...prev,
-        totalUsers: typeof pCount === 'number' && pCount > 0 ? pCount : Math.max(1, fetchedUsers.length, prev.totalUsers || 1),
-        totalPromptRequests: typeof mCount === 'number' && mCount > 0 ? mCount : Math.max(1, prev.totalPromptRequests || 1),
-        activeThreads: typeof tCount === 'number' && tCount > 0 ? tCount : Math.max(1, fetchedSessions.length, prev.activeThreads || 1),
-        totalMessages: typeof mCount === 'number' && mCount > 0 ? mCount : Math.max(1, prev.totalMessages || 1)
+        totalUsers: typeof pCount === 'number' && pCount > 0 ? pCount : (fetchedUsers.length || prev.totalUsers || 0),
+        totalPromptRequests: typeof uPromptCount === 'number' ? uPromptCount : (prev.totalPromptRequests || 0),
+        activeThreads: typeof tCount === 'number' ? tCount : (fetchedSessions.length || prev.activeThreads || 0)
       }));
     } catch (e) {
       console.warn('[Admin Console] Live telemetry warning:', e.message);
@@ -396,7 +395,9 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                   <Users className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-2xl font-bold text-white tracking-tight">{metrics.totalUsers} Registered User</div>
+              <div className="text-2xl font-bold text-white tracking-tight">
+                {metrics.totalUsers} {metrics.totalUsers === 1 ? 'Registered User' : 'Registered Users'}
+              </div>
               <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-2 font-mono">
                 <span>● Live authenticated session</span>
               </div>
@@ -410,7 +411,9 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                   <MessageSquare className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-2xl font-bold text-white tracking-tight">{metrics.totalPromptRequests.toLocaleString()} Prompts</div>
+              <div className="text-2xl font-bold text-white tracking-tight">
+                {(metrics.totalPromptRequests || 0).toLocaleString()} {metrics.totalPromptRequests === 1 ? 'Prompt' : 'Prompts'}
+              </div>
               <div className="text-[11px] text-[var(--badge-text)] flex items-center gap-1 mt-2 font-mono">
                 <span>⚡ Processed across models</span>
               </div>
