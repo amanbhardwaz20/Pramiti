@@ -189,8 +189,20 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
   });
 
   for await (const chunk of responseStream) {
-    if (chunk.text) {
-      yield chunk.text;
+    const text = chunk.text;
+    if (text && typeof text === 'string') {
+      // Filter out Gemini safety metadata strings that occasionally leak as text chunks
+      const lowerText = text.trim().toLowerCase();
+      if (
+        lowerText.startsWith('user safety') ||
+        lowerText.startsWith('safety:') ||
+        lowerText.startsWith('block_') ||
+        lowerText === 'safe' ||
+        lowerText === 'unsafe'
+      ) {
+        continue; // Skip safety metadata, not real reply content
+      }
+      yield text;
     }
   }
 }
