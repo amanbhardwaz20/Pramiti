@@ -47,7 +47,7 @@ export default function ChatContainer({
     <div
       ref={parentRef}
       onScroll={handleScroll}
-      className="flex-1 overflow-y-auto p-4 space-y-6 max-w-4xl mx-auto w-full pb-36 flex flex-col"
+      className="flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4 space-y-4 max-w-5xl mx-auto w-full pb-32 flex flex-col scroll-smooth"
     >
       {/* Empty State Welcome Screen featuring Pramiti Logo */}
       {safeMessages.length === 0 && !isStreaming && (

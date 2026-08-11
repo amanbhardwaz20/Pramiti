@@ -41,7 +41,7 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
   };
 
   return (
-    <div className="w-full flex flex-col gap-4 py-3 px-4 max-w-4xl mx-auto clear-both relative">
+    <div className="w-full flex flex-col gap-2 py-1.5 clear-both relative">
       {isAssistant ? (
         <div className="flex items-start gap-3 w-full justify-start relative my-2">
           {/* Assistant AI Avatar */}
