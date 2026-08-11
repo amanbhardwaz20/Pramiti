@@ -163,9 +163,9 @@ User Request
    - All user prompts are automatically sanitized before sending (`replace(/[\s\0]+$/, '')`) to strip trailing spaces, newlines, and null characters (`\0`).
    - If the input consists exclusively of whitespace or null characters, the **Send button is visually greyed out (`opacity-40 pointer-events-none`)** and keyboard `Enter` submission is completely blocked until an actual character or attachment is added.
 
-7. **Free AI Image Generation & 7-Minute Ephemeral Storage Purger**:
+7. **Free AI Image Generation & Context-Scoped Ephemeral File Exporter**:
    - Users can generate high-resolution AI images via `/image <prompt>` command or prompt phrases ("generate an image of..."), rendered directly in chat using the free Pollinations FLUX.1 engine ([imageGenService.js](file:///d:/Pramiti/frontend/src/services/imageGenService.js)). The `/image <prompt>` command is explicitly listed in the **Shortcuts & Guidance** modal ([UserProfilePopover.jsx](file:///d:/Pramiti/frontend/src/components/UserProfilePopover.jsx)).
-   - Users can export responses directly as Word (`.docx`), PDF (`.pdf`), Excel (`.csv`), Python (`.py`), or Plain Text (`.txt`) files via [fileExporter.js](file:///d:/Pramiti/frontend/src/utils/fileExporter.js).
+   - **Context-Scoped File Downloads**: The **Download File** button is scoped strictly to generated code blocks, document blocks, and AI images. Casual text messages render only `Copy` and `Retry` in the footer. Clicking `Download File` on a code/document block exports **only that specific block** without conversational chat filler via [fileExporter.js](file:///d:/Pramiti/frontend/src/utils/fileExporter.js).
    - **7-Minute Auto-Purge Storage Rule**: Every generated Blob file URL and image memory item is registered with an automated 7-minute timer (`420,000 ms`). After 7 minutes, `URL.revokeObjectURL()` automatically evicts the item from memory to guarantee zero storage bloat and enforce storage constraints.
 
 8. **Updating This Mind Map**:
