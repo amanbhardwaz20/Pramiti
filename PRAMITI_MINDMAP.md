@@ -155,7 +155,9 @@ User Request
    - **Instant Deleted User Eviction**: `AuthContext.jsx` runs a **15-second background server check** + **window focus listener** (`supabase.auth.getUser()`). If an admin deletes a user, the open chat screen is instantly wiped to blank, `localStorage.clear()` purges all cached messages, and the user is redirected to `/login` immediately—even if they leave the tab open without clicking anything!
 
 5. **Single-Turn Message Regeneration & Database Row Replacement**:
-   - When a user clicks **Retry**, `useChatStream.js` (`regenerateResponse`) automatically deletes the previous `assistant` message row from Supabase DB `messages` table and updates the UI bubble in-place. Duplicate user/assistant rows are prohibited.
+   - When a user clicks **Retry**, `useChatStream.js` passes `isRetry: true` to `/api/chat/completion`.
+   - `chatController.js` bans inserting duplicate user prompt rows and automatically deletes the previous `assistant` message row from Supabase DB `messages` table before streaming the new response.
+   - Both Supabase DB and frontend UI maintain **exactly 1 user prompt + 1 assistant reply** per turn without duplicate rows or duplicate bubbles.
 
 6. **Client-Side Prompt Sanitization & Visual Send Disabling**:
    - All user prompts are automatically sanitized before sending (`replace(/[\s\0]+$/, '')`) to strip trailing spaces, newlines, and null characters (`\0`).

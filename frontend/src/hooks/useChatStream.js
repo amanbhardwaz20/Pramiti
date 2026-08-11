@@ -458,7 +458,8 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
         topP: activePersonaObj?.top_p,
         model: activeModel,
         tokenWindowLimit,
-        threadId: activeThreadId
+        threadId: activeThreadId,
+        isRetry: true
       };
 
       let response = await fetch(`${API_BASE_URL}/api/chat/completion`, {

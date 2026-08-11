@@ -29,7 +29,7 @@ export const CALL_TEXT_MODELS = [
  * Streams text chunks using Server-Sent Events (SSE)
  */
 export async function handleChatCompletion(req, res) {
-  const { prompt, messages, attachments, persona, tokenWindowLimit, model, threadId, systemPrompt, temperature, topP, top_p } = req.body || {};
+  const { prompt, messages, attachments, persona, tokenWindowLimit, model, threadId, systemPrompt, temperature, topP, top_p, isRetry } = req.body || {};
 
   if (!prompt && (!Array.isArray(messages) || messages.length === 0)) {
     return res.status(400).json({
@@ -105,10 +105,26 @@ export async function handleChatCompletion(req, res) {
         { onConflict: 'id' }
       );
 
-      if (prompt && prompt.trim()) {
-        await supabase.from('messages').insert([
-          { thread_id: validThreadId, role: 'user', content: prompt.trim() }
-        ]);
+      if (isRetry) {
+        // Retry execution: Delete previous assistant response row from Supabase DB
+        const { data: lastAsstMsgs } = await supabase
+          .from('messages')
+          .select('id')
+          .eq('thread_id', validThreadId)
+          .eq('role', 'assistant')
+          .order('created_at', { ascending: false })
+          .limit(1);
+
+        if (lastAsstMsgs && lastAsstMsgs.length > 0) {
+          await supabase.from('messages').delete().eq('id', lastAsstMsgs[0].id);
+        }
+      } else {
+        // Standard execution: Insert user prompt row
+        if (prompt && prompt.trim()) {
+          await supabase.from('messages').insert([
+            { thread_id: validThreadId, role: 'user', content: prompt.trim() }
+          ]);
+        }
       }
     } catch (saveErr) {
       console.warn('[ChatController] DB initial user prompt save notice:', saveErr.message);
