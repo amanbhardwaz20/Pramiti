@@ -3,6 +3,7 @@ import { generateChatTitle } from '../services/titleService.js';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 import { personas } from '../config/personas.js';
+import { GLOBAL_CORE_DIRECTIVE } from '../config/constants.js';
 
 dotenv.config();
 
@@ -59,14 +60,16 @@ export async function handleChatCompletion(req, res) {
     console.log(`[ChatController] Image attachment detected. Dispatching vision fallback loop starting with: ${targetModel}`);
   }
 
-  // Inject systemPrompt at index 0 of conversation payload
+  // Prepend GLOBAL_CORE_DIRECTIVE into root system prompt payload
   let conversationPayload = Array.isArray(messages) ? [...messages] : [];
-  if (personaConfig && personaConfig.systemPrompt) {
-    if (conversationPayload.length > 0 && conversationPayload[0].role === 'system') {
-      conversationPayload[0] = { role: 'system', content: personaConfig.systemPrompt };
-    } else {
-      conversationPayload.unshift({ role: 'system', content: personaConfig.systemPrompt });
-    }
+  const baseDirective = GLOBAL_CORE_DIRECTIVE.trim();
+  const personaPrompt = (personaConfig && personaConfig.systemPrompt) ? personaConfig.systemPrompt.trim() : '';
+  const combinedSystemPrompt = personaPrompt ? `${baseDirective}\n\n${personaPrompt}` : baseDirective;
+
+  if (conversationPayload.length > 0 && conversationPayload[0].role === 'system') {
+    conversationPayload[0] = { role: 'system', content: combinedSystemPrompt };
+  } else {
+    conversationPayload.unshift({ role: 'system', content: combinedSystemPrompt });
   }
 
   // Additional stream configuration options (temperature, top_p)
