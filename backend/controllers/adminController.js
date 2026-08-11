@@ -76,11 +76,33 @@ export async function getAdminTelemetry(req, res) {
       return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
     });
 
+    // Identify Super Admin user ID to exclude Super Admin prompts from Total Prompts count
+    const superAdminUser = usersList.find(u => u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin');
+    const superAdminId = superAdminUser?.id;
+
+    let realUserPrompts = 0;
+    if (superAdminId) {
+      const { data: nonAdminThreads } = await supabase.from('threads').select('id').neq('user_id', superAdminId);
+      if (nonAdminThreads && nonAdminThreads.length > 0) {
+        const threadIds = nonAdminThreads.map(t => t.id);
+        const { count: promptCount } = await supabase
+          .from('messages')
+          .select('*', { count: 'exact', head: true })
+          .eq('role', 'user')
+          .in('thread_id', threadIds);
+        realUserPrompts = typeof promptCount === 'number' ? promptCount : 0;
+      }
+    } else {
+      const { count: promptCount } = await supabase
+        .from('messages')
+        .select('*', { count: 'exact', head: true })
+        .eq('role', 'user');
+      realUserPrompts = typeof promptCount === 'number' ? promptCount : 0;
+    }
+
     const { count: threadCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
     const { count: messageCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
-    const { count: userPromptCount } = await supabase.from('messages').select('*', { count: 'exact', head: true }).eq('role', 'user');
 
-    const realUserPrompts = typeof userPromptCount === 'number' ? userPromptCount : (typeof messageCount === 'number' ? Math.ceil(messageCount / 2) : 0);
     const realTotalMessages = typeof messageCount === 'number' ? messageCount : 0;
     const realThreads = typeof threadCount === 'number' ? threadCount : 0;
 
