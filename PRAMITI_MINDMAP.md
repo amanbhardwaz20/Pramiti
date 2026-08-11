@@ -141,8 +141,8 @@ User Request
 > **CRITICAL DIRECTIVES FOR AGENTS & DEVELOPERS:**
 
 1. **Deprecated Model Prohibition**:
-   - NEVER use `gemini-2.0-flash`, `gemini-2.0-flash-001`, or `mixtral-8x7b-32768`. Google and Groq have retired these model identifiers.
-   - ALWAYS use `gemini-3.6-flash` for Gemini and `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` for Groq.
+   - NEVER use `gemini-2.0-flash`, `gemini-2.0-flash-001`, `gemini-1.5-pro`, or `mixtral-8x7b-32768`. Google and Groq have retired these model identifiers.
+   - ALWAYS use `gemini-3.6-flash` / `gemini-3.1-pro` for Gemini, and `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` for Groq across all UI model dropdown selectors and backend routers.
 
 2. **Role Alternation Enforcement**:
    - Never pass consecutive `user` or consecutive `assistant` messages to `ai.models.generateContentStream()`. Always run messages through `prepareMessages()`.

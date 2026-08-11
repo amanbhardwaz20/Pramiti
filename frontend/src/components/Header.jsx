@@ -102,14 +102,14 @@ export default function Header({
 
   const models = [
     { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Groq: Llama-3.3 70B', badgeLabel: 'Groq Llama-3.3', tag: 'Groq Llama-3.3' },
-    { id: 'google/gemini-2.0-flash-001', label: 'Gemini: Flash 2.0', badgeLabel: 'Gemini 2.0 Flash', tag: 'Gemini 2.0 Flash' },
-    { id: 'google/gemini-1.5-pro', label: 'Gemini 1.5 Pro (Multimodal)', badgeLabel: 'Gemini 1.5 Pro', tag: 'Google Gemini 1.5' },
+    { id: 'google/gemini-3.6-flash', label: 'Gemini: 3.6 Flash (Fast Multimodal)', badgeLabel: 'Gemini 3.6 Flash', tag: 'Gemini 3.6 Flash' },
+    { id: 'google/gemini-3.1-pro', label: 'Gemini: 3.1 Pro (Deep Reasoning)', badgeLabel: 'Gemini 3.1 Pro', tag: 'Gemini 3.1 Pro' },
     { id: 'openrouter/auto', label: 'OpenRouter: Auto Routing', badgeLabel: 'OpenRouter Auto', tag: 'OpenRouter Auto' },
-    { id: 'mistralai/mistral-7b-instruct:free', label: 'Mistral: 7B Free', badgeLabel: 'Mistral 7B Free', tag: 'Mistral 7B Free' }
+    { id: 'meta-llama/llama-3.1-8b-instant', label: 'Groq: Llama 3.1 8B (Lite)', badgeLabel: 'Llama 3.1 8B', tag: 'Llama 3.1 8B' }
   ];
 
   const currentPersona = personas.find(p => p.id === activePersona || (p.id.startsWith('general') && (activePersona || '').startsWith('general'))) || personas[0];
-  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-2.0-flash') && (activeModel || '').includes('gemini-2.0-flash')) || (m.id.includes('llama-3.3-70b') && (activeModel || '').includes('llama-3.3-70b'))) || models[0];
+  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini') && (activeModel || '').includes('gemini')) || (m.id.includes('llama') && (activeModel || '').includes('llama'))) || models[0];
   const PersonaIcon = currentPersona.icon;
 
   const displayBadgeText = currentModel.badgeLabel || currentModel.tag || currentModel.label;

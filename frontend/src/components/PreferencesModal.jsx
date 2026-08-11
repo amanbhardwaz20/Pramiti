@@ -154,8 +154,9 @@ export default function PreferencesModal({ onClose, onSave }) {
                   className="w-full p-3 rounded-xl bg-[var(--modal-input-bg,#f8fafc)] border border-[var(--modal-input-border,#e2e8f0)] text-[var(--modal-input-text,#0f172a)] text-xs sm:text-sm focus:border-[var(--primary-color)] outline-none transition-colors"
                 >
                   <option value="meta-llama/llama-3.3-70b-instruct">Groq: Llama 3.3 70B (Fast & High Intelligence)</option>
-                  <option value="google/gemini-2.0-flash-001">Gemini: Flash 2.0 (Ultra Fast)</option>
-                  <option value="mistralai/mistral-7b-instruct:free">Mistral: 7B Free</option>
+                  <option value="google/gemini-3.6-flash">Gemini: 3.6 Flash (Fast Multimodal)</option>
+                  <option value="google/gemini-3.1-pro">Gemini: 3.1 Pro (Deep Reasoning)</option>
+                  <option value="meta-llama/llama-3.1-8b-instant">Groq: Llama 3.1 8B (Lite)</option>
                 </select>
               </div>
 
