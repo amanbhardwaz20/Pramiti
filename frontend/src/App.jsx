@@ -57,28 +57,45 @@ export default function App() {
       setOauthError({ code, desc, raw: window.location.href });
     }
 
-    // 2. Initial Active Session Check
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    // 2. Initial Active Session Check (Server User Validation)
+    supabase.auth.getUser().then(({ data: { user: serverUser }, error: userErr }) => {
       if (!isMounted) return;
-      if (session?.user) {
-        const userRole = session.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
-        setUser({ ...session.user, role: userRole });
+      if (userErr || !serverUser) {
+        if (userErr) console.warn('[Auth Check] Server session validation notice:', userErr.message);
+        // User was deleted from Supabase Auth or token revoked -> sign out cleanly
+        supabase.auth.signOut().catch(() => {});
+        setUser(null);
+        setDemoUser(null);
+        setIsAuthenticated(false);
+        setLoading(false);
+      } else {
+        const userRole = serverUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+        setUser({ ...serverUser, role: userRole });
         setIsAuthenticated(true);
+        setLoading(false);
       }
-      setLoading(false);
     }).catch(err => {
       console.warn('Session check notice:', err);
       if (isMounted) setLoading(false);
     });
 
     // 3. Real-time Subscription for Auth State Changes (Handles Google OAuth Redirects)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!isMounted) return;
 
       if (session?.user) {
-        const userRole = session.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
-        setUser({ ...session.user, role: userRole });
-        setIsAuthenticated(true);
+        const { data: { user: verifiedUser }, error: verifyErr } = await supabase.auth.getUser();
+        if (verifyErr || !verifiedUser) {
+          console.warn('[Auth State] User account no longer exists in Supabase. Revoking session...');
+          await supabase.auth.signOut().catch(() => {});
+          setUser(null);
+          setDemoUser(null);
+          setIsAuthenticated(false);
+        } else {
+          const userRole = verifiedUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+          setUser({ ...verifiedUser, role: userRole });
+          setIsAuthenticated(true);
+        }
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
         setDemoUser(null);

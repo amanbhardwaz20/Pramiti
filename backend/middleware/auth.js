@@ -13,27 +13,53 @@ const supabase = createClient(supabaseUrl, supabaseServiceRoleKey || 'placeholde
  */
 export async function authenticateSupabaseUser(req, res, next) {
   const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+  const token = authHeader && authHeader.startsWith('Bearer ') && authHeader.split(' ')[1] !== 'undefined' && authHeader.split(' ')[1] !== 'null' ? authHeader.split(' ')[1] : null;
 
   if (token) {
+    // If local dev demo session, bypass JWT verification
+    if (token === 'demo-token' || token === 'demo') {
+      req.user = {
+        id: 'dev-tester-id-123',
+        email: 'dev.tester@pramiti.local',
+        role: 'user'
+      };
+      return next();
+    }
+
     try {
       const { data: { user }, error } = await supabase.auth.getUser(token);
-      if (!error && user) {
-        req.user = user;
-        return next();
+      if (error || !user) {
+        console.warn('[Auth Middleware] Invalid/deleted user token rejected:', error?.message || 'User not found in Supabase Auth');
+        return res.status(401).json({
+          success: false,
+          error: 'Unauthorized: Account has been deleted or session has expired.'
+        });
       }
+      req.user = user;
+      return next();
     } catch (err) {
-      console.warn('[Auth Middleware] JWT token verification notice:', err.message);
+      console.warn('[Auth Middleware] Token verification exception:', err.message);
+      return res.status(401).json({
+        success: false,
+        error: 'Unauthorized: Invalid authentication token.'
+      });
     }
   }
 
-  // Graceful fallback for demo sessions, development mode, or guest users
-  req.user = {
-    id: '00000000-0000-0000-0000-000000000000',
-    email: 'guest.demo@pramiti.local',
-    role: 'user'
-  };
-  return next();
+  // Handle unauthenticated requests: require explicit demo flag or reject with 401
+  if (req.body?.isDemo || req.query?.isDemo) {
+    req.user = {
+      id: 'dev-tester-id-123',
+      email: 'dev.tester@pramiti.local',
+      role: 'user'
+    };
+    return next();
+  }
+
+  return res.status(401).json({
+    success: false,
+    error: 'Unauthorized access: Missing authentication credentials.'
+  });
 }
 
 export default authenticateSupabaseUser;
