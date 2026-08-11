@@ -349,22 +349,25 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
                 </div>
               )}
 
-              {/* Virtualized Messages Scroll Container */}
-              <ChatContainer
-                messages={messages}
-                isStreaming={isStreaming}
-                user={user}
-                onRegenerate={handleRegenerate}
-              />
-
-              {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
-              {!isModalOpen && (
-                <InputDock
-                  onSend={sendMessage}
+              {/* Unified Parent Container */}
+              <div className="flex-1 w-full max-w-4xl mx-auto flex flex-col h-full px-4 relative overflow-hidden">
+                {/* Virtualized Messages Scroll Container */}
+                <ChatContainer
+                  messages={messages}
                   isStreaming={isStreaming}
-                  onStop={stopStreaming}
+                  user={user}
+                  onRegenerate={handleRegenerate}
                 />
-              )}
+
+                {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
+                {!isModalOpen && (
+                  <InputDock
+                    onSend={sendMessage}
+                    isStreaming={isStreaming}
+                    onStop={stopStreaming}
+                  />
+                )}
+              </div>
             </>
           )}
         </div>

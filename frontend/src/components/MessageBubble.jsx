@@ -43,113 +43,111 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
   return (
     <div className="w-full">
       {isAssistant ? (
-        <div className="w-full flex items-start gap-4 justify-start my-2">
+        <div className="w-full flex items-start gap-3 justify-start">
           {/* Assistant AI Avatar */}
           <img
             src="/pramiti-logo.png"
             alt="Pramiti AI"
-            className="w-8 h-8 rounded-xl object-cover shadow-md border border-[var(--border-color)] flex-shrink-0 mt-0.5"
+            className="w-8 h-8 rounded-lg object-cover shadow-md border border-[var(--border-color)] flex-shrink-0 mt-0.5"
           />
 
           {/* Assistant Content Block */}
-          <div className="flex-1 min-w-0">
-            <div className="bg-[var(--bg-card)] border border-[var(--border-color)] text-gray-100 rounded-2xl p-4 text-sm leading-relaxed shadow-sm rounded-tl-none">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  strong: ({ node, ...props }) => (
-                    <strong className="font-semibold text-[var(--badge-text)]" {...props} />
-                  ),
-                  p: ({ node, ...props }) => (
-                    <p className="mb-2 last:mb-0 leading-relaxed text-gray-100" {...props} />
-                  ),
-                  ul: ({ node, ...props }) => (
-                    <ul className="list-disc list-inside space-y-1 my-2 text-gray-200" {...props} />
-                  ),
-                  ol: ({ node, ...props }) => (
-                    <ol className="list-decimal list-inside space-y-1 my-2 text-gray-200" {...props} />
-                  ),
-                  table: ({ node, ...props }) => (
-                    <div className="overflow-x-auto my-3 rounded-xl border border-[var(--border-color)]">
-                      <table className="w-full text-xs text-left text-gray-200" {...props} />
-                    </div>
-                  ),
-                  th: ({ node, ...props }) => (
-                    <th className="bg-[var(--secondary-bg)] px-3 py-2 border-b border-[var(--border-color)] font-semibold text-white" {...props} />
-                  ),
-                  td: ({ node, ...props }) => (
-                    <td className="px-3 py-2 border-b border-[var(--border-color)]" {...props} />
-                  ),
-                  code({ node, inline, className, children, ...props }) {
-                    const match = /language-(\w+)/.exec(className || '');
-                    const lang = match ? match[1] : '';
-                    const rawCode = String(children).replace(/\n$/, '');
-                    const codeId = `code-${Math.random()}`;
+          <div className="max-w-[85%] bg-[var(--bg-card)] border border-[var(--border-color)] text-gray-100 rounded-2xl p-4 text-sm leading-relaxed shadow-sm rounded-tl-none">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                strong: ({ node, ...props }) => (
+                  <strong className="font-semibold text-[var(--badge-text)]" {...props} />
+                ),
+                p: ({ node, ...props }) => (
+                  <p className="mb-2 last:mb-0 leading-relaxed text-gray-100" {...props} />
+                ),
+                ul: ({ node, ...props }) => (
+                  <ul className="list-disc list-inside space-y-1 my-2 text-gray-200" {...props} />
+                ),
+                ol: ({ node, ...props }) => (
+                  <ol className="list-decimal list-inside space-y-1 my-2 text-gray-200" {...props} />
+                ),
+                table: ({ node, ...props }) => (
+                  <div className="overflow-x-auto my-3 rounded-xl border border-[var(--border-color)]">
+                    <table className="w-full text-xs text-left text-gray-200" {...props} />
+                  </div>
+                ),
+                th: ({ node, ...props }) => (
+                  <th className="bg-[var(--secondary-bg)] px-3 py-2 border-b border-[var(--border-color)] font-semibold text-white" {...props} />
+                ),
+                td: ({ node, ...props }) => (
+                  <td className="px-3 py-2 border-b border-[var(--border-color)]" {...props} />
+                ),
+                code({ node, inline, className, children, ...props }) {
+                  const match = /language-(\w+)/.exec(className || '');
+                  const lang = match ? match[1] : '';
+                  const rawCode = String(children).replace(/\n$/, '');
+                  const codeId = `code-${Math.random()}`;
 
-                    if (inline) {
-                      return (
-                        <code
-                          className="bg-[var(--badge-bg)] text-[var(--badge-text)] px-1.5 py-0.5 rounded font-mono text-xs font-semibold"
-                          {...props}
-                        >
-                          {children}
-                        </code>
-                      );
-                    }
-
+                  if (inline) {
                     return (
-                      <div className="my-3 rounded-xl bg-[#090D16] border border-[var(--border-color)] overflow-hidden shadow-xl text-white">
-                        {/* Code Header Bar */}
-                        <div className="bg-[#111827] border-b border-gray-800 px-4 py-2 flex justify-between items-center text-xs font-mono text-gray-200">
-                          <span className="text-[var(--badge-text)] font-semibold uppercase text-[11px]">
-                            {lang || 'code'}
-                          </span>
-
-                          <div className="flex items-center gap-2">
-                            {/* Preview Sandbox Trigger */}
-                            {isPreviewable(lang) && (
-                              <button
-                                onClick={() => setPreviewData({ code: rawCode, language: lang })}
-                                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--primary-color)]/30 hover:bg-[var(--primary-color)]/60 text-white transition-colors text-[11px] font-sans font-medium cursor-pointer"
-                                title="Run Live Code Sandbox Preview"
-                              >
-                                <Play className="w-3 h-3 text-emerald-400" />
-                                <span>Preview</span>
-                              </button>
-                            )}
-
-                            <button
-                              onClick={() => handleCopyCode(rawCode, codeId)}
-                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white transition-colors text-[11px] font-sans cursor-pointer"
-                              title="Copy code snippet"
-                            >
-                              {copiedCodeId === codeId ? (
-                                <>
-                                  <Check className="w-3 h-3 text-emerald-400" />
-                                  <span className="text-emerald-400">Copied!</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="w-3 h-3" />
-                                  <span>Copy</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Code Container */}
-                        <pre className="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-gray-100 leading-relaxed bg-[#0B0F17]">
-                          <code>{rawCode}</code>
-                        </pre>
-                      </div>
+                      <code
+                        className="bg-[var(--badge-bg)] text-[var(--badge-text)] px-1.5 py-0.5 rounded font-mono text-xs font-semibold"
+                        {...props}
+                      >
+                        {children}
+                      </code>
                     );
                   }
-                }}
-              >
-                {message.content}
-              </ReactMarkdown>
-            </div>
+
+                  return (
+                    <div className="my-3 rounded-xl bg-[#090D16] border border-[var(--border-color)] overflow-hidden shadow-xl text-white">
+                      {/* Code Header Bar */}
+                      <div className="bg-[#111827] border-b border-gray-800 px-4 py-2 flex justify-between items-center text-xs font-mono text-gray-200">
+                        <span className="text-[var(--badge-text)] font-semibold uppercase text-[11px]">
+                          {lang || 'code'}
+                        </span>
+
+                        <div className="flex items-center gap-2">
+                          {/* Preview Sandbox Trigger */}
+                          {isPreviewable(lang) && (
+                            <button
+                              onClick={() => setPreviewData({ code: rawCode, language: lang })}
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--primary-color)]/30 hover:bg-[var(--primary-color)]/60 text-white transition-colors text-[11px] font-sans font-medium cursor-pointer"
+                              title="Run Live Code Sandbox Preview"
+                            >
+                              <Play className="w-3 h-3 text-emerald-400" />
+                              <span>Preview</span>
+                            </button>
+                          )}
+
+                          <button
+                            onClick={() => handleCopyCode(rawCode, codeId)}
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white transition-colors text-[11px] font-sans cursor-pointer"
+                            title="Copy code snippet"
+                          >
+                            {copiedCodeId === codeId ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-400" />
+                                <span className="text-emerald-400">Copied!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Code Container */}
+                      <pre className="p-4 overflow-x-auto text-xs sm:text-sm font-mono text-gray-100 leading-relaxed bg-[#0B0F17]">
+                        <code>{rawCode}</code>
+                      </pre>
+                    </div>
+                  );
+                }
+              }}
+            >
+              {message.content}
+            </ReactMarkdown>
 
             {/* Response Footer Actions */}
             <div className="flex items-center gap-2 mt-2 px-1 text-xs text-gray-400">
@@ -177,8 +175,8 @@ export default function MessageBubble({ message, isStreaming, user, onRegenerate
         </div>
       ) : (
         /* User Message Bubble */
-        <div className="w-full flex items-center gap-3 justify-end my-2">
-          <div className="max-w-[80%] bg-[var(--primary)] text-[var(--primary-text)] font-semibold p-4 rounded-2xl shadow-sm rounded-tr-none text-sm leading-relaxed">
+        <div className="w-full flex items-center gap-3 justify-end">
+          <div className="max-w-[75%] bg-[var(--primary)] text-[var(--primary-text)] font-semibold p-3.5 px-5 rounded-2xl shadow-sm rounded-tr-none text-sm leading-relaxed">
             {/* Direct Single Image Attachment Object Rendering */}
             {message.attachment && (
               <div className="my-2 overflow-hidden rounded-lg border border-black/20 max-w-[220px] shadow-md">
