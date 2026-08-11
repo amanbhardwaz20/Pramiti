@@ -31,8 +31,9 @@ export const signOut = async () => {
     console.warn('Sign out warning:', e);
   } finally {
     try {
-      localStorage.clear();
-      sessionStorage.clear();
+      localStorage.removeItem('pramiti_active_user_id');
+      localStorage.removeItem('pramiti_token_limit');
+      localStorage.removeItem('pramiti_custom_system_prompt');
     } catch (_) {}
     window.location.href = '/login';
   }

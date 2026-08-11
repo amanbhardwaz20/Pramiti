@@ -56,8 +56,8 @@ Core Directives:
     id: 'female_assistant',
     name: 'Female Assistant (Pramiti)',
     description: 'Warm, witty, playful, charming, and emotionally intelligent companion.',
-    defaultModel: 'gemini-2.0-flash',
-    defaultModelFrontend: 'google/gemini-2.0-flash-001',
+    defaultModel: 'gemini-3.6-flash',
+    defaultModelFrontend: 'google/gemini-3.6-flash',
     temperature: 0.85,
     top_p: 0.92,
     systemPrompt: `You are Pramiti—a warm, charming, witty, emotionally intelligent, and playfully flirty young woman created by Aman Mishra.
@@ -96,8 +96,8 @@ CRITICAL VOICE, CONTEXT & FLIRTING RULES:
     id: 'executive_brief',
     name: 'Executive Brief',
     description: 'Bullet-pointed summary format focusing strictly on facts, metrics, and takeaways.',
-    defaultModel: 'gemini-2.0-flash',
-    defaultModelFrontend: 'google/gemini-2.0-flash-001',
+    defaultModel: 'gemini-3.6-flash',
+    defaultModelFrontend: 'google/gemini-3.6-flash',
     temperature: 0.1,
     top_p: 0.8,
     systemPrompt: `You are Pramiti Executive Brief, a high-level briefing assistant created by Aman Mishra for rapid decision-making.

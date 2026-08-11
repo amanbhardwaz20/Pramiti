@@ -1,0 +1,158 @@
+# Pramiti AI - Master System Mind Map & Technical Architecture
+
+This document serves as the authoritative, single-source-of-truth reference for the **Pramiti AI** workspace. Any agent or developer working on Pramiti must read this document first before inspecting individual source files or attempting root cause diagnosis.
+
+---
+
+## 1. Visual Mind Map
+
+```mermaid
+mindmap
+  root((Pramiti AI Engine))
+    Architecture
+      Frontend [Vite + React]
+        UI Components
+          AdminConsole
+          Header & Sidebar
+          PreferencesModal
+        Hooks & State
+          useChatStream SSE Hook
+          localStorage Cache
+        Utils & Formatters
+          fileExtractor
+      Backend [Express.js Node Engine]
+        Routes
+          /api/chat/completion SSE
+          /api/chat/auto-title
+          /api/admin
+        Middleware
+          auth.js Supabase JWT
+          adminOnly.js Role Check
+          rateLimiter.js
+        Services & Logic
+          aiRouter.js Multi-Provider Engine
+          tokenCompressor.js Window Manager
+          titleService.js Context Summarizer
+      Database & Auth [Supabase]
+        Tables
+          threads (id, user_id, title)
+          messages (thread_id, role, content)
+        Auth
+          JWT Session Rotation
+          Service Role Bypass for Controller
+    AI Routing Hierarchy
+      Primary Provider
+        Google Gemini (gemini-3.6-flash)
+      Fallback Provider 1
+        Groq (llama-3.3-70b-versatile / llama-3.1-8b-instant)
+      Fallback Provider 2
+        OpenRouter (openrouter/free)
+    Data Normalization & Rules
+      Message History
+        Filter out system errors (⚠️)
+        Normalize model -> assistant
+        Enforce strict user/assistant alternation
+      System Guardrails
+        Base Confidentiality Directives
+        Pramiti Engine Identity Masking
+    Personas
+      Female Assistant (Pramiti)
+        WhatsApp DM Hinglish, Flirty & Playful
+      General Assistant
+        Objective Multilingual
+      Coding Specialist
+        Principal Engineer Architecture
+      Executive Brief
+        Fact-dense Bullet Points
+```
+
+---
+
+## 2. Component Directory & File Index
+
+| Path | Primary Responsibility | Key Export / Logic |
+| :--- | :--- | :--- |
+| `backend/services/aiRouter.js` | Multi-provider streaming AI router | `streamChatCompletion()`, `streamGemini()`, `streamGroq()`, `streamOpenRouter()`, `prepareMessages()` |
+| `backend/controllers/chatController.js` | SSE completion handler & DB persistence | `handleChatCompletion()`, `handleAutoTitle()` |
+| `backend/config/personas.js` | Backend persona prompts & model configs | `personas` object (`female_assistant`, `general_assistant`, etc.) |
+| `backend/services/titleService.js` | Dynamic chat thread title generator | `generateChatTitle()` |
+| `backend/services/tokenCompressor.js` | Context compression & attachment trimmer | `compressAttachmentsAndContext()` |
+| `backend/middleware/auth.js` | Supabase bearer token verification | `requireAuth` middleware |
+| `frontend/src/hooks/useChatStream.js` | React SSE streaming hook & state manager | `useChatStream()` hook |
+| `frontend/src/config/personas.js` | Frontend persona definitions & defaults | Client persona configuration |
+| `frontend/src/components/admin/AdminConsole.jsx` | System inspection & admin metrics | Admin management UI |
+
+---
+
+## 3. Core AI Engine & Multi-Provider Failover
+
+### Routing Hierarchy
+```
+User Request
+    │
+    ▼
+[aiRouter.js] prepareMessages() (Filter errors ⚠️, normalize roles, enforce alternation)
+    │
+    ├─► Primary (Vision/Text): Google Gemini (gemini-3.6-flash) [Timeout: 15,000ms]
+    │      │ (If 404 / rate-limit / timeout)
+    │      ▼
+    ├─► Fallback 1: Groq API (llama-3.3-70b-versatile / llama-3.1-8b-instant) [Timeout: 10,000ms]
+    │      │ (If failover / timeout)
+    │      ▼
+    └─► Fallback 2: OpenRouter API (openrouter/free) [Timeout: 12,000ms]
+```
+
+### Critical API Rules & Sanitization (`prepareMessages`)
+1. **Error Filtering**: All error messages containing `⚠️` or `provider endpoints failed` are automatically stripped from history before building payload arrays.
+2. **Role Normalization**: Roles are mapped to standard `user` and `assistant`.
+3. **Strict Role Alternation**: Google GenAI strictly rejects consecutive messages with the same role. `prepareMessages()` automatically merges adjacent same-role messages so the structure is always `user` $\rightarrow$ `assistant` $\rightarrow$ `user` $\rightarrow$ `assistant`.
+4. **Sliding Token Window**: Truncates conversation context to `tokenWindowLimit` (default: 6 messages).
+
+---
+
+## 4. Database & Message Persistence Model
+
+- **Database**: Supabase PostgreSQL (`threads` & `messages` tables).
+- **Persistence Owner**: **Backend (`chatController.js`) ONLY**.
+  - `chatController.js` saves the user message to Supabase *before* streaming.
+  - `chatController.js` saves the assistant response to Supabase *after* streaming completes.
+- **Frontend Storage**: `useChatStream.js` manages local state and caches messages in `localStorage` (`pramiti_msgs_<thread_id>`) for immediate UI response. Client-side DB insertions are omitted to prevent duplicate database rows.
+
+---
+
+## 5. Personas System
+
+1. **`female_assistant` (Pramiti AI)**:
+   - Default model: `gemini-3.6-flash` (`google/gemini-3.6-flash`).
+   - Tone: Warm, charming, witty, playfully flirty young woman texting in casual Hinglish (WhatsApp/Insta DM style).
+   - Rules: ALWAYS female grammar for self (`karungi`, `sunungi`), short punchy replies (1-3 sentences max), zero AI disclaimers.
+2. **`general_assistant`**:
+   - Default model: `groq/llama-3.3-70b`. Objective, clear everyday assistant.
+3. **`coding_specialist`**:
+   - Default model: `groq/llama-3.3-70b`. Software architect & principal engineer.
+4. **`executive_brief`**:
+   - Default model: `gemini-3.6-flash`. Concise, bulleted executive summaries.
+
+---
+
+## 6. Maintenance & Troubleshooting Playbook
+
+> [!CAUTION]
+> **CRITICAL DIRECTIVES FOR AGENTS & DEVELOPERS:**
+
+1. **Deprecated Model Prohibition**:
+   - NEVER use `gemini-2.0-flash`, `gemini-2.0-flash-001`, or `mixtral-8x7b-32768`. Google and Groq have retired these model identifiers.
+   - ALWAYS use `gemini-3.6-flash` for Gemini and `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` for Groq.
+
+2. **Role Alternation Enforcement**:
+   - Never pass consecutive `user` or consecutive `assistant` messages to `ai.models.generateContentStream()`. Always run messages through `prepareMessages()`.
+
+3. **Dual Persistence Ban**:
+   - Do NOT add database `INSERT` statements into `useChatStream.js` for user/assistant messages. `chatController.js` already persists both.
+
+4. **Session Token Storage Protection & Instant Deleted User Eviction**:
+   - NEVER call `localStorage.clear()` indiscriminately for valid active users during session checks. Doing so wipes Supabase's `pramiti-auth-token`.
+   - **Instant Deleted User Eviction**: `AuthContext.jsx` runs a **15-second background server check** + **window focus listener** (`supabase.auth.getUser()`). If an admin deletes a user, the open chat screen is instantly wiped to blank, `localStorage.clear()` purges all cached messages, and the user is redirected to `/login` immediately—even if they leave the tab open without clicking anything!
+
+5. **Updating This Mind Map**:
+   - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.

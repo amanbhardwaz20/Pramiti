@@ -11,8 +11,9 @@ export const logout = async () => {
     console.warn('[AuthContext] SignOut notice:', err?.message || err);
   } finally {
     try {
-      localStorage.clear();
-      sessionStorage.clear();
+      localStorage.removeItem('pramiti_active_user_id');
+      localStorage.removeItem('pramiti_token_limit');
+      localStorage.removeItem('pramiti_custom_system_prompt');
     } catch (_) {}
     window.location.href = '/login';
   }
@@ -48,6 +49,26 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let isMounted = true;
 
+    // Fast active server user validation function
+    const validateServerSession = async () => {
+      if (!isMounted) return;
+      try {
+        const { data: { session: currentSession } } = await supabase.auth.getSession();
+        if (!currentSession) {
+          if (isAuthenticated) await logout();
+          return;
+        }
+
+        const { data: { user: verifiedUser }, error } = await supabase.auth.getUser();
+        if (error || !verifiedUser) {
+          console.warn('[AuthContext] Deleted/revoked user account detected during active session check. Evicting immediately...');
+          await logout();
+        }
+      } catch (err) {
+        console.warn('[AuthContext] Session validation check notice:', err);
+      }
+    };
+
     // Check initial session
     supabase.auth.getSession().then(({ data: { session: initialSession }, error }) => {
       if (!isMounted) return;
@@ -65,6 +86,13 @@ export function AuthProvider({ children }) {
     }).catch(() => {
       if (isMounted) setLoading(false);
     });
+
+    // 15-Second Background Health Poller for instant deleted user eviction
+    const pollInterval = setInterval(validateServerSession, 15000);
+
+    // Instant validation on window focus (when user switches back to tab or clicks window)
+    const handleWindowFocus = () => validateServerSession();
+    window.addEventListener('focus', handleWindowFocus);
 
     // Real-time Auth State Listener for background token rotation
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, currentSession) => {
@@ -89,6 +117,8 @@ export function AuthProvider({ children }) {
 
     return () => {
       isMounted = false;
+      clearInterval(pollInterval);
+      window.removeEventListener('focus', handleWindowFocus);
       subscription?.unsubscribe();
     };
   }, []);

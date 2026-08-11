@@ -43,6 +43,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   const [userList, setUserList] = useState([]);
   const [deleteModalUser, setDeleteModalUser] = useState(null);
   const [inspectorLogs, setInspectorLogs] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(false);
 
   const [healthStatus, setHealthStatus] = useState([
     { provider: 'Supabase Database & Auth', status: 'Operational', latencyMs: 45, apiKeyStatus: 'Active & Verified' },
@@ -68,13 +69,23 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       .channel('admin-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'threads' }, fetchTelemetry)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, fetchTelemetry)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, fetchTelemetry)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+        fetchTelemetry();
+        fetchUsers();
+      })
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
   }, []);
+
+  // Re-fetch users whenever user tab becomes active
+  useEffect(() => {
+    if (activeTab === 'users') {
+      fetchUsers();
+    }
+  }, [activeTab]);
 
   const [activeSessions, setActiveSessions] = useState([]);
 
@@ -88,6 +99,43 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       };
     } catch (e) {
       return { 'Content-Type': 'application/json' };
+    }
+  };
+
+  const fetchUsers = async () => {
+    setUsersLoading(true);
+    try {
+      const authHeaders = await getAuthHeaders();
+      // Primary: hit dedicated /api/admin/users endpoint (uses service role key)
+      const res = await fetch(`${API_BASE_URL}/api/admin/users`, { headers: authHeaders });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.users && Array.isArray(data.users) && data.users.length > 0) {
+          setUserList(data.users);
+          return;
+        }
+      }
+      // Fallback: query profiles table directly via Supabase client
+      const { data: profiles, error } = await supabase
+        .from('profiles')
+        .select('id, email, full_name, avatar_url, role, created_at, updated_at')
+        .order('created_at', { ascending: false });
+      if (!error && profiles && profiles.length > 0) {
+        const mapped = profiles.map(u => ({
+          id: u.id,
+          email: u.email || '',
+          fullName: u.full_name || (u.email ? u.email.split('@')[0] : 'Platform User'),
+          avatarUrl: u.avatar_url || null,
+          role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.role || 'user'),
+          createdAt: u.created_at || new Date().toISOString(),
+          lastSignInAt: u.updated_at || u.created_at || new Date().toISOString()
+        }));
+        setUserList(mapped);
+      }
+    } catch (e) {
+      console.warn('[Admin Console] fetchUsers warning:', e.message);
+    } finally {
+      setUsersLoading(false);
     }
   };
 
@@ -123,21 +171,28 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       if (backendMetrics) {
         setMetrics(backendMetrics);
       } else {
+        // Direct Supabase fallback for metrics
         const { count: pCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
         const { count: uPromptCount } = await supabase.from('messages').select('*', { count: 'exact', head: true }).eq('role', 'user');
         const { count: tCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
 
-        setMetrics({
-          totalUsers: typeof pCount === 'number' && pCount > 0 ? pCount : (fetchedUsers.length || 1),
-          totalPromptRequests: typeof uPromptCount === 'number' ? uPromptCount : 0,
-          activeThreads: typeof tCount === 'number' && tCount > 0 ? tCount : (fetchedSessions.length || 0),
-          totalMessages: typeof uPromptCount === 'number' ? uPromptCount * 2 : 0,
+        setMetrics(prev => ({
+          ...prev,
+          totalUsers: typeof pCount === 'number' ? pCount : (fetchedUsers.length || prev.totalUsers),
+          totalPromptRequests: typeof uPromptCount === 'number' ? uPromptCount : prev.totalPromptRequests,
+          activeThreads: typeof tCount === 'number' ? tCount : (fetchedSessions.length || prev.activeThreads),
+          totalMessages: typeof uPromptCount === 'number' ? uPromptCount * 2 : prev.totalMessages,
           activeModelRoute: 'Groq: Llama 3.3 70B',
           servicesOperational: 3,
           routerHealth: '100% Operational',
           dataRetentionPolicy: '7-Day Auto Purge Active',
           lastPurge: 'Active (Daily)'
-        });
+        }));
+      }
+
+      // Always also refresh users list so metrics.totalUsers stays in sync
+      if (fetchedUsers.length === 0) {
+        fetchUsers();
       }
     } catch (e) {
       console.warn('[Admin Console] Live telemetry warning:', e.message);
@@ -327,6 +382,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
             type="button"
             onClick={() => {
               fetchTelemetry();
+              if (activeTab === 'users') fetchUsers();
               showToast('Telemetry & Metrics Refreshed!');
             }}
             className="p-2.5 rounded-xl bg-[var(--secondary-bg)] hover:bg-gray-800 border border-[var(--border-color)] text-[var(--secondary-text)] hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold min-h-[44px]"
@@ -531,116 +587,143 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-color)]">
-                {[...userList].sort((a, b) => {
-                  const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
-                  const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
+                {usersLoading ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-10 text-center">
+                      <div className="flex flex-col items-center gap-3 text-gray-400">
+                        <RefreshCw className="w-6 h-6 animate-spin text-gray-500" />
+                        <span className="text-xs font-semibold">Loading users from Supabase...</span>
+                      </div>
+                    </td>
+                  </tr>
+                ) : userList.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-10 text-center">
+                      <div className="flex flex-col items-center gap-3 text-gray-400">
+                        <Users className="w-8 h-8 text-gray-600" />
+                        <span className="text-xs font-semibold">No users found</span>
+                        <button
+                          type="button"
+                          onClick={fetchUsers}
+                          className="mt-1 px-4 py-2 rounded-xl bg-[var(--secondary-bg)] border border-[var(--border-color)] text-[var(--secondary-text)] text-xs font-semibold hover:bg-gray-800 transition-colors cursor-pointer flex items-center gap-1.5"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          Retry
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  [...userList].sort((a, b) => {
+                    const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
+                    const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
 
-                  if (isSuperA && !isSuperB) return -1;
-                  if (isSuperB && !isSuperA) return 1;
+                    if (isSuperA && !isSuperB) return -1;
+                    if (isSuperB && !isSuperA) return 1;
 
-                  return new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0);
-                }).map(u => {
-                  const isSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
-                  const isAdmin = u.role === 'admin' || u.role === 'Admin';
-                  const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : (u.name ? u.name.split(' ').map(n => n[0]).join('').toUpperCase() : 'AM');
+                    return new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0);
+                  }).map(u => {
+                    const isSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
+                    const isAdmin = u.role === 'admin' || u.role === 'Admin';
+                    const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : (u.name ? u.name.split(' ').map(n => n[0]).join('').toUpperCase() : '?');
 
-                  return (
-                    <tr key={u.id} className="hover:bg-[var(--bg-card)] transition-colors">
-                      <td className="py-3 px-4 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center font-bold text-xs shrink-0">
-                          {u.avatarUrl || u.avatar ? (
-                            <img src={u.avatarUrl || u.avatar} alt={u.fullName || u.name} className="w-full h-full rounded-full object-cover" />
+                    return (
+                      <tr key={u.id} className="hover:bg-[var(--bg-card)] transition-colors">
+                        <td className="py-3 px-4 flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                            {u.avatarUrl || u.avatar ? (
+                              <img src={u.avatarUrl || u.avatar} alt={u.fullName || u.name} className="w-full h-full rounded-full object-cover" />
+                            ) : (
+                              initials
+                            )}
+                          </div>
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-semibold text-white truncate">{u.fullName || u.name || u.email?.split('@')[0] || 'Unknown User'}</span>
+                            <span className="text-xs text-gray-400 truncate">{u.email || '—'}</span>
+                          </div>
+                        </td>
+
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          {isSuperAdmin ? (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)] font-bold text-[10px] border border-[var(--badge-border)] shadow-sm">
+                              <Lock className="w-3 h-3 text-[var(--badge-text)]" />
+                              🔒 Protected Super Admin
+                            </span>
+                          ) : isAdmin ? (
+                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40">
+                              <Shield className="w-3 h-3 text-emerald-400" />
+                              Admin
+                            </span>
                           ) : (
-                            initials
+                            <span className="px-2.5 py-1 rounded-full bg-[var(--secondary-bg)] text-[var(--secondary-text)] text-[10px] border border-[var(--border-color)] font-medium">
+                              User
+                            </span>
                           )}
-                        </div>
-                        <div className="flex flex-col min-w-0">
-                          <span className="font-semibold text-white truncate">{u.fullName || u.name || 'Aman Mishra'}</span>
-                          <span className="text-xs text-gray-400 truncate">{u.email || 'amankumarmishra341@gmail.com'}</span>
-                        </div>
-                      </td>
+                        </td>
 
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        {isSuperAdmin ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)] font-bold text-[10px] border border-[var(--badge-border)] shadow-sm">
-                            <Lock className="w-3 h-3 text-[var(--badge-text)]" />
-                            🔒 Protected Super Admin
-                          </span>
-                        ) : isAdmin ? (
-                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40">
-                            <Shield className="w-3 h-3 text-emerald-400" />
-                            Admin
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-1 rounded-full bg-[var(--secondary-bg)] text-[var(--secondary-text)] text-[10px] border border-[var(--border-color)] font-medium">
-                            User
-                          </span>
-                        )}
-                      </td>
+                        <td className="px-4 py-3.5 text-xs text-gray-300 font-mono whitespace-nowrap">
+                          {u.createdAt || u.created_at
+                            ? new Date(u.createdAt || u.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                            : '—'}
+                        </td>
 
-                      <td className="px-4 py-3.5 text-xs text-gray-300 font-mono whitespace-nowrap">
-                        {u.createdAt || u.created_at ? new Date(u.createdAt || u.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Aug 10, 2026'}
-                      </td>
+                        <td className="px-4 py-3.5 text-xs text-gray-300 font-mono whitespace-nowrap">
+                          {u.lastSignInAt === 'Just now' ? (
+                            <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              <span>Active</span>
+                            </span>
+                          ) : u.lastSignInAt || u.last_sign_in_at ? (
+                            new Date(u.lastSignInAt || u.last_sign_in_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                          ) : (
+                            '—'
+                          )}
+                        </td>
 
-                      <td className="px-4 py-3.5 text-xs text-gray-300 font-mono whitespace-nowrap">
-                        {u.lastSignInAt === 'Just now' ? (
-                          <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>Active</span>
-                          </span>
-                        ) : u.lastSignInAt || u.last_sign_in_at ? (
-                          new Date(u.lastSignInAt || u.last_sign_in_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-                        ) : (
-                          <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>Active</span>
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                        {isSuperAdmin ? (
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              disabled
-                              className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] text-gray-500 border border-[var(--border-color)] text-xs font-semibold opacity-50 cursor-not-allowed"
-                            >
-                              Immutable
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyUserId(u.id)}
-                              className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--secondary-text)] border border-[var(--border-color)] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 min-h-[36px]"
-                            >
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>{copiedId ? 'Copied!' : 'Copy ID'}</span>
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateRole(u, isAdmin ? 'user' : 'admin')}
-                              className="px-3 py-1.5 rounded-lg bg-[var(--badge-bg)] hover:bg-gray-800 text-[var(--badge-text)] border border-[var(--badge-border)] text-xs font-semibold transition-colors cursor-pointer min-h-[36px]"
-                            >
-                              {isAdmin ? 'Demote to User' : 'Promote to Admin'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteModalUser(u)}
-                              className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold transition-colors cursor-pointer min-h-[36px] flex items-center gap-1"
-                              title="Delete User Account"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>Delete User</span>
-                            </button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
+                        <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                          {isSuperAdmin ? (
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                disabled
+                                className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] text-gray-500 border border-[var(--border-color)] text-xs font-semibold opacity-50 cursor-not-allowed"
+                              >
+                                Immutable
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyUserId(u.id)}
+                                className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--secondary-text)] border border-[var(--border-color)] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 min-h-[36px]"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>{copiedId ? 'Copied!' : 'Copy ID'}</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateRole(u, isAdmin ? 'user' : 'admin')}
+                                className="px-3 py-1.5 rounded-lg bg-[var(--badge-bg)] hover:bg-gray-800 text-[var(--badge-text)] border border-[var(--badge-border)] text-xs font-semibold transition-colors cursor-pointer min-h-[36px]"
+                              >
+                                {isAdmin ? 'Demote to User' : 'Promote to Admin'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteModalUser(u)}
+                                className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold transition-colors cursor-pointer min-h-[36px] flex items-center gap-1"
+                                title="Delete User Account"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Delete User</span>
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>

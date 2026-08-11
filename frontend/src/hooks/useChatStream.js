@@ -5,7 +5,7 @@ import { personas } from '../config/personas';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export function useChatStream({ activeThreadId, user, activePersona = 'female_assistant', activeModel = 'google/gemini-2.0-flash-001', onAutoTitle, isInspectionMode = false }) {
+export function useChatStream({ activeThreadId, user, activePersona = 'female_assistant', activeModel = 'google/gemini-3.6-flash', onAutoTitle, isInspectionMode = false }) {
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState(null);
@@ -132,7 +132,9 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
       content: promptText || formattedPrompt,
       attachments: rawAttachments.length > 0 ? rawAttachments : imagePayloads
     };
-    const updatedMessages = [...messages, userMsg];
+    // Filter out previous error messages from active history
+    const cleanHistory = messages.filter(m => m.content && !m.content.startsWith('⚠️') && !m.content.includes('provider endpoints failed'));
+    const updatedMessages = [...cleanHistory, userMsg];
 
     setMessages(updatedMessages);
     setIsStreaming(true);
@@ -160,6 +162,15 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
       // Fetch active session token for Bearer authentication
       let { data: { session } } = await supabase.auth.getSession();
       let token = session?.access_token;
+
+      // Pre-flight session refresh fallback if memory session token is missing
+      if (!token) {
+        console.warn('[useChatStream] Session token missing in memory. Attempting explicit session refresh...');
+        const { data: refreshData, error: refreshErr } = await supabase.auth.refreshSession();
+        if (!refreshErr && refreshData?.session?.access_token) {
+          token = refreshData.session.access_token;
+        }
+      }
 
       if (!token) {
         throw new Error('Authentication required: Please log in to start chatting.');
@@ -201,8 +212,6 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
           try {
             await supabase.auth.signOut();
           } catch (_) {}
-          localStorage.clear();
-          sessionStorage.clear();
           window.location.href = '/login';
           return;
         }
@@ -223,8 +232,6 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
           try {
             await supabase.auth.signOut();
           } catch (_) {}
-          localStorage.clear();
-          sessionStorage.clear();
           window.location.href = '/login';
           return;
         }
@@ -273,42 +280,15 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
         }
       }
 
-      // Client-side message persistence (anon key satisfies RLS INSERT policy, backend Service Role reads for inspection)
-      if (user?.id && activeThreadId) {
+      // Local storage cache update for current thread messages
+      if (activeThreadId && accumulatedText) {
         try {
-          const formatUuid = (str) => {
-            if (!str || typeof str !== 'string') return '123e4567-e89b-12d3-a456-426614174000';
-            const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-            if (uuidRegex.test(str)) return str;
-            const hex = str.replace(/[^0-9a-f]/gi, '').padEnd(32, '0').slice(0, 32);
-            return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
-          };
-
-          const validThreadId = formatUuid(activeThreadId);
-
-          // Ensure thread exists first
-          const { error: threadErr } = await supabase.from('threads').upsert(
-            { id: validThreadId, user_id: user.id, updated_at: new Date().toISOString() },
-            { onConflict: 'id', ignoreDuplicates: false }
-          );
-
-          if (!threadErr) {
-            await supabase.from('messages').insert([
-              {
-                thread_id: validThreadId,
-                role: 'user',
-                content: formattedPrompt || promptText
-              },
-              {
-                thread_id: validThreadId,
-                role: 'assistant',
-                content: accumulatedText
-              }
-            ]);
-          }
-        } catch (dbErr) {
-          console.warn('[useChatStream] Message persistence notice:', dbErr.message);
-        }
+          const cacheKey = user?.id ? `pramiti_${user.id}_msgs_${activeThreadId}` : `pramiti_msgs_${activeThreadId}`;
+          const currentMsgs = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+          const cleanUserMsg = { id: userMessageId, role: 'user', content: promptText || formattedPrompt };
+          const cleanAsstMsg = { id: assistantMsgId, role: 'assistant', content: accumulatedText };
+          localStorage.setItem(cacheKey, JSON.stringify([...currentMsgs.filter(m => m.id !== userMessageId && m.id !== assistantMsgId), cleanUserMsg, cleanAsstMsg]));
+        } catch (_) {}
       }
     } catch (err) {
       if (err.name === 'AbortError') {
@@ -316,10 +296,14 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
       } else {
         console.error('Streaming failure:', err);
         setError(err.message);
+        const isAuthMsg = err.message?.includes('Authentication required');
+        const displayContent = isAuthMsg
+          ? `⚠️ ${err.message}`
+          : `⚠️ Error: ${err.message}. Please check your connection.`;
         setMessages(prev =>
           prev.map(m =>
             m.id === assistantMsgId
-              ? { ...m, content: `⚠️ Error: ${err.message}. Please check your connection.` }
+              ? { ...m, content: displayContent }
               : m
           )
         );

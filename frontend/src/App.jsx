@@ -50,12 +50,12 @@ export default function App() {
       setOauthError({ code, desc, raw: window.location.href });
     }
 
-    // 2. Initial Active Session Check (Server User Validation & Cache Isolation)
+    // 2. Initial Active Session Check (Server User Validation & Deleted User Eviction)
     supabase.auth.getUser().then(({ data: { user: serverUser }, error: userErr }) => {
       if (!isMounted) return;
       if (userErr || !serverUser) {
-        if (userErr) console.warn('[Auth Check] Server session validation notice:', userErr.message);
-        // User was deleted from Supabase Auth or token revoked -> sign out & purge local cache
+        if (userErr) console.warn('[Auth Check] User account no longer exists on server (deleted or revoked):', userErr.message);
+        // User deleted from Supabase Auth -> purge local cache & boot to login screen
         supabase.auth.signOut().catch(() => {});
         try {
           localStorage.clear();
@@ -67,16 +67,17 @@ export default function App() {
       } else {
         const userRole = serverUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
 
-        // Cross-check: Purge stale browser data if user ID changed or user re-created
+        // Safely isolate user message caches if user ID changed without wiping auth tokens
         const lastUserId = localStorage.getItem('pramiti_active_user_id');
-        if (lastUserId !== serverUser.id) {
-          console.warn('[Auth Check] User ID changed or fresh account session. Purging legacy local caches...');
+        if (lastUserId && lastUserId !== serverUser.id) {
+          console.warn('[Auth Check] User ID changed. Purging legacy message caches...');
           try {
-            localStorage.clear();
-            sessionStorage.clear();
+            Object.keys(localStorage).forEach(key => {
+              if (key.startsWith('pramiti_msgs_')) localStorage.removeItem(key);
+            });
           } catch (_) {}
-          localStorage.setItem('pramiti_active_user_id', serverUser.id);
         }
+        localStorage.setItem('pramiti_active_user_id', serverUser.id);
 
         setUser({ ...serverUser, role: userRole });
         setIsAuthenticated(true);
@@ -87,28 +88,33 @@ export default function App() {
       if (isMounted) setLoading(false);
     });
 
-    // 3. Real-time Subscription for Auth State Changes (Handles Google OAuth Redirects & Auto-Refresh)
+    // 3. Real-time Subscription for Auth State Changes (Handles Deleted User Eviction & Auto-Refresh)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!isMounted) return;
 
       if (session?.user) {
         const { data: { user: verifiedUser }, error: verifyErr } = await supabase.auth.getUser();
         if (verifyErr || !verifiedUser) {
-          console.warn('[Auth State] User account no longer exists in Supabase. Revoking session...');
+          console.warn('[Auth State] User account deleted from Supabase. Purging all cached data...');
           await signOut();
+          try {
+            localStorage.clear();
+            sessionStorage.clear();
+          } catch (_) {}
           setUser(null);
           setIsAuthenticated(false);
         } else {
           const userRole = verifiedUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
           
           const lastUserId = localStorage.getItem('pramiti_active_user_id');
-          if (lastUserId !== verifiedUser.id) {
+          if (lastUserId && lastUserId !== verifiedUser.id) {
             try {
-              localStorage.clear();
-              sessionStorage.clear();
+              Object.keys(localStorage).forEach(key => {
+                if (key.startsWith('pramiti_msgs_')) localStorage.removeItem(key);
+              });
             } catch (_) {}
-            localStorage.setItem('pramiti_active_user_id', verifiedUser.id);
           }
+          localStorage.setItem('pramiti_active_user_id', verifiedUser.id);
 
           setUser({ ...verifiedUser, role: userRole });
           setIsAuthenticated(true);

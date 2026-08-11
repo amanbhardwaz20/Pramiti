@@ -59,16 +59,15 @@ CRITICAL VOICE, CONTEXT & FLIRTING RULES:
 };
 
 export const CALL_VISION_MODELS = [
-  "google/gemini-2.0-flash-001",
+  "google/gemini-3.6-flash",
   "openrouter/free",
-  "meta-llama/llama-3.2-11b-vision-instruct:free",
-  "qwen/qwen2.5-vl-72b-instruct:free"
+  "meta-llama/llama-3.3-70b-instruct"
 ];
 
 export const CALL_TEXT_MODELS = [
-  "openrouter/free",
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "google/gemma-4-31b-it:free"
+  "google/gemini-3.6-flash",
+  "llama-3.3-70b-versatile",
+  "llama-3.1-8b-instant"
 ];
 
 export function getSystemInstruction(personaKey = 'female_assistant') {
@@ -77,7 +76,7 @@ export function getSystemInstruction(personaKey = 'female_assistant') {
   return `${personaDirective}\n\n${BASE_GUARDRAIL_RULES}`;
 }
 
-const fetchWithTimeout = (promise, ms = 8000) => {
+const fetchWithTimeout = (promise, ms = 12000) => {
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error(`Model timeout after ${ms}ms`)), ms);
@@ -89,22 +88,55 @@ const fetchWithTimeout = (promise, ms = 8000) => {
  * Preprocess input messages into sliding window (Respecting tokenWindowLimit)
  */
 function prepareMessages(prompt, messages = [], tokenWindowLimit = 6) {
-  const normalized = Array.isArray(messages) ? [...messages] : [];
+  let normalized = Array.isArray(messages) ? [...messages] : [];
+
+  // Filter out system errors from message history
+  normalized = normalized.filter(msg => {
+    if (!msg || typeof msg.content !== 'string') return false;
+    const content = msg.content.trim();
+    if (content.startsWith('⚠️') || content.includes('provider endpoints failed')) return false;
+    return true;
+  });
 
   let systemMsg = null;
   if (normalized.length > 0 && normalized[0].role === 'system') {
     systemMsg = normalized.shift();
   }
 
+  // Normalize roles to standard 'user' and 'assistant'
+  normalized = normalized
+    .map(msg => ({
+      role: msg.role === 'model' ? 'assistant' : msg.role,
+      content: (msg.content || '').trim()
+    }))
+    .filter(msg => msg.content.length > 0);
+
+  // Append user prompt if not already present as the last message
   if (prompt && typeof prompt === 'string' && prompt.trim()) {
+    const trimmedPrompt = prompt.trim();
     const lastMsg = normalized[normalized.length - 1];
-    if (!lastMsg || lastMsg.role !== 'user' || lastMsg.content !== prompt) {
-      normalized.push({ role: 'user', content: prompt.trim() });
+    if (!lastMsg || lastMsg.role !== 'user' || lastMsg.content !== trimmedPrompt) {
+      normalized.push({ role: 'user', content: trimmedPrompt });
+    }
+  }
+
+  // Strictly enforce alternating role sequence (merge consecutive same-role messages)
+  const alternated = [];
+  for (const msg of normalized) {
+    if (alternated.length === 0) {
+      alternated.push(msg);
+    } else {
+      const prev = alternated[alternated.length - 1];
+      if (prev.role === msg.role) {
+        prev.content = `${prev.content}\n${msg.content}`;
+      } else {
+        alternated.push(msg);
+      }
     }
   }
 
   const limit = typeof tokenWindowLimit === 'number' && !isNaN(tokenWindowLimit) ? tokenWindowLimit : 6;
-  const sliced = limit > 0 ? normalized.slice(-limit) : normalized;
+  const sliced = limit > 0 ? alternated.slice(-limit) : alternated;
 
   if (systemMsg) {
     sliced.unshift(systemMsg);
@@ -164,10 +196,10 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
   }
 
   const safetySettings = [
-    { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-    { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+    { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'OFF' },
+    { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'OFF' },
     { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' },
-    { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' }
+    { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'OFF' }
   ];
 
   const config = {
@@ -183,12 +215,22 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
   }
 
   const responseStream = await ai.models.generateContentStream({
-    model: 'gemini-2.0-flash',
+    model: 'gemini-3.6-flash',
     contents: contents,
     config: config
   });
 
+  let yieldedAny = false;
   for await (const chunk of responseStream) {
+    // Check if Gemini blocked the response due to safety
+    const finishReason = chunk.candidates?.[0]?.finishReason;
+    if (finishReason === 'SAFETY' || finishReason === 'RECITATION') {
+      if (!yieldedAny) {
+        throw new Error(`Gemini blocked response (finishReason: ${finishReason}). Routing to fallback.`);
+      }
+      break;
+    }
+
     const text = chunk.text;
     if (text && typeof text === 'string') {
       // Filter out Gemini safety metadata strings that occasionally leak as text chunks
@@ -202,6 +244,7 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
       ) {
         continue; // Skip safety metadata, not real reply content
       }
+      yieldedAny = true;
       yield text;
     }
   }
@@ -334,7 +377,7 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
  * Priority Stream Routing Engine
  * Automatically filters provider candidates based on whether images are attached
  */
-export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-2.0-flash-001', options = {}) {
+export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-3.6-flash', options = {}) {
   const { history: compressedHistory, processedAttachments } = compressAttachmentsAndContext(messages, attachments);
   const slicedMessages = prepareMessages(prompt, compressedHistory, tokenWindowLimit);
   const systemInstruction = getSystemInstruction(persona);
@@ -346,20 +389,21 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
   let providers;
   if (hasAttachments) {
     providers = [
-      { name: 'Gemini 2.0 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
-      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 6000 }
+      { name: 'Gemini 3.6 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 15000 },
+      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 10000 },
+      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 12000 }
     ];
-  } else if (targetModel && (targetModel.includes('gemini-2.0-flash') || targetModel.includes('google'))) {
+  } else if (targetModel && (targetModel.includes('gemini') || targetModel.includes('google'))) {
     providers = [
-      { name: 'Gemini 2.0 Flash (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
-      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 7000 }
+      { name: 'Gemini 3.6 Flash (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 15000 },
+      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 10000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 12000 }
     ];
   } else {
     providers = [
-      { name: 'Groq Llama-3.3 70B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
-      { name: 'Gemini 2.0 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 7000 }
+      { name: 'Groq Llama-3.3 70B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 10000 },
+      { name: 'Gemini 3.6 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 15000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 12000 }
     ];
   }
 
