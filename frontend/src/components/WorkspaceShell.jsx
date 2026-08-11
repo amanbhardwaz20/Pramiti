@@ -10,12 +10,15 @@ import { supabase } from '../config/supabaseClient';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
 import AdminConsole from './admin/AdminConsole';
-import { ChatProvider } from '../context/ChatContext';
+import { useChatContext } from '../context/ChatContext';
 
 export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, setSidebarOpen }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activePersona, setActivePersona] = useState('general_assistant');
-  const [activeModel, setActiveModel] = useState('meta-llama/llama-3.3-70b-instruct');
+  const chatCtx = useChatContext();
+  const activePersona = chatCtx.activePersona || 'general_assistant';
+  const setActivePersona = chatCtx.setActivePersona || (() => {});
+  const activeModel = chatCtx.activeModel || 'meta-llama/llama-3.3-70b-instruct';
+  const setActiveModel = chatCtx.setActiveModel || (() => {});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentView, setCurrentView] = useState('chat'); // 'chat' | 'admin'
   const [readOnlyMode, setReadOnlyMode] = useState(false);
@@ -277,97 +280,95 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   };
 
   return (
-    <ChatProvider>
-      <div
-        className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white flex-col transition-colors duration-200"
-      >
-        {/* Offline Status Banner */}
-        <OfflineBanner />
+    <div
+      className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white flex-col transition-colors duration-200"
+    >
+      {/* Offline Status Banner */}
+      <OfflineBanner />
 
-        <div className="flex-1 flex overflow-hidden w-full h-full relative">
-          {/* Left Sidebar */}
-          <Sidebar
-            threads={threads}
-            activeThreadId={activeThreadId}
-            onSelectThread={async (id) => {
-              setReadOnlyMode(false);
-              if (id !== activeThreadId) {
-                await cleanupActiveIfEmpty();
-                setActiveThreadId(id);
-              }
-              setCurrentView('chat');
-            }}
-            onNewThread={() => {
-              handleNewThread();
-              setCurrentView('chat');
-            }}
-            onDeleteThread={handleDeleteThread}
-            user={user}
-            onLogout={onLogout}
-            isCollapsed={sidebarCollapsed}
-            onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-            onModalOpenChange={(val) => {
-              if (val === 'admin') {
-                setCurrentView('admin');
-              } else {
-                setIsModalOpen(val);
-              }
-            }}
-            onOpenAdmin={() => setCurrentView('admin')}
-            sidebarOpen={sidebarOpen}
-            onClose={() => setSidebarOpen && setSidebarOpen(false)}
+      <div className="flex-1 flex overflow-hidden w-full h-full relative">
+        {/* Left Sidebar */}
+        <Sidebar
+          threads={threads}
+          activeThreadId={activeThreadId}
+          onSelectThread={async (id) => {
+            setReadOnlyMode(false);
+            if (id !== activeThreadId) {
+              await cleanupActiveIfEmpty();
+              setActiveThreadId(id);
+            }
+            setCurrentView('chat');
+          }}
+          onNewThread={() => {
+            handleNewThread();
+            setCurrentView('chat');
+          }}
+          onDeleteThread={handleDeleteThread}
+          user={user}
+          onLogout={onLogout}
+          isCollapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          onModalOpenChange={(val) => {
+            if (val === 'admin') {
+              setCurrentView('admin');
+            } else {
+              setIsModalOpen(val);
+            }
+          }}
+          onOpenAdmin={() => setCurrentView('admin')}
+          sidebarOpen={sidebarOpen}
+          onClose={() => setSidebarOpen && setSidebarOpen(false)}
+        />
+
+        {/* Main Workspace Canvas */}
+        <div
+          className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200 bg-[var(--bg-root)] text-white"
+        >
+          {/* Top Header Nav */}
+          <Header
+            activePersona={activePersona}
+            onSelectPersona={setActivePersona}
+            activeModel={activeModel}
+            onSelectModel={setActiveModel}
+            onToggleSidebar={handleToggleSidebar}
+            currentView={currentView}
+            isModalOpen={isModalOpen}
           />
 
-          {/* Main Workspace Canvas */}
-          <div
-            className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200 bg-[var(--bg-root)] text-white"
-          >
-            {/* Top Header Nav */}
-            <Header
-              activePersona={activePersona}
-              onSelectPersona={setActivePersona}
-              activeModel={activeModel}
-              onSelectModel={setActiveModel}
-              onToggleSidebar={handleToggleSidebar}
-              currentView={currentView}
-              isModalOpen={isModalOpen}
+          {currentView === 'admin' ? (
+            <AdminConsole
+              user={user}
+              onClose={() => setCurrentView('chat')}
             />
+          ) : (
+            <>
+              {/* Error Notification Banner */}
+              {error && (
+                <div className="bg-[#1E293B] border-b border-rose-500/30 px-6 py-2 text-xs text-rose-300 flex items-center justify-between">
+                  <span>⚠️ {error}</span>
+                </div>
+              )}
 
-            {currentView === 'admin' ? (
-              <AdminConsole
+              {/* Virtualized Messages Scroll Container */}
+              <ChatContainer
+                messages={messages}
+                isStreaming={isStreaming}
                 user={user}
-                onClose={() => setCurrentView('chat')}
+                onRegenerate={handleRegenerate}
               />
-            ) : (
-              <>
-                {/* Error Notification Banner */}
-                {error && (
-                  <div className="bg-[#1E293B] border-b border-rose-500/30 px-6 py-2 text-xs text-rose-300 flex items-center justify-between">
-                    <span>⚠️ {error}</span>
-                  </div>
-                )}
 
-                {/* Virtualized Messages Scroll Container */}
-                <ChatContainer
-                  messages={messages}
+              {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
+              {!isModalOpen && (
+                <InputDock
+                  onSend={sendMessage}
                   isStreaming={isStreaming}
-                  user={user}
-                  onRegenerate={handleRegenerate}
+                  onStop={stopStreaming}
                 />
-
-                {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
-                {!isModalOpen && (
-                  <InputDock
-                    onSend={sendMessage}
-                    isStreaming={isStreaming}
-                    onStop={stopStreaming}
-                  />
-                )}
-              </>
-            )}
-          </div>
+              )}
+            </>
+          )}
         </div>
       </div>
-    </ChatProvider>
+    </div>
   );
 }

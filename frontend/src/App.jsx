@@ -4,6 +4,7 @@ import WorkspaceShell from './components/WorkspaceShell';
 import { supabase } from './config/supabaseClient';
 import { signInWithGoogle, signOut } from './services/authService';
 import { ThemeProvider } from './context/ThemeContext';
+import { ChatProvider } from './context/ChatContext';
 
 /**
  * Utility function to decode JWT payload safely on client
@@ -133,38 +134,40 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <div className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white relative">
-        {oauthError && (
-          <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
-            <p className="font-bold">OAuth Redirect Error Detected:</p>
-            <p><strong>Code:</strong> {oauthError.code}</p>
-            <p><strong>Description:</strong> {decodeURIComponent(oauthError.desc)}</p>
-            <p className="text-xs opacity-60 mt-2 break-all"><strong>Full URL:</strong> {oauthError.raw}</p>
-          </div>
-        )}
+      <ChatProvider>
+        <div className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white relative">
+          {oauthError && (
+            <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
+              <p className="font-bold">OAuth Redirect Error Detected:</p>
+              <p><strong>Code:</strong> {oauthError.code}</p>
+              <p><strong>Description:</strong> {decodeURIComponent(oauthError.desc)}</p>
+              <p className="text-xs opacity-60 mt-2 break-all"><strong>Full URL:</strong> {oauthError.raw}</p>
+            </div>
+          )}
 
-        {sidebarOpen && (
-          <div
-            onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
-          />
-        )}
+          {sidebarOpen && (
+            <div
+              onClick={() => setSidebarOpen(false)}
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
+            />
+          )}
 
-        {!isAuthenticated || !activeUser ? (
-          <LandingPage
-            onGoogleSignIn={handleGoogleSignIn}
-            onDemoLogin={handleStartDemoSession}
-            authError={authError}
-          />
-        ) : (
-          <WorkspaceShell
-            user={activeUser}
-            onLogout={handleLogout}
-            sidebarOpen={sidebarOpen}
-            setSidebarOpen={setSidebarOpen}
-          />
-        )}
-      </div>
+          {!isAuthenticated || !activeUser ? (
+            <LandingPage
+              onGoogleSignIn={handleGoogleSignIn}
+              onDemoLogin={handleStartDemoSession}
+              authError={authError}
+            />
+          ) : (
+            <WorkspaceShell
+              user={activeUser}
+              onLogout={handleLogout}
+              sidebarOpen={sidebarOpen}
+              setSidebarOpen={setSidebarOpen}
+            />
+          )}
+        </div>
+      </ChatProvider>
     </ThemeProvider>
   );
 }

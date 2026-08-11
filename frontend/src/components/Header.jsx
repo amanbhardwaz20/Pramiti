@@ -88,9 +88,9 @@ export default function Header({
     },
     {
       id: 'female_assistant',
-      label: 'Female Assistant / Persona',
+      label: 'Female Assistant (Pramiti)',
       icon: Sparkles,
-      desc: 'Warm, highly empathetic, supportive and engaging conversational AI.'
+      desc: 'Warm, witty, playful, and emotionally intelligent companion.'
     },
     {
       id: 'executive_brief',
@@ -101,17 +101,15 @@ export default function Header({
   ];
 
   const models = [
-    { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Groq: Llama-3.3 70B (Fast)', badgeLabel: 'Groq Llama-3.3', tag: 'Groq Llama-3.3' },
-    { id: 'groq/llama-3.3-70b', label: 'Groq: Llama-3.3 70B', badgeLabel: 'Groq Llama-3.3', tag: 'Groq Llama-3.3' },
+    { id: 'meta-llama/llama-3.3-70b-instruct', label: 'Groq: Llama-3.3 70B', badgeLabel: 'Groq Llama-3.3', tag: 'Groq Llama-3.3' },
+    { id: 'google/gemini-2.0-flash-001', label: 'Gemini: Flash 2.0', badgeLabel: 'Gemini 2.0 Flash', tag: 'Gemini 2.0 Flash' },
     { id: 'google/gemini-1.5-pro', label: 'Gemini 1.5 Pro (Multimodal)', badgeLabel: 'Gemini 1.5 Pro', tag: 'Google Gemini 1.5' },
     { id: 'openrouter/auto', label: 'OpenRouter: Auto Routing', badgeLabel: 'OpenRouter Auto', tag: 'OpenRouter Auto' },
-    { id: 'google/gemini-2.0-flash-001', label: 'Gemini: Flash 2.0', badgeLabel: 'Gemini 2.0 Flash', tag: 'Gemini 2.0 Flash' },
-    { id: 'gemini-2.0-flash', label: 'Gemini: Flash 2.0', badgeLabel: 'Gemini 2.0 Flash', tag: 'Gemini 2.0 Flash' },
     { id: 'mistralai/mistral-7b-instruct:free', label: 'Mistral: 7B Free', badgeLabel: 'Mistral 7B Free', tag: 'Mistral 7B Free' }
   ];
 
-  const currentPersona = personas.find(p => p.id === activePersona) || personas[0];
-  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-2.0-flash') && activeModel.includes('gemini-2.0-flash')) || (m.id.includes('llama-3.3-70b') && activeModel.includes('llama-3.3-70b'))) || models[0];
+  const currentPersona = personas.find(p => p.id === activePersona || (p.id.startsWith('general') && (activePersona || '').startsWith('general'))) || personas[0];
+  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-2.0-flash') && (activeModel || '').includes('gemini-2.0-flash')) || (m.id.includes('llama-3.3-70b') && (activeModel || '').includes('llama-3.3-70b'))) || models[0];
   const PersonaIcon = currentPersona.icon;
 
   const displayBadgeText = currentModel.badgeLabel || currentModel.tag || currentModel.label;
