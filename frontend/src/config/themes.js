@@ -143,52 +143,66 @@ export const THEMES = {
   'pure-light': {
     id: 'pure-light',
     name: 'Pure Light',
-    description: 'Minimalist Slate & Pure White',
-    desc: 'Minimalist Slate & Pure White',
-    colorDots: ['#ffffff', '#f4f4f6', '#0f172a'],
-    previewDots: ['#ffffff', '#f4f4f6', '#0f172a'],
+    description: 'Minimalist Soft Light & Slate',
+    desc: 'Minimalist Soft Light & Slate',
+    colorDots: ['#ffffff', '#f4f4f6', '#27272a'],
+    previewDots: ['#ffffff', '#f4f4f6', '#27272a'],
     bgRoot: '#ffffff',
-    bgCard: '#f9fafb',
-    border: '#e5e7eb',
-    primary: '#0f172a',
-    primaryHover: '#1e293b',
+    bgCard: '#f8fafc',
+    border: '#e2e8f0',
+    primary: '#27272a',
+    primaryHover: '#3f3f46',
     primaryText: '#ffffff',
     secondaryBg: '#f4f4f6',
     secondaryText: '#0f172a',
     badgeBg: '#f4f4f6',
-    badgeBorder: '#e5e7eb',
+    badgeBorder: '#e2e8f0',
     badgeText: '#0f172a',
     colors: {
-      background: '#ffffff',
-      sidebar: '#f9fafb',
-      card: '#ffffff',
-      cardBorder: '#e5e7eb',
+      // Canvas & Sidebar
+      background: '#ffffff',                // Clean white main chat background
+      sidebar: '#f8fafc',                   // Soft off-white sidebar background
+      sidebarBorder: '#e2e8f0',             // Subtle sidebar divider border
       
-      textPrimary: '#0f172a',
-      textSecondary: '#475569',
-      textMuted: '#94a3b8',
+      // High-Contrast Dark Text (Fixes Disguised / Invisible Text)
+      textPrimary: '#0f172a',               // Near-black for "Pramiti", user names, and main titles
+      textSecondary: '#334155',             // Dark slate for chat history items ("New Chat", history links)
+      textMuted: '#64748b',                 // Soft slate for category headers ("TODAY") and subtitles
       
-      buttonPrimaryBg: '#0f172a',
-      buttonPrimaryText: '#ffffff',
-      buttonSecondaryBg: '#f4f4f6',
-      buttonSecondaryText: '#0f172a',
+      // Softer Buttons (Reduces Eye Strain)
+      buttonPrimaryBg: '#27272a',            // Softer matte charcoal for "+ New Chat" (instead of harsh pitch black)
+      buttonPrimaryText: '#ffffff',          // Crisp white text on primary button
+      buttonPrimaryHover: '#3f3f46',        // Smooth hover state
       
+      // Input Capsule Area (Softer Eye-Friendly Background)
+      inputBg: '#f4f4f6',                   // Soft neutral gray input container (instead of dark black)
+      inputBorder: '#e5e7eb',               // Subtle light gray ring border
+      inputFocusBorder: '#cbd5e1',          // Focus border
+      inputText: '#0f172a',                 // Dark typing text
+      inputPlaceholder: '#71717a',          // Crisp medium gray placeholder ("Ask Pramiti anything...")
+      
+      // Sidebar Profile Card (Bottom)
+      profileBg: '#f1f5f9',                 // Elevated soft gray profile pill background
+      profileBorder: '#e2e8f0',             // Profile card border
+      profileName: '#0f172a',               // Deep dark text for user name ("Aman Mishra")
+      profileRole: '#475569',               // Subtitle text for user role ("Super Admin")
+      
+      // Chat History Items
+      chatItemBgHover: '#e2e8f0',           // Hover background for chat items
+      chatItemActiveBg: '#e2e8f0',          // Active selected chat item background
+      chatItemText: '#1e293b',               // Dark text for chat item title
+
       selectorBg: '#f4f4f6',
       selectorBorder: '#e5e7eb',
       selectorText: '#0f172a',
-      
-      inputBg: '#f4f4f6',
-      inputBorder: '#e5e7eb',
-      inputText: '#0f172a',
-      inputPlaceholder: '#8e8ea0',
-      
+      buttonSecondaryBg: '#f4f4f6',
+      buttonSecondaryText: '#0f172a',
       modalBg: '#ffffff',
       modalHeader: '#0f172a',
       modalLabel: '#334155',
       modalInputBg: '#f8fafc',
       modalInputBorder: '#e2e8f0',
       modalInputText: '#0f172a',
-      
       heroTitle: '#0f172a',
       heroSubtitle: '#475569'
     }

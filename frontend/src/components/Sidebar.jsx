@@ -26,9 +26,9 @@ export default function Sidebar({
       aria-label="Workspace Navigation Sidebar"
       className={`fixed inset-y-0 left-0 z-50 ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      } md:relative md:translate-x-0 md:z-auto transition-transform duration-300 ease-in-out bg-[var(--bg-card)] border-r border-[var(--border-color)] flex flex-col justify-between p-4 select-none h-full overflow-visible ${
+      } md:relative md:translate-x-0 md:z-auto transition-transform duration-300 ease-in-out bg-[var(--sidebar-bg,var(--bg-card))] border-r border-[var(--sidebar-border,var(--border-color))] flex flex-col justify-between p-4 select-none h-full overflow-visible ${
         isCollapsed ? 'w-72 md:w-16' : 'w-72 md:w-64'
-      } shrink-0 text-white`}
+      } shrink-0 text-[var(--text-primary,#ffffff)]`}
     >
       {/* Top Header & Logo */}
       <div className="flex flex-col gap-4">
@@ -40,7 +40,7 @@ export default function Sidebar({
                 alt="Pramiti Logo"
                 className="w-8 h-8 rounded-xl object-cover shadow-md border border-[var(--border-color)]"
               />
-              <span className="font-bold text-base text-white tracking-tight">Pramiti</span>
+              <span className="font-bold text-base text-[var(--text-primary,#ffffff)] tracking-tight">Pramiti</span>
             </div>
           ) : (
             <div className="hidden md:flex justify-center w-full mb-1">
@@ -57,7 +57,7 @@ export default function Sidebar({
             <button
               onClick={onClose}
               aria-label="Close Sidebar Drawer"
-              className="p-1.5 rounded-lg hover:bg-[var(--secondary-bg)] text-gray-300 hover:text-white transition-colors cursor-pointer md:hidden"
+              className="p-1.5 rounded-lg hover:bg-[var(--secondary-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer md:hidden"
               title="Close Sidebar"
             >
               <X className="w-5 h-5" aria-hidden="true" />
@@ -67,7 +67,7 @@ export default function Sidebar({
             <button
               onClick={onToggleCollapse}
               aria-label={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-              className="p-1.5 rounded-lg hover:bg-[var(--secondary-bg)] text-gray-300 hover:text-white transition-colors cursor-pointer hidden md:block"
+              className="p-1.5 rounded-lg hover:bg-[var(--secondary-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer hidden md:block"
               title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             >
               <PanelLeftClose className={`w-5 h-5 transition-transform ${isCollapsed ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -82,7 +82,7 @@ export default function Sidebar({
             if (onClose) onClose();
           }}
           aria-label="Create new chat session"
-          className={`w-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold py-2.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 text-sm cursor-pointer ${
+          className={`w-full bg-[var(--button-primary-bg,var(--primary))] hover:bg-[var(--button-primary-hover,var(--primary-hover))] text-[var(--button-primary-text,var(--primary-text))] font-bold py-2.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 text-sm cursor-pointer ${
             isCollapsed ? 'px-0 md:px-0' : ''
           }`}
           title="New Chat (Ctrl + N)"
@@ -97,12 +97,12 @@ export default function Sidebar({
         {(!isCollapsed || sidebarOpen) && (
           <>
             {!hasThreads ? (
-              <div className="text-xs text-gray-400 px-3 py-2 italic">No previous chats</div>
+              <div className="text-xs text-[var(--text-muted,#64748b)] px-3 py-2 italic">No previous chats</div>
             ) : (
               <>
                 {todayThreads.length > 0 && (
                   <div>
-                    <div className="text-[10px] font-bold text-[var(--badge-text)] uppercase tracking-wider px-2 mb-1.5">
+                    <div className="text-[10px] font-bold text-[var(--text-muted,#64748b)] uppercase tracking-wider px-2 mb-1.5">
                       Today
                     </div>
                     <div className="space-y-1">
@@ -124,7 +124,7 @@ export default function Sidebar({
 
                 {yesterdayThreads.length > 0 && (
                   <div>
-                    <div className="text-[10px] font-bold text-[var(--badge-text)] uppercase tracking-wider px-2 mb-1.5">
+                    <div className="text-[10px] font-bold text-[var(--text-muted,#64748b)] uppercase tracking-wider px-2 mb-1.5">
                       Yesterday
                     </div>
                     <div className="space-y-1">
@@ -146,7 +146,7 @@ export default function Sidebar({
 
                 {previousThreads.length > 0 && (
                   <div>
-                    <div className="text-[10px] font-bold text-[var(--badge-text)] uppercase tracking-wider px-2 mb-1.5">
+                    <div className="text-[10px] font-bold text-[var(--text-muted,#64748b)] uppercase tracking-wider px-2 mb-1.5">
                       Previous 7 Days
                     </div>
                     <div className="space-y-1">
@@ -202,15 +202,15 @@ function ChatItem({ thread, isActive, onSelect, onDelete }) {
       }}
       className={`group cursor-pointer ${
         isActive
-          ? 'bg-[var(--secondary-bg)] text-white border-l-4 border-[var(--primary)] font-semibold rounded-r-xl px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 shadow-sm'
-          : 'text-[var(--secondary-text)] hover:bg-[var(--secondary-bg)] hover:text-white rounded-xl px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 transition-colors'
+          ? 'bg-[var(--chat-item-active,var(--secondary-bg))] text-[var(--chat-item-text,var(--text-primary))] border-l-4 border-[var(--primary)] font-semibold rounded-r-xl px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 shadow-sm'
+          : 'text-[var(--text-secondary,#334155)] hover:bg-[var(--chat-item-hover,var(--secondary-bg))] hover:text-[var(--text-primary)] rounded-xl px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 transition-colors'
       }`}
     >
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        <MessageSquare className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-[var(--badge-text)]' : 'text-gray-400'}`} aria-hidden="true" />
+        <MessageSquare className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-[var(--primary)]' : 'text-[var(--text-muted,#64748b)]'}`} aria-hidden="true" />
 
         {thread.isTitling ? (
-          <div className="h-3 w-28 bg-gray-700 rounded animate-pulse" />
+          <div className="h-3 w-28 bg-gray-400/40 rounded animate-pulse" />
         ) : (
           <span className="truncate">{thread.title || 'New Chat'}</span>
         )}
@@ -219,7 +219,7 @@ function ChatItem({ thread, isActive, onSelect, onDelete }) {
       <button
         onClick={onDelete}
         aria-label={`Delete thread ${thread.title}`}
-        className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-[#111827] text-[#CBD5E1] hover:text-red-400 transition-all cursor-pointer"
+        className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-rose-500/10 text-[var(--text-muted)] hover:text-red-500 transition-all cursor-pointer"
         title="Delete Thread"
       >
         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

@@ -41,25 +41,25 @@ export default function UserProfileCapsule({ user, onLogout, onModalOpenChange }
     <div ref={capsuleRef} className="relative w-full">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full bg-[var(--secondary-bg)] border border-[var(--border-color)] rounded-xl p-3 hover:border-[var(--primary-hover)] transition-all flex items-center justify-between cursor-pointer group text-left shadow-sm text-white"
+        className="w-full bg-[var(--profile-bg,var(--secondary-bg))] border border-[var(--profile-border,var(--border-color))] rounded-xl p-3 hover:border-[var(--primary-hover)] transition-all flex items-center justify-between cursor-pointer group text-left shadow-sm text-[var(--profile-name,var(--text-primary,#ffffff))]"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-text)] font-bold text-xs flex items-center justify-center flex-shrink-0">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-white truncate group-hover:text-[var(--badge-text)] transition-colors">
+            <div className="text-xs font-semibold text-[var(--profile-name,var(--text-primary,#ffffff))] truncate transition-colors">
               {userName}
             </div>
             {isSuperAdmin && (
-              <div className="text-[10px] text-[var(--badge-text)] font-semibold flex items-center gap-1 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-hover)] animate-pulse" />
+              <div className="text-[10px] text-[var(--profile-role,var(--text-secondary,#475569))] font-semibold flex items-center gap-1 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
                 <span>● Super Admin</span>
               </div>
             )}
           </div>
         </div>
-        <ChevronUp className={`w-4 h-4 text-gray-300 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[var(--primary-hover)]' : ''}`} />
+        <ChevronUp className={`w-4 h-4 text-[var(--text-muted,gray-300)] transition-transform duration-200 ${isOpen ? 'rotate-180 text-[var(--primary-hover)]' : ''}`} />
       </button>
 
       {isOpen && (
