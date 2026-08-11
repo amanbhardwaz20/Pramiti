@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import MessageBubble from './MessageBubble';
 import GeminiLoadingIndicator from './GeminiLoadingIndicator';
+import { useThemeContext } from '../context/ThemeContext';
 
 export default function ChatContainer({
   messages = [],
@@ -10,6 +11,7 @@ export default function ChatContainer({
   onPreviewCode,
   onRegenerate
 }) {
+  const { activeTheme } = useThemeContext();
   const parentRef = useRef(null);
   const [userHasScrolled, setUserHasScrolled] = useState(false);
 
@@ -43,6 +45,8 @@ export default function ChatContainer({
   const lastMessage = safeMessages[safeMessages.length - 1];
   const isWaitingInitialToken = isStreaming && lastMessage?.role === 'assistant' && !lastMessage?.content;
 
+  const isPureLight = activeTheme === 'pure-light';
+
   return (
     <div
       ref={parentRef}
@@ -55,11 +59,17 @@ export default function ChatContainer({
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden shadow-2xl border border-[var(--border-color)] mb-6 p-1 bg-[var(--secondary-bg)] transform hover:scale-105 transition-all">
             <img src="/pramiti-logo.png" alt="Pramiti AI Logo" className="w-full h-full object-cover rounded-2xl" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
-            Welcome to <span className="text-[var(--primary-hover)]">Pramiti AI</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-300 max-w-md leading-relaxed">
-            Your developer AI assistant created by <span className="text-[var(--badge-text)] font-semibold">Aman Mishra</span>. Ask questions, generate code, analyze architectures, or attach files to start.
+          {isPureLight ? (
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2 text-[var(--hero-title,#0f172a)]">
+              Welcome to Pramiti AI
+            </h2>
+          ) : (
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--hero-title,#ffffff)] tracking-tight mb-2">
+              Welcome to <span className="text-[var(--primary-hover)]">Pramiti AI</span>
+            </h2>
+          )}
+          <p className="text-xs sm:text-sm text-[var(--hero-subtitle,#475569)] max-w-md leading-relaxed">
+            Your developer AI assistant created by <span className="font-semibold text-[var(--text-primary)]">Aman Mishra</span>. Ask questions, generate code, analyze architectures, or attach files to start.
           </p>
         </div>
       )}

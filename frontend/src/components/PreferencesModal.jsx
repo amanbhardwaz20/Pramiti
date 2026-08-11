@@ -93,17 +93,17 @@ export default function PreferencesModal({ onClose, onSave }) {
       <div
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-2xl overflow-y-auto flex flex-col text-white"
+        className="w-full max-w-2xl max-h-[90vh] bg-[var(--modal-bg,#121212)] border border-[var(--border-color)] rounded-2xl p-6 shadow-2xl overflow-y-auto flex flex-col text-[var(--text-primary,#ffffff)]"
       >
         {/* Header & Close Button */}
         <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4 mb-4">
           <div className="flex items-center gap-2">
             <Settings className="w-5 h-5 text-[var(--primary-hover)]" />
-            <h3 className="font-bold text-lg text-white">Workspace Configuration</h3>
+            <h3 className="font-bold text-lg text-[var(--modal-header,#ffffff)]">Workspace Configuration</h3>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-[var(--secondary-bg)] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="text-[var(--text-secondary)] opacity-70 hover:opacity-100 p-1.5 rounded-lg hover:bg-[var(--secondary-bg)] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close configuration modal"
           >
             <X className="w-5 h-5" />
@@ -116,8 +116,8 @@ export default function PreferencesModal({ onClose, onSave }) {
             onClick={() => setActiveTab('settings')}
             className={`flex-1 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] ${
               activeTab === 'settings'
-                ? 'bg-[var(--primary-color)] text-[var(--primary-text)] shadow-md'
-                : 'text-gray-300 hover:text-white hover:bg-[var(--secondary-bg)]'
+                ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-md'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--secondary-bg)]'
             }`}
           >
             <Cpu className="w-4 h-4" />
@@ -128,8 +128,8 @@ export default function PreferencesModal({ onClose, onSave }) {
             onClick={() => setActiveTab('preferences')}
             className={`flex-1 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] ${
               activeTab === 'preferences'
-                ? 'bg-[var(--primary-color)] text-[var(--primary-text)] shadow-md'
-                : 'text-gray-300 hover:text-white hover:bg-[var(--secondary-bg)]'
+                ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-md'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--secondary-bg)]'
             }`}
           >
             <Sliders className="w-4 h-4" />
@@ -144,14 +144,14 @@ export default function PreferencesModal({ onClose, onSave }) {
             <div className="space-y-4">
               {/* Default AI Model Selector */}
               <div>
-                <label className="block text-gray-200 mb-2 font-medium flex items-center gap-1.5">
+                <label className="block text-[var(--modal-label,#334155)] mb-2 font-medium flex items-center gap-1.5">
                   <Cpu className="w-4 h-4 text-[var(--primary-hover)]" />
                   <span>Default AI Model</span>
                 </label>
                 <select
                   value={defaultModel}
                   onChange={(e) => setDefaultModel(e.target.value)}
-                  className="w-full p-3 rounded-xl bg-[var(--bg-root)] border border-[var(--border-color)] text-white text-xs sm:text-sm focus:border-[var(--primary-color)] outline-none transition-colors"
+                  className="w-full p-3 rounded-xl bg-[var(--modal-input-bg,#f8fafc)] border border-[var(--modal-input-border,#e2e8f0)] text-[var(--modal-input-text,#0f172a)] text-xs sm:text-sm focus:border-[var(--primary-color)] outline-none transition-colors"
                 >
                   <option value="meta-llama/llama-3.3-70b-instruct">Groq: Llama 3.3 70B (Fast & High Intelligence)</option>
                   <option value="google/gemini-2.0-flash-001">Gemini: Flash 2.0 (Ultra Fast)</option>
@@ -161,7 +161,7 @@ export default function PreferencesModal({ onClose, onSave }) {
 
               {/* Custom System Prompt Directives */}
               <div>
-                <label className="block text-gray-200 mb-2 font-medium flex items-center gap-1.5">
+                <label className="block text-[var(--modal-label,#334155)] mb-2 font-medium flex items-center gap-1.5">
                   <MessageSquareCode className="w-4 h-4 text-[var(--primary-hover)]" />
                   <span>Custom System Prompt Directives</span>
                 </label>
@@ -170,9 +170,9 @@ export default function PreferencesModal({ onClose, onSave }) {
                   value={customSystemPrompt}
                   onChange={(e) => setCustomSystemPrompt(e.target.value)}
                   placeholder="e.g. Always answer concisely in bullet points, provide clean code blocks without fluff."
-                  className="w-full text-sm p-3 min-h-[88px] bg-[var(--bg-root)] border border-[var(--border-color)] rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-[var(--primary-color)] font-sans resize-none"
+                  className="w-full text-sm p-3 min-h-[88px] bg-[var(--modal-input-bg,#f8fafc)] border border-[var(--modal-input-border,#e2e8f0)] rounded-xl text-[var(--modal-input-text,#0f172a)] placeholder-[var(--input-placeholder,#8e8ea0)] focus:outline-none focus:border-[var(--primary-color)] font-sans resize-none"
                 />
-                <p className="text-[11px] text-gray-400 mt-1">
+                <p className="text-[11px] text-[var(--text-secondary)] opacity-80 mt-1">
                   Global custom rules prepended to AI system instructions across all sessions.
                 </p>
               </div>
@@ -180,7 +180,7 @@ export default function PreferencesModal({ onClose, onSave }) {
               {/* Data Retention Policy & Clear Cache */}
               <div className="bg-[var(--bg-root)] p-4 rounded-xl border border-[var(--border-color)] space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-gray-200 font-medium">
+                  <div className="flex items-center gap-2 text-[var(--modal-label,#334155)] font-medium">
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
                     <span>Data Retention Policy</span>
                   </div>
@@ -191,8 +191,8 @@ export default function PreferencesModal({ onClose, onSave }) {
 
                 <div className="flex items-center justify-between pt-2 border-t border-[var(--border-color)]">
                   <div>
-                    <div className="text-white font-medium">Local History Cache</div>
-                    <div className="text-[11px] text-gray-400">Clear offline stored chat threads</div>
+                    <div className="text-[var(--text-primary)] font-medium">Local History Cache</div>
+                    <div className="text-[11px] text-[var(--text-secondary)] opacity-80">Clear offline stored chat threads</div>
                   </div>
                   <button
                     onClick={handleClearCache}
@@ -219,15 +219,16 @@ export default function PreferencesModal({ onClose, onSave }) {
           {/* TAB B: PREFERENCES */}
           {activeTab === 'preferences' && (
             <div className="space-y-5">
-              {/* 3 Luxury Monochrome Theme Selector Cards */}
+              {/* Theme Selector Cards */}
               <div>
-                <label className="block text-gray-200 mb-2.5 font-medium flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-gray-300" />
+                <label className="block text-[var(--modal-label,#334155)] mb-2.5 font-medium flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[var(--text-secondary)]" />
                   <span>UI Luxury Theme Preference</span>
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {Object.values(THEMES).map((t) => {
                     const isSelected = activeTheme === t.id;
+                    const dots = t.previewDots || t.colorDots || ['#ffffff', '#000000'];
                     return (
                       <div
                         key={t.id}
@@ -237,31 +238,31 @@ export default function PreferencesModal({ onClose, onSave }) {
                         aria-selected={isSelected}
                         className={`p-3.5 rounded-xl border cursor-pointer transition-all flex flex-col justify-between select-none ${
                           isSelected
-                            ? 'bg-[var(--secondary-bg)] border-white ring-2 ring-white/40 shadow-xl'
+                            ? 'bg-[var(--secondary-bg)] border-[var(--primary)] ring-2 ring-[var(--primary)]/40 shadow-xl'
                             : 'bg-[var(--bg-root)] border-[var(--border-color)] hover:border-gray-500'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <span className="font-bold text-sm text-white">{t.name}</span>
+                          <span className="font-bold text-xs sm:text-sm text-[var(--text-primary)]">{t.name}</span>
                           {isSelected && (
-                            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                            <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" />
                           )}
                         </div>
 
                         {/* Color Swatches Preview Dots */}
-                        <div className="flex items-center gap-2 mb-2.5">
-                          {t.previewDots.map((dotHex, idx) => (
+                        <div className="flex items-center gap-1.5 mb-2.5">
+                          {dots.map((dotHex, idx) => (
                             <span
                               key={idx}
-                              className="w-4 h-4 rounded-full border border-white/30 shadow-sm"
+                              className="w-3.5 h-3.5 rounded-full border border-gray-400/40 shadow-sm"
                               style={{ backgroundColor: dotHex }}
                               title={`Preview Color ${idx + 1}: ${dotHex}`}
                             />
                           ))}
                         </div>
 
-                        <div className="text-[11px] text-gray-400 leading-tight">
-                          {t.desc}
+                        <div className="text-[10px] text-[var(--text-secondary)] opacity-80 leading-tight">
+                          {t.description || t.desc}
                         </div>
                       </div>
                     );
@@ -271,14 +272,14 @@ export default function PreferencesModal({ onClose, onSave }) {
 
               {/* Sliding Token Window Limit Selector */}
               <div>
-                <label className="block text-gray-200 mb-2 font-medium flex items-center gap-1.5">
+                <label className="block text-[var(--modal-label,#334155)] mb-2 font-medium flex items-center gap-1.5">
                   <Sliders className="w-4 h-4 text-[var(--primary-hover)]" />
                   <span>Sliding Token Window Limit</span>
                 </label>
                 <select
                   value={tokenLimit}
                   onChange={(e) => setTokenLimit(e.target.value)}
-                  className="w-full p-3 rounded-xl bg-[var(--bg-root)] border border-[var(--border-color)] text-white text-xs sm:text-sm focus:border-[var(--primary-color)] outline-none font-mono cursor-pointer"
+                  className="w-full p-3 rounded-xl bg-[var(--modal-input-bg,#f8fafc)] border border-[var(--modal-input-border,#e2e8f0)] text-[var(--modal-input-text,#0f172a)] text-xs sm:text-sm focus:border-[var(--primary-color)] outline-none font-mono cursor-pointer"
                 >
                   <option value="4">System Prompt + Last 4 Messages</option>
                   <option value="6">System Prompt + Last 6 Messages (Default)</option>
@@ -290,15 +291,15 @@ export default function PreferencesModal({ onClose, onSave }) {
               {/* Auto-Scroll Behavior Toggle */}
               <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-root)] gap-3 border border-[var(--border-color)]">
                 <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-sm font-medium text-white">Auto-Scroll Streaming Response</span>
-                  <span className="text-xs text-gray-400">Scroll to latest token as text streams</span>
+                  <span className="text-sm font-medium text-[var(--text-primary)]">Auto-Scroll Streaming Response</span>
+                  <span className="text-xs text-[var(--text-secondary)] opacity-80">Scroll to latest token as text streams</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setAutoScroll(!autoScroll)}
                   aria-label="Toggle Auto-Scroll Streaming Response"
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                    autoScroll ? 'bg-[var(--primary)]' : 'bg-zinc-800'
+                    autoScroll ? 'bg-[var(--primary)]' : 'bg-zinc-700'
                   }`}
                 >
                   <span
@@ -312,15 +313,15 @@ export default function PreferencesModal({ onClose, onSave }) {
               {/* Keyboard Shortcuts Toggle */}
               <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-root)] gap-3 border border-[var(--border-color)]">
                 <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-sm font-medium text-white">Enable 'Enter' Key to Send</span>
-                  <span className="text-xs text-gray-400">If disabled, submit requires Ctrl + Enter</span>
+                  <span className="text-sm font-medium text-[var(--text-primary)]">Enable 'Enter' Key to Send</span>
+                  <span className="text-xs text-[var(--text-secondary)] opacity-80">If disabled, submit requires Ctrl + Enter</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setEnterToSend(!enterToSend)}
                   aria-label="Toggle Enable Enter Key to Send"
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                    enterToSend ? 'bg-[var(--primary)]' : 'bg-zinc-800'
+                    enterToSend ? 'bg-[var(--primary)]' : 'bg-zinc-700'
                   }`}
                 >
                   <span
@@ -338,14 +339,14 @@ export default function PreferencesModal({ onClose, onSave }) {
         <div className="pt-4 mt-4 border-t border-[var(--border-color)] flex flex-wrap sm:flex-nowrap items-center justify-end gap-2">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto text-sm py-2.5 px-4 min-h-[44px] rounded-xl bg-[var(--secondary-bg)] hover:bg-gray-700 text-[var(--secondary-text)] font-semibold transition-colors cursor-pointer flex items-center justify-center border border-[var(--border-color)]"
+            className="w-full sm:w-auto text-sm py-2.5 px-4 min-h-[44px] rounded-xl bg-[var(--button-secondary-bg,#f4f4f6)] hover:bg-gray-300 dark:hover:bg-gray-700 text-[var(--button-secondary-text,#0f172a)] font-semibold transition-colors cursor-pointer flex items-center justify-center border border-[var(--border-color)]"
           >
             Cancel
           </button>
 
           <button
             onClick={handleSave}
-            className="w-full sm:w-auto text-sm py-2.5 px-4 min-h-[44px] rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto text-sm py-2.5 px-4 min-h-[44px] rounded-xl bg-[var(--button-primary-bg,#0f172a)] hover:opacity-90 text-[var(--button-primary-text,#ffffff)] font-bold flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
           >
             {savedSuccess ? (
               <>
