@@ -298,12 +298,12 @@ export default function PreferencesModal({ onClose, onSave }) {
                   onClick={() => setAutoScroll(!autoScroll)}
                   aria-label="Toggle Auto-Scroll Streaming Response"
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                    autoScroll ? 'bg-[var(--primary-color)]' : 'bg-gray-700'
+                    autoScroll ? 'bg-[var(--primary)]' : 'bg-zinc-800'
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out ${
-                      autoScroll ? 'translate-x-5' : 'translate-x-0'
+                    className={`inline-block h-5 w-5 transform rounded-full transition duration-200 ease-in-out ${
+                      autoScroll ? 'translate-x-5 bg-[var(--primary-text)]' : 'translate-x-0 bg-zinc-400'
                     }`}
                   />
                 </button>
@@ -320,12 +320,12 @@ export default function PreferencesModal({ onClose, onSave }) {
                   onClick={() => setEnterToSend(!enterToSend)}
                   aria-label="Toggle Enable Enter Key to Send"
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                    enterToSend ? 'bg-[var(--primary)]' : 'bg-gray-700'
+                    enterToSend ? 'bg-[var(--primary)]' : 'bg-zinc-800'
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-[var(--primary-text)] transition duration-200 ease-in-out ${
-                      enterToSend ? 'translate-x-5' : 'translate-x-0'
+                    className={`inline-block h-5 w-5 transform rounded-full transition duration-200 ease-in-out ${
+                      enterToSend ? 'translate-x-5 bg-[var(--primary-text)]' : 'translate-x-0 bg-zinc-400'
                     }`}
                   />
                 </button>

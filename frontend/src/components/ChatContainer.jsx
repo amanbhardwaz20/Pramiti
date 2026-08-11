@@ -15,21 +15,28 @@ export default function ChatContainer({
 
   const safeMessages = Array.isArray(messages) ? messages : [];
 
+  // Reset userHasScrolled when streaming starts or new message is added
+  const prevMessagesLengthRef = useRef(safeMessages.length);
+  useEffect(() => {
+    if (safeMessages.length !== prevMessagesLengthRef.current || isStreaming) {
+      setUserHasScrolled(false);
+      prevMessagesLengthRef.current = safeMessages.length;
+    }
+  }, [safeMessages.length, isStreaming]);
+
   // Handle scroll events to detect if user manually scrolled up
   const handleScroll = () => {
     if (!parentRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = parentRef.current;
-    const isAtBottom = scrollHeight - scrollTop - clientHeight < 100;
-    setUserHasScrolled(!isAtBottom);
+    const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+    setUserHasScrolled(distanceFromBottom > 80);
   };
 
-  // Auto-scroll to bottom as streaming tokens arrive if user hasn't scrolled up
+  // Auto-scroll to bottom as streaming tokens arrive if user hasn't manually scrolled up and setting is enabled
   useEffect(() => {
-    if (!userHasScrolled && parentRef.current) {
-      parentRef.current.scrollTo({
-        top: parentRef.current.scrollHeight,
-        behavior: 'smooth'
-      });
+    const isAutoScrollEnabled = localStorage.getItem('pramiti_auto_scroll') !== 'false';
+    if (isAutoScrollEnabled && !userHasScrolled && parentRef.current) {
+      parentRef.current.scrollTop = parentRef.current.scrollHeight;
     }
   }, [safeMessages, isStreaming, userHasScrolled]);
 
