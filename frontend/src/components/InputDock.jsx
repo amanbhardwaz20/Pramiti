@@ -120,12 +120,12 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
         </div>
       )}
 
-      {/* Main Container */}
-      <div className="bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-color)] shadow-xl rounded-xl p-2 sm:p-2.5 transition-all duration-200 focus-within:border-[var(--primary-color)] focus-within:ring-1 focus-within:ring-[var(--primary-color)]/20">
+      {/* Main Single Box Container */}
+      <div className="bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-color)] shadow-xl rounded-2xl p-1.5 sm:p-2 transition-all duration-200 focus-within:border-[var(--primary-color)] focus-within:ring-1 focus-within:ring-[var(--primary-color)]/20 flex flex-col gap-1.5">
         
         {/* Pre-Send Attachment Previews Row */}
         {attachments.length > 0 && (
-          <div className="flex items-center gap-2 mb-2 overflow-x-auto pb-1 px-1" role="region" aria-label="Attached files preview">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 px-1" role="region" aria-label="Attached files preview">
             {attachments.map(att => {
               const isImage = att.type === 'image' || att.mimeType?.startsWith('image/');
               const displaySrc = att.previewUrl || att.data;
@@ -170,56 +170,55 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
           </div>
         )}
 
-        {/* Text Area */}
-        <textarea
-          rows={1}
-          value={inputPrompt}
-          onChange={e => !readOnlyMode && setInputPrompt(e.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={readOnlyMode || isProcessing}
-          aria-label="Prompt message"
-          placeholder={
-            readOnlyMode
-              ? "Read-Only Super Admin Inspection - Replying Disabled"
-              : isProcessing
-              ? "Compressing attachments..."
-              : `Ask Pramiti anything... (${enterToSend ? 'Press Enter to send' : 'Press Ctrl+Enter to send'})`
-          }
-          className={`w-full text-xs md:text-sm bg-transparent resize-none outline-none min-h-[36px] max-h-[120px] text-white placeholder-gray-400 leading-normal px-2.5 py-1.5 ${
-            readOnlyMode ? 'opacity-60 cursor-not-allowed' : ''
-          }`}
-        />
+        {/* Single Unified Inline Input Row */}
+        <div className="flex items-center gap-1.5 sm:gap-2 w-full">
+          {/* Attachment Paperclip Button */}
+          <button
+            onClick={() => !readOnlyMode && fileInputRef.current?.click()}
+            disabled={readOnlyMode || isProcessing}
+            aria-label="Attach File or Image"
+            className="p-1.5 sm:p-2 rounded-xl hover:bg-[var(--secondary-bg)] text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer shrink-0"
+            title="Attach Image, Code File, or Document"
+          >
+            <Paperclip className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileUpload}
+            multiple
+            accept="image/*,.js,.jsx,.ts,.tsx,.py,.html,.css,.json,.md,.txt,.csv,.sql,.pdf"
+            className="hidden"
+            aria-hidden="true"
+          />
 
-        {/* Action Toolbar */}
-        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border-color)] mt-1.5">
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => !readOnlyMode && fileInputRef.current?.click()}
-              disabled={readOnlyMode || isProcessing}
-              aria-label="Attach File or Image"
-              className="p-1.5 flex items-center justify-center rounded-lg hover:bg-[var(--secondary-bg)] text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
-              title="Attach Image, Code File, or Document"
-            >
-              <Paperclip className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileUpload}
-              multiple
-              accept="image/*,.js,.jsx,.ts,.tsx,.py,.html,.css,.json,.md,.txt,.csv,.sql,.pdf"
-              className="hidden"
-              aria-hidden="true"
-            />
-          </div>
+          {/* Text Area */}
+          <textarea
+            rows={1}
+            value={inputPrompt}
+            onChange={e => !readOnlyMode && setInputPrompt(e.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={readOnlyMode || isProcessing}
+            aria-label="Prompt message"
+            placeholder={
+              readOnlyMode
+                ? "Read-Only Super Admin Inspection - Replying Disabled"
+                : isProcessing
+                ? "Compressing attachments..."
+                : "Ask Pramiti anything..."
+            }
+            className={`flex-1 text-xs md:text-sm bg-transparent resize-none outline-none min-h-[36px] max-h-[120px] text-white placeholder-gray-400 leading-normal px-2 py-1.5 ${
+              readOnlyMode ? 'opacity-60 cursor-not-allowed' : ''
+            }`}
+          />
 
-          {/* Dynamic Toggle Button: Send / Stop */}
+          {/* Send / Stop Button */}
           {isStreaming ? (
             <button
               onClick={onStop}
               type="button"
               aria-label="Stop text generation"
-              className="bg-rose-600 hover:bg-rose-700 text-white font-medium px-3 py-1.5 rounded-lg text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
+              className="bg-rose-600 hover:bg-rose-700 text-white font-medium px-3 py-1.5 rounded-xl text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1 cursor-pointer shrink-0"
             >
               <Square className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
               <span>Stop</span>
@@ -230,7 +229,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
               disabled={readOnlyMode || isProcessing || (!inputPrompt.trim() && attachments.length === 0)}
               type="button"
               aria-label="Send message"
-              className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] disabled:opacity-40 font-semibold px-3.5 py-1.5 rounded-lg text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer justify-center"
+              className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] disabled:opacity-40 font-semibold px-3 py-1.5 rounded-xl text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1 cursor-pointer shrink-0"
             >
               <Send className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Send</span>
