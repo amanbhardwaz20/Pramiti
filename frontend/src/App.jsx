@@ -26,17 +26,9 @@ function parseJwt(token) {
   }
 }
 
-const DEFAULT_DEV_USER = {
-  id: 'dev-tester-id-123',
-  email: 'dev.tester@pramiti.local',
-  user_metadata: { full_name: 'Dev Tester' },
-  role: 'user'
-};
-
 export default function App() {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [demoUser, setDemoUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
   const [oauthError, setOauthError] = useState(null);
@@ -65,7 +57,6 @@ export default function App() {
         // User was deleted from Supabase Auth or token revoked -> sign out cleanly
         supabase.auth.signOut().catch(() => {});
         setUser(null);
-        setDemoUser(null);
         setIsAuthenticated(false);
         setLoading(false);
       } else {
@@ -89,7 +80,6 @@ export default function App() {
           console.warn('[Auth State] User account no longer exists in Supabase. Revoking session...');
           await supabase.auth.signOut().catch(() => {});
           setUser(null);
-          setDemoUser(null);
           setIsAuthenticated(false);
         } else {
           const userRole = verifiedUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
@@ -98,7 +88,6 @@ export default function App() {
         }
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
-        setDemoUser(null);
         setIsAuthenticated(false);
       }
       setLoading(false);
@@ -113,24 +102,14 @@ export default function App() {
   const handleGoogleSignIn = async () => {
     setAuthError(null);
     const res = await signInWithGoogle();
-
-    if (res?.fallback) {
-      setDemoUser(DEFAULT_DEV_USER);
-      setUser(DEFAULT_DEV_USER);
-      setIsAuthenticated(true);
+    if (res?.error) {
+      setAuthError(res.error.message || 'Google sign in failed.');
     }
-  };
-
-  const handleStartDemoSession = () => {
-    setDemoUser(DEFAULT_DEV_USER);
-    setUser(DEFAULT_DEV_USER);
-    setIsAuthenticated(true);
   };
 
   const handleLogout = async () => {
     await signOut();
     setUser(null);
-    setDemoUser(null);
     setIsAuthenticated(false);
   };
 
@@ -169,15 +148,14 @@ export default function App() {
             />
           )}
 
-          {!isAuthenticated || !activeUser ? (
+          {!isAuthenticated || !user ? (
             <LandingPage
               onGoogleSignIn={handleGoogleSignIn}
-              onDemoLogin={handleStartDemoSession}
               authError={authError}
             />
           ) : (
             <WorkspaceShell
-              user={activeUser}
+              user={user}
               onLogout={handleLogout}
               sidebarOpen={sidebarOpen}
               setSidebarOpen={setSidebarOpen}
