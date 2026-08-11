@@ -21,8 +21,18 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
     };
   }, [attachments]);
 
+  const sanitizedInputPrompt = (inputPrompt || '').replace(/[\s\0]+$/, '');
+  const hasValidContent = sanitizedInputPrompt.trim().length > 0 || attachments.length > 0;
+
   const handleKeyDown = (e) => {
     if (readOnlyMode) return;
+
+    // Block Enter-to-send completely if input has no valid character or attachment
+    if (e.key === 'Enter' && !hasValidContent) {
+      e.preventDefault();
+      return;
+    }
+
     const enterToSend = localStorage.getItem('pramiti_enter_to_send') !== 'false';
     if (enterToSend) {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -183,10 +193,14 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
         ) : (
           <button
             onClick={handleSend}
-            disabled={readOnlyMode || isProcessing || (!inputPrompt.trim() && attachments.length === 0)}
+            disabled={readOnlyMode || isProcessing || !hasValidContent}
             type="button"
             aria-label="Send message"
-            className="bg-[#28292a] hover:bg-zinc-700 disabled:opacity-40 text-white font-medium text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-colors cursor-pointer flex-shrink-0"
+            className={`bg-[#28292a] text-white font-medium text-sm px-4 py-2 rounded-full flex items-center gap-2 transition-all flex-shrink-0 ${
+              readOnlyMode || isProcessing || !hasValidContent
+                ? 'opacity-40 cursor-not-allowed pointer-events-none'
+                : 'hover:bg-zinc-700 cursor-pointer'
+            }`}
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             <span>Send</span>
