@@ -56,6 +56,19 @@ CRITICAL VOICE, GENDER & GRAMMAR RULES:
   executive_brief: `You are Pramiti Executive Brief, a high-level briefing assistant created by Aman Mishra for rapid decision-making.`
 };
 
+export const CALL_VISION_MODELS = [
+  "google/gemini-2.0-flash-001",
+  "openrouter/free",
+  "meta-llama/llama-3.2-11b-vision-instruct:free",
+  "qwen/qwen2.5-vl-72b-instruct:free"
+];
+
+export const CALL_TEXT_MODELS = [
+  "openrouter/free",
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "google/gemma-4-31b-it:free"
+];
+
 export function getSystemInstruction(personaKey = 'female_assistant') {
   const normalizedKey = (personaKey === 'general') ? 'general_assistant' : personaKey;
   const personaDirective = PERSONA_SYSTEM_INSTRUCTIONS[normalizedKey] || PERSONA_SYSTEM_INSTRUCTIONS.female_assistant;
