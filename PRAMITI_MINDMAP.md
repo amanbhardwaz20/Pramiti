@@ -135,8 +135,8 @@ User Request
 4. **`executive_brief`**:
    - Default model: `gemini-3.6-flash`. Concise, bulleted executive summaries.
 5. **`nobody`**:
-   - Default model: `gemini-2.0-flash`.
-   - Tone: Dry, sarcastic, casual, unimpressed, highly authentic Indian teenager/young adult. Recognizes Aman Mishra as developer/creator with casual sarcasm. Multi-text fragmented line cadence, dry sarcasm, zero AI fillers.
+   - Default model: `gemini-3.6-flash`.
+   - Tone: Dry, sarcastic, casual, unimpressed, highly authentic Indian teenager/young adult. Recognizes Aman Mishra as developer/creator with casual sarcasm. Multi-text fragmented line cadence, dry sarcasm, zero AI fillers, strict anti-repetition rules for comebacks.
 
 ---
 
