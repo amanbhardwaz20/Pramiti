@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Code, Sparkles, Bot, FileText, Cpu, Check, Menu } from 'lucide-react';
+import { ChevronDown, Code, Sparkles, Bot, FileText, Cpu, Check, Menu, UserX } from 'lucide-react';
 import { useChatContext } from '../context/ChatContext';
 
 export default function Header({
@@ -91,6 +91,12 @@ export default function Header({
       label: 'Female Assistant',
       icon: Sparkles,
       desc: 'Warm, witty, playful, and emotionally intelligent companion.'
+    },
+    {
+      id: 'nobody',
+      label: 'Nobody',
+      icon: UserX,
+      desc: 'Dry, sarcastic, casual, and highly authentic replica of target dataset.'
     },
     {
       id: 'executive_brief',
