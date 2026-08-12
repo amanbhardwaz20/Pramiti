@@ -384,16 +384,20 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-5 mb-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[var(--badge-bg)] border border-[var(--badge-border)] text-[var(--badge-text)] flex items-center justify-center font-bold shadow-md">
-            <Crown className="w-5 h-5 text-gray-300" />
+            {isSuperAdmin ? <Crown className="w-5 h-5 text-amber-400" /> : <Shield className="w-5 h-5 text-emerald-400" />}
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              <span>Pramiti Super Admin Console</span>
+              <span>{isSuperAdmin ? 'Pramiti Super Admin Console' : 'Pramiti Admin Console'}</span>
               <span className="px-2.5 py-0.5 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)] border border-[var(--badge-border)] font-mono text-xs font-semibold">
-                ● Live System Active
+                {isSuperAdmin ? '● Master Controls Active' : '● Read-Only Moderator Active'}
               </span>
             </h1>
-            <p className="text-xs text-gray-400 mt-0.5">Real-time system telemetry, user management, and privacy compliance controls</p>
+            <p className="text-xs text-gray-400 mt-0.5">
+              {isSuperAdmin 
+                ? 'Real-time system telemetry, user management, and privacy compliance controls' 
+                : 'Real-time system telemetry, active session inspection, and user directory'}
+            </p>
           </div>
         </div>
 
@@ -483,7 +487,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                 </div>
               </div>
               <div className="text-2xl font-bold text-white tracking-tight">
-                {metrics.totalUsers} {metrics.totalUsers === 1 ? 'Registered User' : 'Registered Users'}
+                {((metrics.totalUsers && metrics.totalUsers > 0) ? metrics.totalUsers : (userList.length > 0 ? userList.length : 1)).toLocaleString()} {((metrics.totalUsers && metrics.totalUsers > 0 ? metrics.totalUsers : userList.length) === 1 ? 'Registered User' : 'Registered Users')}
               </div>
               <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-2 font-mono">
                 <span>● Live authenticated session</span>

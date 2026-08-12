@@ -19,65 +19,56 @@ let routerLogHistory = [
 export async function getAdminTelemetry(req, res) {
   try {
     let usersList = [];
-    let totalUsersCount = 1;
+    let totalUsersCount = 0;
+
+    const { data: dbProfiles, count: profileCount } = await supabase.from('profiles').select('*', { count: 'exact' });
+    if (typeof profileCount === 'number') {
+      totalUsersCount = profileCount;
+    }
+
+    const profileMap = new Map((dbProfiles || []).map(p => [p.id, p]));
+    const profileEmailMap = new Map((dbProfiles || []).map(p => [p.email, p]));
 
     if (supabase && supabase.auth && supabase.auth.admin) {
-      const { data: authData, error: authErr } = await supabase.auth.admin.listUsers();
-      const { data: dbProfiles } = await supabase.from('profiles').select('id, email, role, updated_at');
-      const profileMap = new Map((dbProfiles || []).map(p => [p.id, p]));
-      const profileEmailMap = new Map((dbProfiles || []).map(p => [p.email, p]));
+      try {
+        const { data: authData, error: authErr } = await supabase.auth.admin.listUsers();
+        if (!authErr && authData && authData.users) {
+          totalUsersCount = Math.max(totalUsersCount, authData.users.length);
+          usersList = authData.users.map(u => {
+            const prof = profileMap.get(u.id) || profileEmailMap.get(u.email);
+            const resolvedRole = u.email === 'amankumarmishra341@gmail.com' 
+              ? 'super_admin' 
+              : (prof?.role || u.user_metadata?.role || u.app_metadata?.role || 'user');
 
-      if (!authErr && authData && authData.users) {
-        totalUsersCount = authData.users.length;
-        usersList = authData.users.map(u => {
-          const prof = profileMap.get(u.id) || profileEmailMap.get(u.email);
-          const resolvedRole = u.email === 'amankumarmishra341@gmail.com' 
-            ? 'super_admin' 
-            : (prof?.role || u.user_metadata?.role || u.app_metadata?.role || 'user');
-
-          return {
-            id: u.id,
-            email: u.email,
-            fullName: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split('@')[0] : 'Platform User'),
-            avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture || null,
-            role: resolvedRole,
-            createdAt: u.created_at,
-            updatedAt: prof?.updated_at || u.updated_at || u.created_at,
-            lastSignInAt: u.last_sign_in_at || u.created_at
-          };
-        });
-      }
+            return {
+              id: u.id,
+              email: u.email,
+              fullName: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split('@')[0] : 'Platform User'),
+              avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture || null,
+              role: resolvedRole,
+              createdAt: u.created_at,
+              updatedAt: prof?.updated_at || u.updated_at || u.created_at,
+              lastSignInAt: u.last_sign_in_at || u.created_at
+            };
+          });
+        }
+      } catch (_) {}
     }
 
-    if (usersList.length === 0) {
-      const { data: dbProfiles, count } = await supabase.from('profiles').select('*', { count: 'exact' }).order('created_at', { ascending: false });
-      if (dbProfiles && dbProfiles.length > 0) {
-        totalUsersCount = count || dbProfiles.length;
-        usersList = dbProfiles.map(u => ({
-          id: u.id,
-          email: u.email || 'user@example.com',
-          fullName: u.full_name || (u.email ? u.email.split('@')[0] : 'Platform User'),
-          avatarUrl: u.avatar_url || null,
-          role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.role || 'user'),
-          createdAt: u.created_at || new Date().toISOString(),
-          lastSignInAt: u.updated_at || u.created_at || new Date().toISOString()
-        }));
-      } else {
-        usersList = [
-          {
-            id: 'dae52890-f7be-44a7-be3c-e8973d8d1d4b',
-            email: 'amankumarmishra341@gmail.com',
-            fullName: 'Aman Mishra',
-            avatarUrl: null,
-            role: 'super_admin',
-            createdAt: new Date().toISOString(),
-            lastSignInAt: 'Just now'
-          }
-        ];
-      }
+    if (usersList.length === 0 && dbProfiles && dbProfiles.length > 0) {
+      usersList = dbProfiles.map(u => ({
+        id: u.id,
+        email: u.email || 'user@example.com',
+        fullName: u.full_name || (u.email ? u.email.split('@')[0] : 'Platform User'),
+        avatarUrl: u.avatar_url || null,
+        role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.role || 'user'),
+        createdAt: u.created_at || new Date().toISOString(),
+        updatedAt: u.updated_at || u.created_at || new Date().toISOString(),
+        lastSignInAt: u.updated_at || u.created_at || new Date().toISOString()
+      }));
     }
 
-    // Lock Super Admin (amankumarmishra341@gmail.com) at top #1, rest sorted by most recent created date
+    // 3-Tier Sort: Super Admin #1, Admins by updated_at, Users by created_at
     usersList.sort((a, b) => {
       const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
       const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
@@ -85,33 +76,32 @@ export async function getAdminTelemetry(req, res) {
       if (isSuperA && !isSuperB) return -1;
       if (isSuperB && !isSuperA) return 1;
 
-      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      const isAdminA = a.role === 'admin' || a.role === 'Admin';
+      const isAdminB = b.role === 'admin' || b.role === 'Admin';
+
+      if (isAdminA && !isAdminB) return -1;
+      if (isAdminB && !isAdminA) return 1;
+
+      if (isAdminA && isAdminB) {
+        const timeA = new Date(a.updatedAt || a.updated_at || a.createdAt || a.created_at || 0).getTime();
+        const timeB = new Date(b.updatedAt || b.updated_at || b.createdAt || b.created_at || 0).getTime();
+        return timeB - timeA;
+      }
+
+      const joinA = new Date(a.createdAt || a.created_at || 0).getTime();
+      const joinB = new Date(b.createdAt || b.created_at || 0).getTime();
+      return joinB - joinA;
     });
 
-    // Identify Super Admin user ID to exclude Super Admin prompts from Total Prompts count
-    const superAdminUser = usersList.find(u => u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin');
-    const superAdminId = superAdminUser?.id;
+    const finalTotalUsers = Math.max(usersList.length, totalUsersCount, 1);
 
-    let realUserPrompts = 0;
-    if (superAdminId) {
-      const { data: nonAdminThreads } = await supabase.from('threads').select('id').neq('user_id', superAdminId);
-      if (nonAdminThreads && nonAdminThreads.length > 0) {
-        const threadIds = nonAdminThreads.map(t => t.id);
-        const { count: promptCount } = await supabase
-          .from('messages')
-          .select('*', { count: 'exact', head: true })
-          .eq('role', 'user')
-          .in('thread_id', threadIds);
-        realUserPrompts = typeof promptCount === 'number' ? promptCount : 0;
-      }
-    } else {
-      const { count: promptCount } = await supabase
-        .from('messages')
-        .select('*', { count: 'exact', head: true })
-        .eq('role', 'user');
-      realUserPrompts = typeof promptCount === 'number' ? promptCount : 0;
-    }
+    // Calculate total user prompts processed across platform
+    const { count: promptCount } = await supabase
+      .from('messages')
+      .select('*', { count: 'exact', head: true })
+      .eq('role', 'user');
 
+    const realUserPrompts = typeof promptCount === 'number' ? promptCount : 0;
     const { count: threadCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
     const { count: messageCount } = await supabase.from('messages').select('*', { count: 'exact', head: true });
 
@@ -121,7 +111,7 @@ export async function getAdminTelemetry(req, res) {
     return res.status(200).json({
       success: true,
       metrics: {
-        totalUsers: usersList.length || totalUsersCount,
+        totalUsers: finalTotalUsers,
         totalPromptRequests: realUserPrompts,
         activeModelRoute: 'Groq: Llama 3.3 70B',
         servicesOperational: 3,
