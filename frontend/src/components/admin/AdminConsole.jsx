@@ -639,10 +639,27 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                     const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
                     const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
 
+                    // 1. Super Admin is always #1 locked on top
                     if (isSuperA && !isSuperB) return -1;
                     if (isSuperB && !isSuperA) return 1;
 
-                    return new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0);
+                    const isAdminA = a.role === 'admin' || a.role === 'Admin';
+                    const isAdminB = b.role === 'admin' || b.role === 'Admin';
+
+                    // 2. Admins are placed next, ordered by most recent promoted / updated date
+                    if (isAdminA && !isAdminB) return -1;
+                    if (isAdminB && !isAdminA) return 1;
+
+                    if (isAdminA && isAdminB) {
+                      const timeA = new Date(a.updatedAt || a.updated_at || a.createdAt || a.created_at || 0).getTime();
+                      const timeB = new Date(b.updatedAt || b.updated_at || b.createdAt || b.created_at || 0).getTime();
+                      return timeB - timeA;
+                    }
+
+                    // 3. Normal users ordered by most recent joined date
+                    const joinA = new Date(a.createdAt || a.created_at || 0).getTime();
+                    const joinB = new Date(b.createdAt || b.created_at || 0).getTime();
+                    return joinB - joinA;
                   }).map(u => {
                     const isTargetSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
                     const isAdmin = u.role === 'admin' || u.role === 'Admin';

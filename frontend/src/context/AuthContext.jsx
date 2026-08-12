@@ -69,15 +69,29 @@ export function AuthProvider({ children }) {
       }
     };
 
+    const resolveUserRole = async (authUser) => {
+      if (!authUser) return 'user';
+      if (authUser.email === 'amankumarmishra341@gmail.com') return 'super_admin';
+      
+      const metaRole = authUser.user_metadata?.role || authUser.app_metadata?.role;
+      if (metaRole) return metaRole;
+
+      try {
+        const { data: prof } = await supabase.from('profiles').select('role').eq('id', authUser.id).single();
+        if (prof?.role) return prof.role;
+      } catch (_) {}
+      return 'user';
+    };
+
     // Check initial session
-    supabase.auth.getSession().then(({ data: { session: initialSession }, error }) => {
+    supabase.auth.getSession().then(async ({ data: { session: initialSession }, error }) => {
       if (!isMounted) return;
       if (error || !initialSession) {
         setUser(null);
         setSession(null);
         setIsAuthenticated(false);
       } else {
-        const userRole = initialSession.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+        const userRole = await resolveUserRole(initialSession.user);
         setUser({ ...initialSession.user, role: userRole });
         setSession(initialSession);
         setIsAuthenticated(true);
@@ -103,7 +117,7 @@ export function AuthProvider({ children }) {
       }
 
       if (currentSession?.user) {
-        const userRole = currentSession.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+        const userRole = await resolveUserRole(currentSession.user);
         setUser({ ...currentSession.user, role: userRole });
         setSession(currentSession);
         setIsAuthenticated(true);

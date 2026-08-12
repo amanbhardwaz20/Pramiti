@@ -8,7 +8,8 @@ export default function UserProfileCapsule({ user, onLogout, onModalOpenChange }
 
   const userEmail = user?.email || '';
   const userName = user?.user_metadata?.full_name || userEmail.split('@')[0] || 'User';
-  const isSuperAdmin = userEmail === 'amankumarmishra341@gmail.com' || user?.role === 'super_admin' || user?.app_metadata?.role === 'super_admin';
+  const isSuperAdmin = userEmail === 'amankumarmishra341@gmail.com' || user?.role === 'super_admin' || user?.app_metadata?.role === 'super_admin' || user?.user_metadata?.role === 'super_admin';
+  const isAdmin = user?.role === 'admin' || user?.user_metadata?.role === 'admin' || user?.app_metadata?.role === 'admin';
 
   const initials = userName
     .split(' ')
@@ -51,12 +52,17 @@ export default function UserProfileCapsule({ user, onLogout, onModalOpenChange }
             <div className="text-xs font-semibold text-[var(--profile-name,var(--text-primary,#ffffff))] truncate transition-colors">
               {userName}
             </div>
-            {isSuperAdmin && (
+            {isSuperAdmin ? (
               <div className="text-[10px] text-[var(--profile-role,var(--text-secondary,#475569))] font-semibold flex items-center gap-1 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
                 <span>● Super Admin</span>
               </div>
-            )}
+            ) : isAdmin ? (
+              <div className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>● Admin Moderator</span>
+              </div>
+            ) : null}
           </div>
         </div>
         <ChevronUp className={`w-4 h-4 text-[var(--text-muted,gray-300)] transition-transform duration-200 ${isOpen ? 'rotate-180 text-[var(--primary-hover)]' : ''}`} />

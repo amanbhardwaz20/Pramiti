@@ -173,9 +173,14 @@ User Request
    - Message bubbles render clean `Copy` and `Retry` actions in the footer. Download buttons and extra file dropdown menus are removed from message blocks for a distraction-free conversation flow.
    - **7-Minute Auto-Purge Storage Rule**: Every generated Blob file URL and image memory item is registered with an automated 7-minute timer (`420,000 ms`). After 7 minutes, `URL.revokeObjectURL()` automatically evicts the item from memory to guarantee zero storage bloat and enforce storage constraints.
 
-8. **Two-Tier Admin Permission Enforcement (Super Admin vs Admin Moderator)**:
+8. **Two-Tier Admin Permission Enforcement & Permanent Auth/Profile Sync**:
    - **Master Super Admin** (`amankumarmishra341@gmail.com` / `isSuperAdmin`): Holds exclusive master control to promote/demote user roles, delete user accounts, and execute manual 7-day data retention purges.
-   - **Promoted Admin (Moderator)** (`role === 'admin'`): Has read-only inspection access to System Telemetry, Provider Health Status, Active Session Inspection, and User Directory. Destructive/mutating actions (`updateRole`, `deleteUser`, `triggerPurge`) are strictly blocked at both backend controller level and frontend UI level.
+   - **Promoted Admin (Moderator)** (`role === 'admin'`): Permanent role sync updates both Supabase Auth (`user_metadata` / `app_metadata`) and PostgreSQL `profiles` database table. Promoted admins get `● Admin Moderator` profile badges, access to the Admin Console in Read-Only Moderator Mode, while mutating endpoints (`updateRole`, `deleteUser`, `triggerPurge`) remain strictly blocked.
+   - **3-Tier User Directory Ordering**: Super Admin locked #1 on top $\rightarrow$ Promoted Admins ordered by most recent promoted/updated date $\rightarrow$ Normal Users ordered by most recent joined date.
 
-9. **Updating This Mind Map**:
+9. **Instant Thread Auto-Titling & Active Sidebar Preservation**:
+   - Sending the first user message immediately triggers `onAutoTitle()` to seed a quick title and upsert `{ id, user_id, title }` into Supabase `threads` table.
+   - `fetchThreads()` merges active local threads with database records so the active chat thread is never wiped out to `"No previous chats"` while typing.
+
+10. **Updating This Mind Map**:
    - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.

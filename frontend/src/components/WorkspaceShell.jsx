@@ -230,35 +230,34 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           return isRecent && (activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
         });
 
-        if (validThreads.length > 0) {
-          setThreads(prev => {
-            const mapPrev = new Map(prev.map(p => [p.id, p]));
-            return validThreads.map(t => {
-              const existing = mapPrev.get(t.id);
-              const title = (t.title && t.title !== 'New Chat') 
-                ? t.title 
-                : (existing?.title && existing.title !== 'New Chat' ? existing.title : (t.title || 'New Chat'));
-              return {
-                id: t.id,
-                title,
-                group: 'Today',
-                updatedAt: t.updated_at || t.created_at
-              };
-            });
+        setThreads(prev => {
+          const mapPrev = new Map(prev.map(p => [p.id, p]));
+          const formattedDb = validThreads.map(t => {
+            const existing = mapPrev.get(t.id);
+            const title = (t.title && t.title !== 'New Chat') 
+              ? t.title 
+              : (existing?.title && existing.title !== 'New Chat' ? existing.title : (t.title || 'New Chat'));
+            return {
+              id: t.id,
+              title,
+              group: 'Today',
+              updatedAt: t.updated_at || t.created_at
+            };
           });
-          setActiveThreadId(prev => (prev && validThreads.some(f => f.id === prev) ? prev : validThreads[0].id));
-        } else {
-          // No threads in database for user -> clear sidebar threads & reset to new thread
-          setThreads([]);
-          const freshId = `t-${Date.now()}`;
-          setActiveThreadId(freshId);
-          setMessages([]);
-          try {
-            if (user?.id) localStorage.removeItem(`pramiti_${user.id}_saved_threads`);
-            Object.keys(localStorage).forEach(k => {
-              if (k.startsWith('pramiti_msgs_') || (user?.id && k.startsWith(`pramiti_${user.id}_msgs_`))) localStorage.removeItem(k);
-            });
-          } catch (_) {}
+
+          // Preserve any active local thread currently being chatted in
+          const merged = [...formattedDb];
+          prev.forEach(p => {
+            if (!merged.some(m => m.id === p.id) && (p.title !== 'New Chat' || p.id === activeThreadId)) {
+              merged.unshift(p);
+            }
+          });
+
+          return merged;
+        });
+
+        if (validThreads.length > 0) {
+          setActiveThreadId(prev => (prev && (validThreads.some(f => f.id === prev) || prev) ? prev : validThreads[0].id));
         }
       }
     } catch (err) {
