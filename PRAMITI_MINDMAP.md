@@ -175,7 +175,7 @@ User Request
 
 8. **Exclusive Super Admin Role & Permission Enforcement**:
    - **Exclusive Super Admin** (`amankumarmishra341@gmail.com` / `isSuperAdmin`): Holds 100% exclusive access to the `Pramiti Super Admin Console` with `Crown` icon and `● Master Controls Active`. Only Super Admin can view system telemetry, inspect active sessions, manage user directory, delete user accounts, and execute manual 7-day data retention purges.
-   - **Complete Removal of Intermediate Admin Roles**: All intermediate Admin Moderator roles, badges, role promotion actions, and popover buttons have been completely removed from frontend and backend (`adminOnly.js` middleware strictly blocks non-superadmins). Platform users are strictly classified as either Super Admin or standard Users.
+   - **Complete Removal of Intermediate Admin Roles & 2-Tier Ordering**: All intermediate Admin Moderator roles, badges, role promotion actions, and popover buttons have been completely removed. User directory orders Super Admin (`amankumarmishra341@gmail.com`) locked #1 on top (`🔒 Protected Super Admin`), and all remaining platform users ordered by most recent joined date (`User`).
 
 9. **Instant Thread Auto-Titling & Active Sidebar Preservation**:
    - Sending the first user message immediately triggers `onAutoTitle()` to seed a quick title and upsert `{ id, user_id, title }` into Supabase `threads` table.

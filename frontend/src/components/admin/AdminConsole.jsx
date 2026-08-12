@@ -664,26 +664,12 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                     if (isSuperA && !isSuperB) return -1;
                     if (isSuperB && !isSuperA) return 1;
 
-                    const isAdminA = a.role === 'admin' || a.role === 'Admin';
-                    const isAdminB = b.role === 'admin' || b.role === 'Admin';
-
-                    // 2. Admins are placed next, ordered by most recent promoted / updated date
-                    if (isAdminA && !isAdminB) return -1;
-                    if (isAdminB && !isAdminA) return 1;
-
-                    if (isAdminA && isAdminB) {
-                      const timeA = new Date(a.updatedAt || a.updated_at || a.createdAt || a.created_at || 0).getTime();
-                      const timeB = new Date(b.updatedAt || b.updated_at || b.createdAt || b.created_at || 0).getTime();
-                      return timeB - timeA;
-                    }
-
-                    // 3. Normal users ordered by most recent joined date
+                    // 2. All remaining users ordered by most recent joined date
                     const joinA = new Date(a.createdAt || a.created_at || 0).getTime();
                     const joinB = new Date(b.createdAt || b.created_at || 0).getTime();
                     return joinB - joinA;
                   }).map(u => {
                     const isTargetSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
-                    const isAdmin = u.role === 'admin' || u.role === 'Admin';
                     const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : (u.name ? u.name.split(' ').map(n => n[0]).join('').toUpperCase() : '?');
 
                     return (
@@ -707,11 +693,6 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)] font-bold text-[10px] border border-[var(--badge-border)] shadow-sm">
                               <Lock className="w-3 h-3 text-[var(--badge-text)]" />
                               🔒 Protected Super Admin
-                            </span>
-                          ) : isAdmin ? (
-                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/40">
-                              <Shield className="w-3 h-3 text-emerald-400" />
-                              Admin
                             </span>
                           ) : (
                             <span className="px-2.5 py-1 rounded-full bg-[var(--secondary-bg)] text-[var(--secondary-text)] text-[10px] border border-[var(--border-color)] font-medium">
