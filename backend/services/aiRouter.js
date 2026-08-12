@@ -149,8 +149,9 @@ export const CALL_VISION_MODELS = [
 
 export const CALL_TEXT_MODELS = [
   "google/gemini-3.6-flash",
-  "llama-3.3-70b-versatile",
-  "llama-3.1-8b-instant"
+  "meta-llama/llama-3.3-70b-instruct",
+  "meta-llama/llama-3.1-8b-instruct:free",
+  "openrouter/free"
 ];
 
 export function getSystemInstruction(personaKey = 'female_assistant') {
@@ -422,8 +423,17 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
     }
   }
 
+  const normalizeOpenRouterSlug = (slug) => {
+    if (!slug || typeof slug !== 'string') return 'openrouter/free';
+    if (slug.includes('2.0-flash') || slug.includes('gemini-2.0')) return 'google/gemini-3.6-flash';
+    if (slug === 'llama-3.3-70b-versatile' || slug === 'groq/llama-3.3-70b') return 'meta-llama/llama-3.3-70b-instruct';
+    if (slug === 'llama-3.1-8b-instant') return 'meta-llama/llama-3.1-8b-instruct:free';
+    return slug;
+  };
+
   const hasAttachments = attachments && attachments.length > 0;
-  const modelList = hasAttachments ? CALL_VISION_MODELS : [targetModel, ...CALL_TEXT_MODELS.filter(m => m !== targetModel)];
+  const rawModelList = hasAttachments ? CALL_VISION_MODELS : [targetModel, ...CALL_TEXT_MODELS];
+  const modelList = [...new Set(rawModelList.map(normalizeOpenRouterSlug))];
 
   let lastError = null;
 
