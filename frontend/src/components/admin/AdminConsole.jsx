@@ -28,6 +28,10 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_B
 
 export default function AdminConsole({ user, onClose, onInspectChat }) {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'users' | 'inspector' | 'retention'
+
+  const currentUserEmail = user?.email || '';
+  const currentUserRole = user?.role || user?.app_metadata?.role || '';
+  const isSuperAdmin = currentUserEmail === 'amankumarmishra341@gmail.com' || currentUserRole === 'super_admin' || currentUserRole === 'Super Admin';
   
   const [metrics, setMetrics] = useState({
     totalUsers: 0,
@@ -202,6 +206,11 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   };
 
   const handleUpdateRole = async (targetUser, newRole) => {
+    if (!isSuperAdmin) {
+      showToast('Forbidden: Only Master Super Admin can modify user roles.');
+      return;
+    }
+
     if (targetUser.email === 'amankumarmishra341@gmail.com' || targetUser.role === 'super_admin' || targetUser.role === 'Super Admin') {
       showToast('Forbidden: Super Admin role is immutable.');
       return;
@@ -219,7 +228,8 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
         setUserList(prev => prev.map(u => u.id === targetUser.id ? { ...u, role: newRole } : u));
         showToast(`User ${targetUser.email} role updated to ${newRole}`);
       } else {
-        showToast(`Role updated to ${newRole}`);
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || `Role updated to ${newRole}`);
         setUserList(prev => prev.map(u => u.id === targetUser.id ? { ...u, role: newRole } : u));
       }
     } catch (e) {
@@ -229,6 +239,12 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   };
 
   const handleDeleteUser = async (targetUser) => {
+    if (!isSuperAdmin) {
+      showToast('Forbidden: Only Master Super Admin can delete user accounts.');
+      setDeleteModalUser(null);
+      return;
+    }
+
     if (targetUser.email === 'amankumarmishra341@gmail.com' || targetUser.role === 'super_admin' || targetUser.role === 'Super Admin') {
       showToast('Forbidden: Super Admin account cannot be deleted.');
       setDeleteModalUser(null);
@@ -277,6 +293,11 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   const [purgeLoading, setPurgeLoading] = useState(false);
 
   const handleTriggerPurge = async () => {
+    if (!isSuperAdmin) {
+      showToast('Forbidden: Only Master Super Admin can execute data retention purges.');
+      return;
+    }
+
     setPurgeLoading(true);
     try {
       const authHeaders = await getAuthHeaders();
@@ -623,7 +644,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
                     return new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0);
                   }).map(u => {
-                    const isSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
+                    const isTargetSuperAdmin = u.email === 'amankumarmishra341@gmail.com' || u.role === 'super_admin' || u.role === 'Super Admin';
                     const isAdmin = u.role === 'admin' || u.role === 'Admin';
                     const initials = u.fullName ? u.fullName.split(' ').map(n => n[0]).join('').toUpperCase() : (u.name ? u.name.split(' ').map(n => n[0]).join('').toUpperCase() : '?');
 
@@ -644,7 +665,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                         </td>
 
                         <td className="px-4 py-3.5 whitespace-nowrap">
-                          {isSuperAdmin ? (
+                          {isTargetSuperAdmin ? (
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)] font-bold text-[10px] border border-[var(--badge-border)] shadow-sm">
                               <Lock className="w-3 h-3 text-[var(--badge-text)]" />
                               🔒 Protected Super Admin
@@ -681,7 +702,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                         </td>
 
                         <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                          {isSuperAdmin ? (
+                          {isTargetSuperAdmin ? (
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
@@ -699,7 +720,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                                 <span>{copiedId ? 'Copied!' : 'Copy ID'}</span>
                               </button>
                             </div>
-                          ) : (
+                          ) : isSuperAdmin ? (
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
@@ -717,6 +738,24 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>Delete User</span>
                               </button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleCopyUserId(u.id)}
+                                className="px-3 py-1.5 rounded-lg bg-[var(--secondary-bg)] hover:bg-gray-800 text-[var(--secondary-text)] border border-[var(--border-color)] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 min-h-[36px]"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>{copiedId ? 'Copied!' : 'Copy ID'}</span>
+                              </button>
+                              <span
+                                className="px-2.5 py-1 rounded-lg bg-[var(--secondary-bg)] text-gray-500 border border-[var(--border-color)] text-xs font-medium cursor-not-allowed opacity-60 flex items-center gap-1"
+                                title="Super Admin permission required to modify user roles or delete users"
+                              >
+                                <Lock className="w-3 h-3 text-gray-500" />
+                                <span>Read Only</span>
+                              </span>
                             </div>
                           )}
                         </td>
@@ -755,11 +794,12 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
               <button
                 type="button"
                 onClick={handleTriggerPurge}
-                disabled={purgeLoading}
-                className="w-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold py-2.5 px-3 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 text-xs cursor-pointer min-h-[44px] disabled:opacity-50"
+                disabled={purgeLoading || !isSuperAdmin}
+                title={!isSuperAdmin ? "Super Admin permission required to execute manual retention purges" : "Trigger policy verification and purge expired thread records"}
+                className="w-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold py-2.5 px-3 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 text-xs cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Trash2 className={`w-3.5 h-3.5 ${purgeLoading ? 'animate-spin' : ''}`} />
-                <span>{purgeLoading ? 'Purging Expired Records...' : 'Trigger 7-Day Purge'}</span>
+                <span>{purgeLoading ? 'Purging Expired Records...' : (!isSuperAdmin ? 'Super Admin Only' : 'Trigger 7-Day Purge')}</span>
               </button>
             </div>
 

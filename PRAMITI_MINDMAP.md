@@ -173,5 +173,9 @@ User Request
    - Message bubbles render clean `Copy` and `Retry` actions in the footer. Download buttons and extra file dropdown menus are removed from message blocks for a distraction-free conversation flow.
    - **7-Minute Auto-Purge Storage Rule**: Every generated Blob file URL and image memory item is registered with an automated 7-minute timer (`420,000 ms`). After 7 minutes, `URL.revokeObjectURL()` automatically evicts the item from memory to guarantee zero storage bloat and enforce storage constraints.
 
-8. **Updating This Mind Map**:
+8. **Two-Tier Admin Permission Enforcement (Super Admin vs Admin Moderator)**:
+   - **Master Super Admin** (`amankumarmishra341@gmail.com` / `isSuperAdmin`): Holds exclusive master control to promote/demote user roles, delete user accounts, and execute manual 7-day data retention purges.
+   - **Promoted Admin (Moderator)** (`role === 'admin'`): Has read-only inspection access to System Telemetry, Provider Health Status, Active Session Inspection, and User Directory. Destructive/mutating actions (`updateRole`, `deleteUser`, `triggerPurge`) are strictly blocked at both backend controller level and frontend UI level.
+
+9. **Updating This Mind Map**:
    - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.

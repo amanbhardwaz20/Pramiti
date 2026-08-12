@@ -307,6 +307,13 @@ export async function getAdminLogs(req, res) {
 export async function updateRole(req, res) {
   const { targetUserId, targetEmail, newRole } = req.body || {};
 
+  if (!req.isSuperAdmin) {
+    return res.status(403).json({
+      success: false,
+      error: 'Forbidden: Only Super Admin can modify user roles.'
+    });
+  }
+
   if (targetEmail === 'amankumarmishra341@gmail.com') {
     return res.status(403).json({
       success: false,
@@ -393,6 +400,13 @@ export async function getAdminThreadMessages(req, res) {
 }
 
 export async function deleteUser(req, res) {
+  if (!req.isSuperAdmin) {
+    return res.status(403).json({
+      success: false,
+      error: 'Forbidden: Only Super Admin can delete user accounts.'
+    });
+  }
+
   const payload = { ...req.query, ...req.body };
   let { userId, targetUserId, targetEmail } = payload;
   let idToDelete = userId || targetUserId;
@@ -460,6 +474,13 @@ export async function deleteUser(req, res) {
 }
 
 export async function triggerPurge(req, res) {
+  if (!req.isSuperAdmin) {
+    return res.status(403).json({
+      success: false,
+      error: 'Forbidden: Only Super Admin can execute manual data retention purges.'
+    });
+  }
+
   try {
     const purgeResult = await purgeExpiredData();
     return res.status(200).json({
