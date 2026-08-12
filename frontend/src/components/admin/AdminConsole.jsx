@@ -110,43 +110,26 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
     }
   };
 
-  const fetchAdminEndpoint = async (path, headers) => {
-    const urls = [
-      `/api/admin${path}`,
-      `${API_BASE_URL}/api/admin${path}`,
-      `http://localhost:5000/api/admin${path}`
-    ];
-    for (const url of urls) {
-      try {
-        const res = await fetch(url, { headers });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && (data.metrics || data.users || data.sessions || data.success)) {
-            return data;
-          }
-        }
-      } catch (_) {}
-    }
-    return null;
-  };
-
   const fetchUsers = async () => {
     setUsersLoading(true);
     try {
       let authHeaders = await getAuthHeaders();
-      let data = await fetchAdminEndpoint('/users', authHeaders);
-
-      if (!data) {
+      // Primary: hit dedicated /api/admin/users endpoint (uses service role key)
+      let res = await fetch(`${API_BASE_URL}/api/admin/users`, { headers: authHeaders });
+      if (!res.ok) {
         const { data: refData } = await supabase.auth.refreshSession();
         if (refData?.session?.access_token) {
           authHeaders = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${refData.session.access_token}` };
-          data = await fetchAdminEndpoint('/users', authHeaders);
+          res = await fetch(`${API_BASE_URL}/api/admin/users`, { headers: authHeaders });
         }
       }
 
-      if (data && data.users && Array.isArray(data.users) && data.users.length > 0) {
-        setUserList(data.users);
-        return;
+      if (res.ok) {
+        const data = await res.json();
+        if (data.users && Array.isArray(data.users) && data.users.length > 0) {
+          setUserList(data.users);
+          return;
+        }
       }
 
       // Fallback: query profiles table directly via Supabase client
@@ -181,29 +164,33 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
       let fetchedSessions = [];
       let backendMetrics = null;
 
-      let telemetryData = await fetchAdminEndpoint('/telemetry', authHeaders);
-      if (!telemetryData) {
+      let res = await fetch(`${API_BASE_URL}/api/admin/telemetry`, { headers: authHeaders });
+      if (!res.ok) {
         const { data: refData } = await supabase.auth.refreshSession();
         if (refData?.session?.access_token) {
           authHeaders = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${refData.session.access_token}` };
-          telemetryData = await fetchAdminEndpoint('/telemetry', authHeaders);
+          res = await fetch(`${API_BASE_URL}/api/admin/telemetry`, { headers: authHeaders });
         }
       }
 
-      if (telemetryData) {
-        if (telemetryData.metrics) {
-          backendMetrics = telemetryData.metrics;
+      if (res.ok) {
+        const data = await res.json();
+        if (data.metrics) {
+          backendMetrics = data.metrics;
         }
-        if (telemetryData.users && Array.isArray(telemetryData.users) && telemetryData.users.length > 0) {
-          fetchedUsers = telemetryData.users;
-          setUserList(telemetryData.users);
+        if (data.users && Array.isArray(data.users) && data.users.length > 0) {
+          fetchedUsers = data.users;
+          setUserList(data.users);
         }
       }
 
-      const sessionData = await fetchAdminEndpoint('/active-sessions', authHeaders);
-      if (sessionData && sessionData.sessions && Array.isArray(sessionData.sessions)) {
-        fetchedSessions = sessionData.sessions;
-        setActiveSessions(sessionData.sessions);
+      const sessRes = await fetch(`${API_BASE_URL}/api/admin/active-sessions`, { headers: authHeaders });
+      if (sessRes.ok) {
+        const sessData = await sessRes.json();
+        if (sessData.sessions && Array.isArray(sessData.sessions)) {
+          fetchedSessions = sessData.sessions;
+          setActiveSessions(sessData.sessions);
+        }
       }
 
       if (backendMetrics) {
