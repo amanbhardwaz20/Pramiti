@@ -23,12 +23,6 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
                        user?.user_metadata?.role === 'super_admin' ||
                        user?.role === 'super_admin';
 
-  const isAdmin = user?.role === 'admin' || 
-                  user?.user_metadata?.role === 'admin' || 
-                  user?.app_metadata?.role === 'admin';
-
-  const hasAdminAccess = isSuperAdmin || isAdmin;
-
   const handleSignOut = async () => {
     try {
       await supabase.auth.signOut();
@@ -68,7 +62,7 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
             <span className="truncate">Settings & Preferences</span>
           </button>
 
-          {hasAdminAccess && (
+          {isSuperAdmin && (
             <button
               onClick={() => {
                 if (onModalOpenChange) onModalOpenChange('admin');
@@ -80,12 +74,8 @@ export default function UserProfilePopover({ user, onClose, onLogout, onModalOpe
                 <Shield className="w-3.5 h-3.5 text-[var(--badge-text)] shrink-0" />
                 <span className="font-semibold text-xs truncate">Admin Console</span>
               </div>
-              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border shrink-0 whitespace-nowrap ${
-                isSuperAdmin 
-                  ? 'bg-[var(--primary)] text-[var(--primary-text)] border-[var(--primary-hover)]' 
-                  : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-              }`}>
-                {isSuperAdmin ? 'Super Admin' : 'Admin'}
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-text)] border border-[var(--primary-hover)] shrink-0 whitespace-nowrap">
+                Super Admin
               </span>
             </button>
           )}

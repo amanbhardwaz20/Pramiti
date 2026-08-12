@@ -69,17 +69,9 @@ export function AuthProvider({ children }) {
       }
     };
 
-    const resolveUserRole = async (authUser) => {
+    const resolveUserRole = (authUser) => {
       if (!authUser) return 'user';
       if (authUser.email === 'amankumarmishra341@gmail.com') return 'super_admin';
-      
-      const metaRole = authUser.user_metadata?.role || authUser.app_metadata?.role;
-      if (metaRole) return metaRole;
-
-      try {
-        const { data: prof } = await supabase.from('profiles').select('role').eq('id', authUser.id).single();
-        if (prof?.role) return prof.role;
-      } catch (_) {}
       return 'user';
     };
 

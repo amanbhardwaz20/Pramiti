@@ -36,9 +36,7 @@ export async function getAdminTelemetry(req, res) {
           totalUsersCount = Math.max(totalUsersCount, authData.users.length);
           usersList = authData.users.map(u => {
             const prof = profileMap.get(u.id) || profileEmailMap.get(u.email);
-            const resolvedRole = u.email === 'amankumarmishra341@gmail.com' 
-              ? 'super_admin' 
-              : (prof?.role || u.user_metadata?.role || u.app_metadata?.role || 'user');
+            const resolvedRole = u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
 
             return {
               id: u.id,
@@ -61,32 +59,20 @@ export async function getAdminTelemetry(req, res) {
         email: u.email || 'user@example.com',
         fullName: u.full_name || (u.email ? u.email.split('@')[0] : 'Platform User'),
         avatarUrl: u.avatar_url || null,
-        role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.role || 'user'),
+        role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user',
         createdAt: u.created_at || new Date().toISOString(),
         updatedAt: u.updated_at || u.created_at || new Date().toISOString(),
         lastSignInAt: u.updated_at || u.created_at || new Date().toISOString()
       }));
     }
 
-    // 3-Tier Sort: Super Admin #1, Admins by updated_at, Users by created_at
+    // Sort: Super Admin #1, Users by created_at
     usersList.sort((a, b) => {
-      const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
-      const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
+      const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin';
+      const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin';
 
       if (isSuperA && !isSuperB) return -1;
       if (isSuperB && !isSuperA) return 1;
-
-      const isAdminA = a.role === 'admin' || a.role === 'Admin';
-      const isAdminB = b.role === 'admin' || b.role === 'Admin';
-
-      if (isAdminA && !isAdminB) return -1;
-      if (isAdminB && !isAdminA) return 1;
-
-      if (isAdminA && isAdminB) {
-        const timeA = new Date(a.updatedAt || a.updated_at || a.createdAt || a.created_at || 0).getTime();
-        const timeB = new Date(b.updatedAt || b.updated_at || b.createdAt || b.created_at || 0).getTime();
-        return timeB - timeA;
-      }
 
       const joinA = new Date(a.createdAt || a.created_at || 0).getTime();
       const joinB = new Date(b.createdAt || b.created_at || 0).getTime();
