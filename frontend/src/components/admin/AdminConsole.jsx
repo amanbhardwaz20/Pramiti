@@ -95,7 +95,11 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
 
   const getAuthHeaders = async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      let { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        const { data: refData } = await supabase.auth.refreshSession();
+        session = refData?.session;
+      }
       const token = session?.access_token;
       return {
         'Content-Type': 'application/json',
@@ -109,9 +113,17 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   const fetchUsers = async () => {
     setUsersLoading(true);
     try {
-      const authHeaders = await getAuthHeaders();
+      let authHeaders = await getAuthHeaders();
       // Primary: hit dedicated /api/admin/users endpoint (uses service role key)
-      const res = await fetch(`${API_BASE_URL}/api/admin/users`, { headers: authHeaders });
+      let res = await fetch(`${API_BASE_URL}/api/admin/users`, { headers: authHeaders });
+      if (!res.ok) {
+        const { data: refData } = await supabase.auth.refreshSession();
+        if (refData?.session?.access_token) {
+          authHeaders = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${refData.session.access_token}` };
+          res = await fetch(`${API_BASE_URL}/api/admin/users`, { headers: authHeaders });
+        }
+      }
+
       if (res.ok) {
         const data = await res.json();
         if (data.users && Array.isArray(data.users) && data.users.length > 0) {
@@ -119,6 +131,7 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
           return;
         }
       }
+
       // Fallback: query profiles table directly via Supabase client
       const { data: profiles, error } = await supabase
         .from('profiles')
@@ -146,12 +159,20 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   const fetchTelemetry = async () => {
     setLoading(true);
     try {
-      const authHeaders = await getAuthHeaders();
+      let authHeaders = await getAuthHeaders();
       let fetchedUsers = [];
       let fetchedSessions = [];
       let backendMetrics = null;
 
-      const res = await fetch(`${API_BASE_URL}/api/admin/telemetry`, { headers: authHeaders });
+      let res = await fetch(`${API_BASE_URL}/api/admin/telemetry`, { headers: authHeaders });
+      if (!res.ok) {
+        const { data: refData } = await supabase.auth.refreshSession();
+        if (refData?.session?.access_token) {
+          authHeaders = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${refData.session.access_token}` };
+          res = await fetch(`${API_BASE_URL}/api/admin/telemetry`, { headers: authHeaders });
+        }
+      }
+
       if (res.ok) {
         const data = await res.json();
         if (data.metrics) {
