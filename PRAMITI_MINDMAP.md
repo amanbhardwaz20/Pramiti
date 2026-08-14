@@ -13,7 +13,9 @@ mindmap
       Frontend [Vite + React]
         UI Components
           AdminConsole
+          CelestialAstrolabe (3D Armillary Sphere)
           Header & Sidebar
+          LandingPage
           PreferencesModal
         Hooks & State
           useChatStream SSE Hook
@@ -82,6 +84,8 @@ mindmap
 | `backend/middleware/auth.js` | Supabase bearer token verification | `requireAuth` middleware |
 | `frontend/src/hooks/useChatStream.js` | React SSE streaming hook & state manager | `useChatStream()` hook |
 | `frontend/src/config/personas.js` | Frontend persona definitions & defaults | Client persona configuration |
+| `frontend/src/components/CelestialAstrolabe.jsx` | 3D interactive armillary sphere astrolabe | `CelestialAstrolabe` |
+| `frontend/src/components/LandingPage.jsx` | Front landing page & hero showcase | `LandingPage` |
 | `frontend/src/components/admin/AdminConsole.jsx` | System inspection & admin metrics | Admin management UI |
 
 ---
@@ -168,7 +172,7 @@ User Request
 6. **Client-Side Prompt Sanitization & Dynamic Auto-Expanding Input Dock**:
    - All user prompts are automatically sanitized before sending (`replace(/[\s\0]+$/, '')`) to strip trailing spaces, newlines, and null characters (`\0`).
    - If the input consists exclusively of whitespace or null characters, the **Send button is visually greyed out (`opacity-40 pointer-events-none`)** and keyboard `Enter` submission is completely blocked until an actual character or attachment is added.
-   - **Dynamic Multi-Line Expansion**: Single-line prompts render in a sleek `rounded-full` pill. Typing multi-line prompts or pressing `Shift + Enter` triggers auto-height expansion up to 160px and morphs the container into a `rounded-2xl` card with `items-end` alignment, ensuring line 1 is 100% visible at the top with zero text clipping ([InputDock.jsx](file:///d:/Pramiti/frontend/src/components/InputDock.jsx)).
+   - **Dynamic Multi-Line Expansion & Gemini Mobile Architecture**: Single-line prompts render in a sleek `rounded-full` pill. Typing multi-line prompts or pressing `Shift + Enter` triggers auto-height expansion up to `Math.min(160, 30vh)` and morphs the container into a `rounded-2xl` card with `items-end` alignment. The mobile layout is strictly locked to `100dvh` with safe-area bottom padding (`env(safe-area-inset-bottom)`), independent scrollable message feed (`flex-1 min-h-0`), backdrop blur header navigation, and full desktop immunity ([InputDock.jsx](file:///d:/Pramiti/frontend/src/components/InputDock.jsx), [WorkspaceShell.jsx](file:///d:/Pramiti/frontend/src/components/WorkspaceShell.jsx)).
 
 7. **Clean UI Interface & 7-Minute Auto-Purge Storage Purger**:
    - Message bubbles render clean `Copy` and `Retry` actions in the footer. Download buttons and extra file dropdown menus are removed from message blocks for a distraction-free conversation flow.

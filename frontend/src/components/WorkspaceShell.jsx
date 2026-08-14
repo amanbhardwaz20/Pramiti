@@ -333,12 +333,12 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
 
   return (
     <div
-      className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white flex-col transition-colors duration-200"
+      className="flex h-[100dvh] w-full overflow-hidden bg-[var(--bg-root)] text-white flex-col transition-colors duration-200"
     >
       {/* Offline Status Banner */}
       <OfflineBanner />
 
-      <div className="flex-1 flex overflow-hidden w-full h-full relative">
+      <div className="flex-1 min-h-0 flex overflow-hidden w-full h-full relative">
         {/* Left Sidebar */}
         <Sidebar
           threads={threads}
@@ -374,7 +374,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
 
         {/* Main Workspace Canvas */}
         <div
-          className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200 bg-[var(--bg-root)] text-white"
+          className="flex-1 min-w-0 min-h-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200 bg-[var(--bg-root)] text-white"
         >
           {/* Top Header Nav */}
           <Header
@@ -402,7 +402,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
               )}
 
               {/* Unified Parent Container */}
-              <div className="flex-1 w-full max-w-4xl mx-auto flex flex-col h-full px-4 relative overflow-hidden">
+              <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-0 sm:px-4 relative overflow-hidden">
                 {/* Virtualized Messages Scroll Container */}
                 <ChatContainer
                   messages={messages}

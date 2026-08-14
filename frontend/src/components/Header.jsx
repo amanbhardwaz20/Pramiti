@@ -121,7 +121,7 @@ export default function Header({
   const displayBadgeText = currentModel.badgeLabel || currentModel.tag || currentModel.label;
 
   return (
-    <header className="h-14 border-b border-[var(--border-color)] bg-[var(--bg-card)] text-white shadow-md w-full flex items-center justify-between gap-2 px-3 sm:px-4 shrink-0 z-30 select-none relative overflow-visible" role="banner">
+    <header className="h-14 border-b border-[var(--border-color)] bg-[var(--bg-card)]/90 backdrop-blur-md text-white shadow-md w-full flex items-center justify-between gap-2 px-2.5 sm:px-4 shrink-0 z-30 select-none relative overflow-visible" role="banner">
       {/* Mobile Hamburger Button */}
       <button
         onClick={onToggleSidebar}
@@ -141,7 +141,7 @@ export default function Header({
           </span>
         </div>
       ) : (
-        <div className="flex items-center gap-2 max-w-full py-1 flex-1 justify-between sm:justify-start shrink-0 overflow-visible">
+        <div className="flex items-center gap-1.5 sm:gap-2 max-w-full py-1 flex-1 justify-between sm:justify-start shrink-0 overflow-visible">
           {/* Left: Persona Switcher Dropdown Wrapper */}
           <div ref={personaRef} className="relative flex-shrink-0">
           <button
@@ -150,15 +150,15 @@ export default function Header({
             aria-expanded={personaOpen}
             aria-haspopup="true"
             aria-label={`Current persona: ${currentPersona.label}. Click to select AI Persona`}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--badge-border)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
+            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--badge-border)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
           >
-            <PersonaIcon className="w-4 h-4 text-[var(--badge-text)] flex-shrink-0" aria-hidden="true" />
-            <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">Persona: {currentPersona.label}</span>
-            <ChevronDown className={`w-3.5 h-3.5 text-[var(--badge-text)] flex-shrink-0 transition-transform ${personaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            <PersonaIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--badge-text)] flex-shrink-0" aria-hidden="true" />
+            <span className="text-[11px] sm:text-xs font-medium max-w-[85px] xs:max-w-[130px] sm:max-w-none truncate">{currentPersona.label}</span>
+            <ChevronDown className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--badge-text)] flex-shrink-0 transition-transform ${personaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
           {personaOpen && (
-            <div className="absolute top-full left-0 mt-2 z-50 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 shadow-2xl flex flex-col gap-1 text-xs" role="menu" aria-label="AI Persona Options">
+            <div className="absolute top-full left-0 mt-2 z-50 w-[calc(100vw-1.5rem)] sm:w-64 max-w-xs bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 shadow-2xl flex flex-col gap-1 text-xs" role="menu" aria-label="AI Persona Options">
               <div className="text-[10px] font-bold text-[var(--badge-text)] uppercase tracking-wider px-2.5 py-1">
                 Select AI Persona
               </div>
@@ -196,16 +196,16 @@ export default function Header({
             aria-expanded={modelOpen}
             aria-haspopup="true"
             aria-label={`Current active model: ${currentModel.label}. Click to select active AI Model`}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--badge-border)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
+            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 bg-[var(--badge-bg)] hover:bg-[var(--secondary-bg)] border border-[var(--badge-border)] rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer text-[var(--badge-text)] transition-all shadow-sm font-medium"
             title="Switch Active AI Engine Model"
           >
             <span className="w-2 h-2 rounded-full bg-[var(--primary-hover)] animate-pulse flex-shrink-0" aria-hidden="true" />
-            <span className="text-xs font-medium max-w-[140px] sm:max-w-none truncate">{displayBadgeText} Active</span>
-            <ChevronDown className={`w-3.5 h-3.5 text-[var(--badge-text)] flex-shrink-0 transition-transform ${modelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            <span className="text-[11px] sm:text-xs font-medium max-w-[95px] xs:max-w-[140px] sm:max-w-none truncate">{displayBadgeText}</span>
+            <ChevronDown className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--badge-text)] flex-shrink-0 transition-transform ${modelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
           {modelOpen && (
-            <div className="absolute top-full right-0 sm:left-0 mt-2 z-50 w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 shadow-2xl flex flex-col gap-1 text-xs" role="menu" aria-label="Active AI Model Options">
+            <div className="absolute top-full right-0 mt-2 z-50 w-[calc(100vw-1.5rem)] sm:w-64 max-w-xs bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 shadow-2xl flex flex-col gap-1 text-xs" role="menu" aria-label="Active AI Model Options">
               <div className="text-[10px] font-bold text-[var(--badge-text)] uppercase tracking-wider px-2.5 py-1 flex items-center gap-1.5">
                 <Cpu className="w-3.5 h-3.5 text-[var(--badge-text)]" aria-hidden="true" />
                 <span>Select Active AI Model</span>

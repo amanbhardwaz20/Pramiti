@@ -12,12 +12,13 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
 
-  // Auto-expand textarea height dynamically up to 160px and toggle multiline styling
+  // Auto-expand textarea height dynamically up to 30vh (max 160px) and toggle multiline styling
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       const scrollH = textareaRef.current.scrollHeight;
-      textareaRef.current.style.height = `${Math.min(scrollH, 160)}px`;
+      const maxHeight = Math.min(160, Math.floor(window.innerHeight * 0.3));
+      textareaRef.current.style.height = `${Math.min(scrollH, maxHeight)}px`;
       setIsMultiline(scrollH > 36 || (inputPrompt && inputPrompt.includes('\n')));
     }
   }, [inputPrompt]);
@@ -136,7 +137,7 @@ export default function InputDock({ onSend, isStreaming, onStop, readOnlyMode = 
   const enterToSend = localStorage.getItem('pramiti_enter_to_send') !== 'false';
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 pt-4 pb-3 flex flex-col items-center shrink-0 z-30" role="region" aria-label="Chat Input Dock">
+    <div className="w-full max-w-3xl mx-auto px-2.5 sm:px-4 pt-2 sm:pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-center shrink-0 z-30 bg-[var(--bg-root)]/90 backdrop-blur-md sm:bg-transparent sm:backdrop-blur-none border-t border-[var(--border-color)]/30 sm:border-0" role="region" aria-label="Chat Input Dock">
       {/* Upload Error Alert */}
       {uploadError && (
         <div className="w-full mb-2 p-2 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-300 flex items-center justify-between" role="alert">

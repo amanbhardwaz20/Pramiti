@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, ShieldCheck, Zap } from 'lucide-react';
+import CelestialAstrolabe from './CelestialAstrolabe';
 
 export default function LandingPage({ onGoogleSignIn }) {
   return (
@@ -45,17 +46,15 @@ export default function LandingPage({ onGoogleSignIn }) {
         </div>
 
         {/* Headline */}
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.15] mb-6 max-w-4xl">
-          Real Knowledge.{' '}
-          <span className="text-gray-400">
-            Instant Answers.
-          </span>{' '}
-          Zero Clutter.
+        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08] mb-3 max-w-4xl">
+          <span>Smart enough to help.</span>
+          <br />
+          <span className="text-gray-400">Too bored to care.</span>
         </h1>
 
-        {/* Subtitle */}
-        <p className="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto font-normal leading-relaxed mb-10">
-          The developer-focused AI assistant created by <span className="text-white font-semibold">Aman Mishra</span>. Built with real-time token streaming, multi-tier provider failover, and automated 7-day privacy retention.
+        {/* Developer Credit Sub-heading */}
+        <p className="text-xs sm:text-sm text-gray-500 font-normal tracking-wide mb-10">
+          Coded by <span className="font-bold text-white">Aman Mishra</span>. He apologizes for the attitude.
         </p>
 
         {/* Main CTA */}
@@ -80,29 +79,8 @@ export default function LandingPage({ onGoogleSignIn }) {
           </div>
         </div>
 
-        {/* Terminal Code Mockup Block */}
-        <div className="w-full max-w-3xl rounded-2xl bg-[#0a0a0a] border border-neutral-800 shadow-2xl overflow-hidden text-left">
-          <div className="bg-[#121212] px-4 py-3 border-b border-neutral-800 flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-neutral-700" />
-            <div className="w-3 h-3 rounded-full bg-neutral-700" />
-            <div className="w-3 h-3 rounded-full bg-neutral-700" />
-            <span className="text-xs text-gray-400 font-mono ml-2">pramiti-engine.js</span>
-          </div>
-          <div className="p-5 font-mono text-xs sm:text-sm text-gray-300 leading-relaxed overflow-x-auto bg-black">
-            <p className="text-gray-500">// Priority Fallback Engine</p>
-            <p className="text-gray-300">
-              <span className="text-white font-bold">const</span> router = createAIRouter([
-              <span className="text-gray-400">'Groq-Llama-3.3'</span>, 
-              <span className="text-gray-400">'Gemini-2.0-Flash'</span>, 
-              <span className="text-gray-400">'OpenRouter'</span>
-              ]);
-            </p>
-            <p className="mt-2 text-gray-300">
-              <span className="text-white font-bold">await</span> router.streamResponse(&#123; prompt, user &#125;);
-            </p>
-            <p className="mt-2 text-white font-semibold">⚪ Streaming 120 tokens/sec via SSE...</p>
-          </div>
-        </div>
+        {/* Standalone 3D Celestial Astrolabe Showcase */}
+        <CelestialAstrolabe />
       </main>
 
       {/* Footer */}
