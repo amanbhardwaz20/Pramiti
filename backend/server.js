@@ -11,6 +11,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Trust reverse proxy for accurate client IP identification on Render / load balancers
+app.set('trust proxy', 1);
+
 // Configured origins for CORS
 const allowedOrigins = [
   process.env.CLIENT_URL,

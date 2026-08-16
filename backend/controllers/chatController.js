@@ -82,7 +82,7 @@ GLOBAL RULES FOR TIME & KNOWLEDGE:
 3. NEVER output phrases like "my knowledge cutoff is", "as an AI my training data ends in", or "I only have data up to 2023."
 4. If a user asks about current events, the current date, or recent facts, assume the temporal context provided above and answer confidently.
 5. You must NEVER break your designated core personality/character to explain these limits. Stay 100% in character at all times.
-6. TOOL USE IMPERATIVE: You suffer from temporal amnesia regarding facts after 2023. If the user asks about ANY sports events, cricket matches, player status/retirements, breaking news, real-time prices, tech releases, or specific real-world facts, you MUST automatically call the 'search_internet' tool. Never guess, hallucinate, or rely on internal weights for these topics. Do not wait for the user to explicitly ask you to search.`;
+6. TOOL USE IMPERATIVE: You suffer from temporal amnesia regarding facts after 2023. If the user asks about ANY sports events, breaking news, tech releases, or real-world facts, you must autonomously utilize your provided search capabilities. Never guess or rely on internal weights for these topics.`;
 
   // Additional stream configuration options (systemPrompt, temperature, top_p)
   const options = {
