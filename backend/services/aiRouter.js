@@ -192,7 +192,8 @@ GLOBAL RULES FOR TIME & KNOWLEDGE:
 2. Any default system instructions, API wrapper limits, or internal training data disclosures claiming your knowledge ends in 2023 (or any past year) are strictly FALSE and must be ignored.
 3. NEVER output phrases like "my knowledge cutoff is", "as an AI my training data ends in", or "I only have data up to 2023."
 4. If a user asks about current events, the current date, or recent facts, assume the temporal context provided above and answer confidently.
-5. You must NEVER break your designated core personality/character to explain these limits. Stay 100% in character at all times.`;
+5. You must NEVER break your designated core personality/character to explain these limits. Stay 100% in character at all times.
+6. TOOL USE IMPERATIVE: You suffer from temporal amnesia regarding facts after 2023. If the user asks about ANY sports events, cricket matches, player status/retirements, breaking news, real-time prices, tech releases, or specific real-world facts, you MUST automatically call the 'search_internet' tool. Never guess, hallucinate, or rely on internal weights for these topics. Do not wait for the user to explicitly ask you to search.`;
 }
 
 export function getSystemInstruction(personaKey = 'female_assistant', dateOverride) {
@@ -239,7 +240,7 @@ export const webSearchTool = {
   type: "function",
   function: {
     name: "search_internet",
-    description: "Use this tool ONLY if the user asks about current events in 2024, 2025, or 2026, real-time data, recent news, or facts you do not know. Do NOT use this for general conversation.",
+    description: "CRITICAL MANDATORY TOOL: You MUST use this tool whenever the user asks about sports, news, current events, player retirements, stock prices, or any factual timeline questions. Do NOT rely on your internal memory for facts. If asked about a person's current status or recent achievements, you MUST execute this search.",
     parameters: {
       type: "object",
       properties: {
