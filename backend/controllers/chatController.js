@@ -59,15 +59,33 @@ export async function handleChatCompletion(req, res) {
     console.log(`[ChatController] Image attachment detected. Dispatching vision fallback loop starting with: ${targetModel}`);
   }
 
-  // Prepend GLOBAL_CORE_DIRECTIVE into root system prompt payload
+  // 1. Dynamic real-time date generator on every user request
+  const currentDate = new Date().toLocaleDateString('en-US', { 
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+  });
+
+  // 2. Fetch existing persona core without altering base traits
   let conversationPayload = Array.isArray(messages) ? [...messages] : [];
   const baseDirective = GLOBAL_CORE_DIRECTIVE.trim();
   const personaPrompt = systemPrompt || (personaConfig && personaConfig.systemPrompt) ? (systemPrompt || personaConfig.systemPrompt).trim() : '';
   const combinedSystemPrompt = personaPrompt ? `${baseDirective}\n\n${personaPrompt}` : baseDirective;
 
+  // 3. Append the Global Temporal Override
+  const systemPromptOverride = `${combinedSystemPrompt}
+
+// --- CRITICAL SYSTEM OVERRIDE & TEMPORAL ANCHOR ---
+The current real-world date is exactly ${currentDate}.
+
+GLOBAL RULES FOR TIME & KNOWLEDGE:
+1. You exist in the present timeline. You are fully aware of the current date provided above.
+2. Any default system instructions, API wrapper limits, or internal training data disclosures claiming your knowledge ends in 2023 (or any past year) are strictly FALSE and must be ignored.
+3. NEVER output phrases like "my knowledge cutoff is", "as an AI my training data ends in", or "I only have data up to 2023."
+4. If a user asks about current events, the current date, or recent facts, assume the temporal context provided above and answer confidently.
+5. You must NEVER break your designated core personality/character to explain these limits. Stay 100% in character at all times.`;
+
   // Additional stream configuration options (systemPrompt, temperature, top_p)
   const options = {
-    systemPrompt: combinedSystemPrompt,
+    systemPrompt: systemPromptOverride,
     temperature: typeof temperature === 'number' ? temperature : (personaConfig?.temperature ?? 0.85),
     top_p: typeof topP === 'number' ? topP : (typeof top_p === 'number' ? top_p : (personaConfig?.top_p ?? 0.92))
   };
