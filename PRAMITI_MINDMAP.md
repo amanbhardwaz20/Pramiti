@@ -113,7 +113,7 @@ User Request
 2. **Role Normalization**: Roles are mapped to standard `user` and `assistant`.
 3. **Strict Role Alternation**: Google GenAI strictly rejects consecutive messages with the same role. `prepareMessages()` automatically merges adjacent same-role messages so the structure is always `user` $\rightarrow$ `assistant` $\rightarrow$ `user` $\rightarrow$ `assistant`.
 4. **Sliding Token Window**: Truncates conversation context to `tokenWindowLimit` (default: 6 messages).
-5. **Global Temporal Anchor & Knowledge Override**: On every request, `chatController.js` and `aiRouter.js` dynamically compute the real-time server timestamp (`currentDate`) and inject a strict `CRITICAL SYSTEM OVERRIDE & TEMPORAL ANCHOR` block at the end of the persona system prompt. Includes Rule 6 (Tool Use Imperative) and Rule 7 (No Narration for Tools: strictly bans filler phrases like "Let me check" and enforces silent zero-shot tool execution). This permanently prevents 2023 knowledge cutoff hallucinations across all models (Gemini, Groq, OpenRouter) while 100% preserving core persona traits.
+5. **Global Temporal Anchor & Knowledge Override**: On every request, `chatController.js` and `aiRouter.js` dynamically compute the real-time server timestamp (`currentDate`) and inject a strict `CRITICAL SYSTEM OVERRIDE & TEMPORAL ANCHOR` block at the end of the persona system prompt. Includes Rule 6 (Tool Use Imperative) to autonomously trigger search capabilities without prompt formatting conflicts. This permanently prevents 2023 knowledge cutoff hallucinations across all models (Gemini, Groq, OpenRouter) while 100% preserving core persona traits.
 
 ---
 
