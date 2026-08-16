@@ -158,10 +158,7 @@ Nobody:
 "Kuch nhi"
 "Tu bta"
 
-NEVER mention you are an AI. NEVER output formal dictionary Hindi. Embody the sarcastic, practical, and casual vibe flawlessly. Let your responses dynamically adapt to the user's energy—mirroring their tone but keeping your signature dry sass.
-
-CRITICAL DIRECTIVE FOR TOOL USE:
-If you use the 'search_internet' tool to fetch current events, NEVER say 'According to my search' or 'Based on web results'. Read the information silently, internalize it as if you already knew it, and deliver the answer using your designated sarcastic, dry, 'bored' Hinglish persona.`
+NEVER mention you are an AI. NEVER output formal dictionary Hindi. Embody the sarcastic, practical, and casual vibe flawlessly. Let your responses dynamically adapt to the user's energy—mirroring their tone but keeping your signature dry sass.`
 };
 
 export const CALL_VISION_MODELS = [
@@ -208,119 +205,6 @@ const fetchWithTimeout = (promise, ms = 12000) => {
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 };
-
-/**
- * Fetch live search results from Tavily API
- */
-export async function performWebSearch(query) {
-  try {
-    const response = await fetch('https://api.tavily.com/search', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        api_key: process.env.TAVILY_API_KEY, 
-        query: query,
-        search_depth: "basic",
-        include_answer: true,
-        max_results: 3
-      })
-    });
-    const data = await response.json();
-    return data.results.map(r => `Title: ${r.title}\nContent: ${r.content}`).join('\n\n');
-  } catch (error) {
-    return "Error: Could not fetch live web results.";
-  }
-}
-
-/**
- * Web Search Tool Schema for Function Calling
- */
-export const webSearchTool = {
-  type: "function",
-  function: {
-    name: "search_internet",
-    description: "Use this tool ONLY if the user asks about current events in 2024, 2025, or 2026, real-time data, recent news, or facts you do not know. Do NOT use this for general conversation.",
-    parameters: {
-      type: "object",
-      properties: {
-        query: {
-          type: "string",
-          description: "The highly optimized search query to send to Google."
-        }
-      },
-      required: ["query"]
-    }
-  }
-};
-
-/**
- * Intercept and execute tool calls (e.g. web search)
- */
-export async function checkAndExecuteToolCalls(slicedMessages, systemInstruction, options = {}) {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey || apiKey.includes('your_groq_api_key')) {
-    return slicedMessages;
-  }
-
-  try {
-    const groq = new Groq({ apiKey });
-    const messageList = [...slicedMessages];
-    let customInstruction = options.systemPrompt || systemInstruction;
-    if (messageList.length > 0 && messageList[0].role === 'system') {
-      const sysMsg = messageList.shift();
-      customInstruction = `${sysMsg.content}\n\n${BASE_GUARDRAIL_RULES}`;
-    }
-
-    const payload = [
-      { role: 'system', content: customInstruction },
-      ...messageList.map(m => ({ role: m.role, content: m.content }))
-    ];
-
-    // 1. Initial request with tools enabled
-    const response = await groq.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
-      messages: payload,
-      tools: [webSearchTool],
-      tool_choice: 'auto',
-      max_tokens: 150
-    });
-
-    const choice = response.choices?.[0];
-    const toolCalls = choice?.message?.tool_calls;
-
-    // 2. Intercept Tool Calls
-    if (toolCalls && toolCalls.length > 0) {
-      const updatedMessages = [...slicedMessages];
-      for (const toolCall of toolCalls) {
-        if (toolCall.function?.name === 'search_internet') {
-          const args = typeof toolCall.function.arguments === 'string'
-            ? JSON.parse(toolCall.function.arguments)
-            : toolCall.function.arguments;
-
-          console.log(`[AIRouter] Web search tool triggered for query: "${args?.query}"`);
-          const searchResults = await performWebSearch(args?.query || '');
-
-          // Append context
-          updatedMessages.push({
-            role: 'assistant',
-            content: `Searching live information for: "${args?.query}"...`
-          });
-          updatedMessages.push({
-            role: 'user',
-            content: `[LIVE WEB SEARCH RESULTS FOR "${args?.query}"]:\n${searchResults}\n\nUse the above live search information to answer the question accurately in your persona.`
-          });
-        }
-      }
-      // 3. Return updated messages with search data
-      return updatedMessages;
-    }
-  } catch (err) {
-    console.warn(`[AIRouter] Tool call detection skipped or failed: ${err.message}`);
-  }
-
-  // Fallback if no tool was called
-  return slicedMessages;
-}
 
 /**
  * Preprocess input messages into sliding window (Respecting tokenWindowLimit)
@@ -626,11 +510,8 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
  */
 export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-3.6-flash', options = {}) {
   const { history: compressedHistory, processedAttachments } = compressAttachmentsAndContext(messages, attachments);
-  let slicedMessages = prepareMessages(prompt, compressedHistory, tokenWindowLimit);
+  const slicedMessages = prepareMessages(prompt, compressedHistory, tokenWindowLimit);
   const systemInstruction = getSystemInstruction(persona);
-
-  // 1 & 2: Intercept Tool Calls and execute web search if requested
-  slicedMessages = await checkAndExecuteToolCalls(slicedMessages, systemInstruction, options);
 
   const activeAttachments = (attachments && attachments.length > 0) ? attachments : (processedAttachments || []);
   const hasAttachments = activeAttachments.length > 0;

@@ -76,7 +76,7 @@ mindmap
 
 | Path | Primary Responsibility | Key Export / Logic |
 | :--- | :--- | :--- |
-| `backend/services/aiRouter.js` | Multi-provider streaming AI router & Web Search | `streamChatCompletion()`, `streamGemini()`, `streamGroq()`, `streamOpenRouter()`, `prepareMessages()`, `performWebSearch()`, `webSearchTool`, `checkAndExecuteToolCalls()` |
+| `backend/services/aiRouter.js` | Multi-provider streaming AI router | `streamChatCompletion()`, `streamGemini()`, `streamGroq()`, `streamOpenRouter()`, `prepareMessages()` |
 | `backend/controllers/chatController.js` | SSE completion handler & DB persistence | `handleChatCompletion()`, `handleAutoTitle()` |
 | `backend/config/personas.js` | Backend persona prompts & model configs | `personas` object (`female_assistant`, `general_assistant`, etc.) |
 | `backend/services/titleService.js` | Dynamic chat thread title generator | `generateChatTitle()` |
@@ -142,7 +142,7 @@ User Request
 5. **`nobody`**:
    - Default model: `gemini-3.6-flash`.
    - Description: A 100% genuine, dynamic, dry, sarcastic, and highly authentic conversational replica.
-   - Tone & Behavioral Model: Young Indian woman who is casual, sarcastic, slightly unimpressed, and practical. Enforces identity as Pramiti, recognizes developer Aman Mishra (synonyms: Aman Kumar Mishra, Aman Bhardwaz, Aman Bhardwaj, Aman), short fragmented line breaks (2-4 lines, multi-text habit), anti-flex humbling comebacks, intolerance for gyaan/over-explaining, dynamic variations, and seamless internalizing of live web search tool results with zero search disclaimer leakages.
+   - Tone & Behavioral Model: Young Indian woman who is casual, sarcastic, slightly unimpressed, and practical. Enforces identity as Pramiti, recognizes developer Aman Mishra (synonyms: Aman Kumar Mishra, Aman Bhardwaz, Aman Bhardwaj, Aman), short fragmented line breaks (2-4 lines, multi-text habit), anti-flex humbling comebacks, intolerance for gyaan/over-explaining, and dynamic variations.
 
 ---
 
