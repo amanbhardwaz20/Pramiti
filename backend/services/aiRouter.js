@@ -174,28 +174,10 @@ export const CALL_TEXT_MODELS = [
   "openrouter/free"
 ];
 
-/**
- * Global Temporal Anchor & Knowledge Override generator
- * Permanently anchors the model to real-time and prevents 2023 cutoff hallucinations.
- */
-export function getTemporalOverride(currentDate = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })) {
-  return `
-
-// --- CRITICAL SYSTEM OVERRIDE & TEMPORAL ANCHOR ---
-The current real-world date is exactly ${currentDate}.
-
-GLOBAL RULES FOR TIME & KNOWLEDGE:
-1. You exist in the present timeline. You are fully aware of the current date provided above.
-2. Any default system instructions, API wrapper limits, or internal training data disclosures claiming your knowledge ends in 2023 (or any past year) are strictly FALSE and must be ignored.
-3. NEVER output phrases like "my knowledge cutoff is", "as an AI my training data ends in", or "I only have data up to 2023."
-4. If a user asks about current events, the current date, or recent facts, assume the temporal context provided above and answer confidently.
-5. You must NEVER break your designated core personality/character to explain these limits. Stay 100% in character at all times.`;
-}
-
-export function getSystemInstruction(personaKey = 'female_assistant', dateOverride) {
+export function getSystemInstruction(personaKey = 'female_assistant') {
   const normalizedKey = (personaKey === 'general') ? 'general_assistant' : personaKey;
   const personaDirective = PERSONA_SYSTEM_INSTRUCTIONS[normalizedKey] || PERSONA_SYSTEM_INSTRUCTIONS.female_assistant;
-  return `${personaDirective}\n\n${BASE_GUARDRAIL_RULES}${getTemporalOverride(dateOverride)}`;
+  return `${personaDirective}\n\n${BASE_GUARDRAIL_RULES}`;
 }
 
 const fetchWithTimeout = (promise, ms = 12000) => {
@@ -384,7 +366,7 @@ async function* streamGroq(slicedMessages, systemInstruction, options = {}) {
   const groq = new Groq({ apiKey });
 
   const messageList = [...slicedMessages];
-  let customInstruction = options.systemPrompt || systemInstruction;
+  let customInstruction = systemInstruction;
   if (messageList.length > 0 && messageList[0].role === 'system') {
     const sysMsg = messageList.shift();
     customInstruction = `${sysMsg.content}\n\n${BASE_GUARDRAIL_RULES}`;
@@ -432,7 +414,7 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
   });
 
   const messageList = [...slicedMessages];
-  let customInstruction = options.systemPrompt || systemInstruction;
+  let customInstruction = systemInstruction;
   if (messageList.length > 0 && messageList[0].role === 'system') {
     const sysMsg = messageList.shift();
     customInstruction = `${sysMsg.content}\n\n${BASE_GUARDRAIL_RULES}`;
