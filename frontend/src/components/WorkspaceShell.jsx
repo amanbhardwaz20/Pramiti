@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Header from './Header';
 import ConstellationMenu from './ConstellationMenu';
 import EditorialFeed from './EditorialFeed';
-import SpotlightInput from './SpotlightInput';
+import SpotlightInput, { PERSONA_DETAILS } from './SpotlightInput';
 import LivingCanvas from './LivingCanvas';
 import PreferencesModal from './PreferencesModal';
 import AdminConsole from './admin/AdminConsole';
@@ -383,22 +383,45 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
               </div>
             )}
 
-            {/* Scrollable Conversation Matrix */}
-            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-3 sm:pt-6 px-1 no-scrollbar scroll-smooth">
-              {hasMessages && (
-                <EditorialFeed
-                  messages={messages}
-                  isStreaming={isStreaming}
-                  user={user}
-                  onRegenerate={regenerateResponse}
-                  onPreviewCode={(code) => setPreviewCodeModal(code)}
-                />
+            {/* Scrollable Conversation Matrix or Centered Welcome Hero */}
+            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-3 sm:pt-6 px-1 no-scrollbar scroll-smooth flex flex-col">
+              {!hasMessages ? (
+                /* Gemini-Style Centered Persona Welcome Hero */
+                <div className="my-auto flex flex-col items-center justify-center text-center px-3 sm:px-4 py-6 sm:py-8 select-none">
+                  {/* Original Pramiti Logo + Active Persona Badge */}
+                  <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
+                    <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-md flex items-center justify-center">
+                      <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-[10px]" />
+                    </div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-chip)] border border-[var(--border-subtle)] text-[11px] font-mono-code text-[var(--text-main)] backdrop-blur-md shadow-sm">
+                      <span>{PERSONA_DETAILS[activePersona]?.avatar || '🌸'}</span>
+                      <span className="font-semibold">{PERSONA_DETAILS[activePersona]?.label || 'Female Assistant (Pramiti)'}</span>
+                    </div>
+                  </div>
+
+                  <h1 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-2 sm:mb-3">
+                    {PERSONA_DETAILS[activePersona]?.heading || "Suno, aaj kya baat karni hai?"}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[var(--text-sub)] font-sans max-w-md mx-auto leading-relaxed">
+                    {PERSONA_DETAILS[activePersona]?.description || "Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra."}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <EditorialFeed
+                    messages={messages}
+                    isStreaming={isStreaming}
+                    user={user}
+                    onRegenerate={regenerateResponse}
+                    onPreviewCode={(code) => setPreviewCodeModal(code)}
+                  />
+                  <div ref={messagesEndRef} className="h-4 shrink-0" />
+                </>
               )}
+            </div>
 
-              {/* Invisible scroll anchor */}
-              <div ref={messagesEndRef} className="h-4" />
-
-              {/* Center / Bottom Morphing Spotlight Input */}
+            {/* Bottom Pinned Prompt Input Dock (Always at bottom on Mobile & Desktop like Gemini) */}
+            <div className="w-full shrink-0 pb-3 sm:pb-5 pt-2">
               <SpotlightInput
                 onSend={sendMessage}
                 isStreaming={isStreaming}
