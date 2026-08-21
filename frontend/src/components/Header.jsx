@@ -98,35 +98,35 @@ export default function Header({
       label: 'Female Assistant (Pramiti)',
       icon: Sparkles,
       avatar: '🌸',
-      desc: 'Warm, witty Hinglish companion.'
+      desc: 'Warm & witty Hinglish companion. By Aman Mishra.'
     },
     {
       id: 'coding_specialist',
       label: 'Coding Specialist',
       icon: Code,
       avatar: '💻',
-      desc: 'Principal engineer architecture & clean code.'
+      desc: 'System architecture & clean code. Engineered with Aman.'
     },
     {
       id: 'general_assistant',
       label: 'General Assistant',
       icon: Bot,
       avatar: '🤖',
-      desc: 'Objective, clear everyday assistant.'
+      desc: 'Multilingual reasoning & structured facts.'
     },
     {
       id: 'nobody',
       label: 'Nobody',
       icon: UserX,
       avatar: '😏',
-      desc: 'Dry, sarcastic Indian teenager replica.'
+      desc: 'Smart enough to help. Too bored to care.'
     },
     {
       id: 'executive_brief',
       label: 'Executive Brief',
       icon: FileText,
       avatar: '📊',
-      desc: 'Fact-dense bulleted executive summaries.'
+      desc: 'Actionable executive insights & zero fluff.'
     }
   ];
 

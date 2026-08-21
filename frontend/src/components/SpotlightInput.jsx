@@ -10,20 +10,20 @@ const PERSONA_DETAILS = {
     label: 'Female Assistant (Pramiti)',
     heading: (
       <>
-        What's on your mind today, <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-pink-300 to-indigo-300 font-sans not-italic font-bold">dost</span>?
+        Suno, aaj <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-300 to-violet-300 font-sans not-italic font-bold">kya baat karni hai</span>?
       </>
     ),
-    description: 'Warm, witty, and emotionally intelligent Hinglish companion crafted with love by Aman Mishra.'
+    description: 'Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra.'
   },
   coding_specialist: {
     avatar: '💻',
     label: 'Coding Specialist',
     heading: (
       <>
-        What systems are we <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-300 font-sans not-italic font-bold">architecting</span>?
+        Let's build <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-300 font-sans not-italic font-bold">clean systems</span> together.
       </>
     ),
-    description: 'Principal engineer logic, production algorithms, and distributed systems architected with Aman.'
+    description: 'Algorithms, modular architecture, and production code. Engineered with Aman.'
   },
   general_assistant: {
     avatar: '🤖',
@@ -33,7 +33,7 @@ const PERSONA_DETAILS = {
         Where intelligence meets <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-200 font-sans not-italic font-bold">intuition</span>.
       </>
     ),
-    description: 'Multi-domain reasoning, clear explanations, and structured clarity powered by Pramiti AI.'
+    description: 'Multilingual reasoning, factual research, and clear explanations powered by Pramiti AI.'
   },
   nobody: {
     avatar: '😏',
@@ -50,10 +50,10 @@ const PERSONA_DETAILS = {
     label: 'Executive Brief',
     heading: (
       <>
-        High-density strategic <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 font-sans not-italic font-bold">intelligence</span>.
+        Actionable clarity for <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 font-sans not-italic font-bold">high-stakes decisions</span>.
       </>
     ),
-    description: 'C-suite executive synthesis, decisive metrics, and zero fluff curated for rapid decisions.'
+    description: 'C-suite executive synthesis, key metrics, and zero fluff curated for rapid decisions.'
   }
 };
 
