@@ -142,10 +142,10 @@ export default function SpotlightInput({
 
   return (
     <div className={`w-full transition-all duration-500 ease-out z-20 ${hasMessages
-        ? 'sticky bottom-0 pb-6 pt-2 bg-gradient-to-t from-[var(--bg-root)] via-[var(--bg-root)]/90 to-transparent'
-        : 'flex flex-col items-center justify-center my-auto py-12 px-4'
+        ? 'sticky bottom-0 pb-3 sm:pb-6 pt-2 bg-gradient-to-t from-[var(--bg-root)] via-[var(--bg-root)]/90 to-transparent'
+        : 'flex flex-col items-center justify-center my-auto py-8 sm:py-12 px-3 sm:px-4'
       }`}>
-      <div className={`w-full mx-auto transition-all duration-500 ${hasMessages ? 'max-w-3xl px-4' : 'max-w-2xl'
+      <div className={`w-full mx-auto transition-all duration-500 ${hasMessages ? 'max-w-3xl px-1 sm:px-4' : 'max-w-2xl'
         }`}>
         {/* Center Welcome Hero when no messages */}
         {!hasMessages && (
@@ -153,10 +153,10 @@ export default function SpotlightInput({
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-8 select-none"
+            className="text-center mb-6 sm:mb-8 select-none px-2"
           >
             {/* Original Pramiti Logo + Active Persona Badge */}
-            <div className="flex items-center justify-center gap-2 mb-4">
+            <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
               <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-md flex items-center justify-center">
                 <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-[10px]" />
               </div>
@@ -166,7 +166,7 @@ export default function SpotlightInput({
               </div>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-3">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-2 sm:mb-3">
               {currentPersonaInfo.heading}
             </h1>
             <p className="text-xs sm:text-sm text-[var(--text-sub)] font-sans max-w-md mx-auto leading-relaxed">
@@ -197,7 +197,7 @@ export default function SpotlightInput({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="px-4 pt-3.5 pb-1 flex flex-wrap gap-2 border-b border-[var(--border-subtle)]"
+                className="px-3 sm:px-4 pt-3 pb-1 flex flex-wrap gap-2 border-b border-[var(--border-subtle)]"
               >
                 {attachments.map((att) => (
                   <div
@@ -227,7 +227,7 @@ export default function SpotlightInput({
           </AnimatePresence>
 
           {/* Text Input Area */}
-          <div className="p-3 sm:p-4">
+          <div className="p-2.5 sm:p-4">
             <textarea
               ref={textareaRef}
               value={prompt}
@@ -235,7 +235,7 @@ export default function SpotlightInput({
               onKeyDown={handleKeyDown}
               placeholder={hasMessages ? "Transmit message or instructions..." : "Ask anything, hypothesize architecture, or drop files..."}
               rows={hasMessages ? 1 : 2}
-              className="w-full bg-transparent text-sm sm:text-base text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none resize-none no-scrollbar font-sans leading-relaxed tracking-normal max-h-[220px]"
+              className="w-full bg-transparent text-base text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none resize-none no-scrollbar font-sans leading-relaxed tracking-normal max-h-[220px]"
             />
 
             {/* Bottom Actions Bar */}
@@ -244,7 +244,7 @@ export default function SpotlightInput({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                  className="p-2 rounded-xl text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip)] transition-all cursor-pointer flex items-center gap-1.5 text-xs"
+                  className="p-2 rounded-xl text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip)] transition-all cursor-pointer flex items-center gap-1.5 text-xs min-h-[38px]"
                   title="Upload Artifacts / Images"
                 >
                   <Paperclip className="w-4 h-4" />
@@ -264,7 +264,7 @@ export default function SpotlightInput({
                 {isStreaming ? (
                   <button
                     onClick={onStop}
-                    className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 text-xs font-mono-code flex items-center gap-1.5 transition-all cursor-pointer shadow-lg"
+                    className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 text-xs font-mono-code flex items-center gap-1.5 transition-all cursor-pointer shadow-lg min-h-[38px]"
                   >
                     <Square className="w-3.5 h-3.5 fill-rose-400" />
                     <span className="hidden sm:inline">Stop</span>
@@ -273,7 +273,7 @@ export default function SpotlightInput({
                   <button
                     onClick={handleSubmit}
                     disabled={!prompt.trim() && attachments.length === 0}
-                    className={`p-2.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer ${prompt.trim() || attachments.length > 0
+                    className={`p-2.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer min-h-[38px] ${prompt.trim() || attachments.length > 0
                         ? 'bg-gradient-to-r from-violet-600 via-indigo-600 to-amber-500 text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-[1.02]'
                         : 'bg-[var(--bg-chip)] text-[var(--text-muted)] cursor-not-allowed'
                       }`}

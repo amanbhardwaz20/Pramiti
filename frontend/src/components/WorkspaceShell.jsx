@@ -324,7 +324,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   const hasMessages = Array.isArray(messages) && messages.length > 0;
 
   return (
-    <div className="flex h-screen w-full bg-[var(--bg-root)] text-[var(--text-primary)] selection:bg-violet-500/30 overflow-hidden relative font-sans transition-colors duration-300">
+    <div className="flex h-screen h-[100dvh] w-full bg-[var(--bg-root)] text-[var(--text-primary)] selection:bg-violet-500/30 overflow-hidden relative font-sans transition-colors duration-300">
       {/* 3D WebGL Living Canvas in Background */}
       <LivingCanvas isGenerating={isStreaming} className="opacity-70" />
 
@@ -375,7 +375,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             onClose={() => navigateToView('chat')}
           />
         ) : (
-          <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-4 sm:px-8 relative overflow-hidden">
+          <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-2.5 sm:px-6 lg:px-8 relative overflow-hidden">
             {/* Error Notification Bar */}
             {error && (
               <div className="my-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center justify-between">
@@ -384,7 +384,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             )}
 
             {/* Scrollable Conversation Matrix */}
-            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-6 px-1 no-scrollbar scroll-smooth">
+            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-3 sm:pt-6 px-1 no-scrollbar scroll-smooth">
               {hasMessages && (
                 <EditorialFeed
                   messages={messages}
