@@ -275,7 +275,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   const hasMessages = Array.isArray(messages) && messages.length > 0;
 
   return (
-    <div className="flex h-screen w-full bg-[#050507] text-white selection:bg-violet-500/30 overflow-hidden relative font-sans">
+    <div className="flex h-screen w-full bg-[var(--bg-root)] text-[var(--text-primary)] selection:bg-violet-500/30 overflow-hidden relative font-sans transition-colors duration-300">
       {/* 3D WebGL Living Canvas in Background */}
       <LivingCanvas isGenerating={isStreaming} className="opacity-70" />
 

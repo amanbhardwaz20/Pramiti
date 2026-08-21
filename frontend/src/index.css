@@ -36,21 +36,59 @@
   --gradient-border: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.03) 50%, rgba(139,92,246,0.2) 100%);
 
   /* Legacy & Theme compatibility aliases */
-  --bg-root: var(--obsidian-1000);
-  --bg-card: var(--obsidian-950);
-  --bg-input: var(--obsidian-900);
-  --bg-user-bubble: #272733;
+  --bg-root: #050507;
+  --bg-card: #0a0a0f;
+  --bg-input: #121218;
+  --text-primary: #ffffff;
+  --text-secondary: #d4d4d8;
+  --border-color: rgba(255, 255, 255, 0.08);
   --primary: #ffffff;
   --primary-color: var(--accent-violet);
 }
 
+[data-theme="obsidian-platinum"] {
+  --bg-root: #050507;
+  --bg-card: #0c0c10;
+  --text-primary: #ffffff;
+  --border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="slate-liquid-silver"] {
+  --bg-root: #0b0f19;
+  --bg-card: #111827;
+  --text-primary: #f1f5f9;
+  --border-color: #1e293b;
+}
+
+[data-theme="charcoal-titanium"] {
+  --bg-root: #121214;
+  --bg-card: #1c1c20;
+  --text-primary: #f4f4f5;
+  --border-color: #27272a;
+}
+
+[data-theme="pure-light"] {
+  --bg-root: #f8fafc;
+  --bg-card: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --border-color: #e2e8f0;
+}
+
+[data-theme="pure-light"] body,
+[data-theme="pure-light"] #root {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
 body, #root {
   font-family: var(--font-sans);
-  background-color: var(--obsidian-1000) !important;
-  color: var(--obsidian-100) !important;
+  background-color: var(--bg-root, #050507);
+  color: var(--text-primary, #ffffff);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .font-serif-luxury {
