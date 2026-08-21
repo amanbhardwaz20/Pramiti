@@ -23,9 +23,19 @@ export default function ConstellationMenu({
   const isSuperAdmin = user?.email === 'amankumarmishra341@gmail.com';
 
   const filteredThreads = useMemo(() => {
-    if (!searchQuery.trim()) return threads;
+    const seenIds = new Set();
+    const uniqueList = [];
+
+    for (const t of threads) {
+      if (t && t.id && !seenIds.has(t.id)) {
+        seenIds.add(t.id);
+        uniqueList.push(t);
+      }
+    }
+
+    if (!searchQuery.trim()) return uniqueList;
     const q = searchQuery.toLowerCase();
-    return threads.filter(t => (t.title || '').toLowerCase().includes(q));
+    return uniqueList.filter(t => (t.title || '').toLowerCase().includes(q));
   }, [threads, searchQuery]);
 
   return (
