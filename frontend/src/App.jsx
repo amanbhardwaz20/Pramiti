@@ -182,10 +182,12 @@ export default function App() {
               />
             )}
 
-            {(!isAuthenticated || !user || window.location.pathname === '/login') ? (
+            {(!isAuthenticated || !user) ? (
               <LandingPage
                 onGoogleSignIn={handleGoogleSignIn}
                 authError={authError}
+                isAuthenticated={isAuthenticated}
+                user={user}
               />
             ) : (
               <WorkspaceShell

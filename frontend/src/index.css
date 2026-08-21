@@ -1,48 +1,178 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 :root {
-  --bg-root: #050505;
-  --bg-card: #121212;
-  --border-color: #27272A;
-  --primary: #FFFFFF;
-  --primary-hover: #E4E4E7;
-  --primary-text: #050505;
-  --secondary-bg: #18181B;
-  --secondary-text: #E4E4E7;
-  --badge-bg: #18181B;
-  --badge-border: #3F3F46;
-  --badge-text: #F4F4F5;
+  /* Fonts */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
 
-  /* Aliases for backwards compatibility */
-  --primary-color: var(--primary);
+  /* Obsidian Clarity Color Tokens */
+  --obsidian-1000: #0a0a0c;
+  --obsidian-950:  #111114;
+  --obsidian-900:  #18181b;
+  --obsidian-850:  #1d1d22;
+  --obsidian-800:  #24242b;
+  --obsidian-700:  #32323c;
+  --obsidian-600:  #474755;
+  --obsidian-500:  #656578;
+  --obsidian-400:  #8b8ba0;
+  --obsidian-300:  #b6b6cc;
+  --obsidian-200:  #dcdce8;
+  --obsidian-100:  #f0f0f7;
+  --obsidian-50:   #fafafc;
+
+  /* Luminescent Accents */
+  --accent-violet:       #8b5cf6;
+  --accent-violet-glow:  rgba(139, 92, 246, 0.25);
+  --accent-indigo:       #6366f1;
+  --accent-amber:        #f59e0b;
+  --accent-emerald:      #10b981;
+  --accent-rose:         #f43f5e;
+
+  /* Gradients */
+  --gradient-brand: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%);
+  --gradient-glass: linear-gradient(219deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.03) 100%);
+  --gradient-border: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.03) 50%, rgba(139,92,246,0.2) 100%);
+
+  /* Legacy & Theme compatibility aliases */
+  --bg-root: var(--obsidian-1000);
+  --bg-card: var(--obsidian-950);
+  --bg-input: var(--obsidian-900);
+  --bg-user-bubble: #272733;
+  --primary: #ffffff;
+  --primary-color: var(--accent-violet);
 }
 
 body, #root {
-  background-color: var(--bg-root) !important;
-  color: #FFFFFF !important;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  font-family: var(--font-sans);
+  background-color: var(--obsidian-1000) !important;
+  color: var(--obsidian-100) !important;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Scrollbars */
+.font-serif-luxury {
+  font-family: var(--font-serif);
+}
+
+.font-sans-modern {
+  font-family: var(--font-sans);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+/* Glassmorphism & Frosted Panels */
+.glass-panel {
+  background: rgba(18, 18, 22, 0.7);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-subtle {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glass-panel-elevated {
+  background: rgba(24, 24, 30, 0.85);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(139, 92, 246, 0.08);
+}
+
+/* Luminescent Glow Effects */
+.glow-accent {
+  box-shadow: 0 0 25px rgba(139, 92, 246, 0.35);
+}
+
+.glow-amber {
+  box-shadow: 0 0 25px rgba(245, 158, 11, 0.3);
+}
+
+.glow-text-gradient {
+  background: linear-gradient(135deg, #ffffff 0%, #dcdce8 60%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Keyframe Animations */
+@keyframes blurIn {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+.animate-blur-in {
+  animation: blurIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: 200%;
+  animation: marquee 25s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Minimal Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-main);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6366f1;
+  background: rgba(139, 92, 246, 0.4);
 }
 
-/* Custom utility for scrollbar hiding */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

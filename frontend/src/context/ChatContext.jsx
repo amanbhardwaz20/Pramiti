@@ -6,13 +6,17 @@ const ChatContext = createContext(null);
 export function ChatProvider({ children }) {
   const [hasManualModelOverride, setHasManualModelOverride] = useState(false);
 
-  const [activePersona, setActivePersonaState] = useState('general_assistant');
+  const [activePersona, setActivePersonaState] = useState(() => {
+    const cached = localStorage.getItem('pramiti_active_persona');
+    return cached || 'female_assistant';
+  });
 
   const [activeModel, setActiveModelState] = useState(() => {
     const cachedModel = localStorage.getItem('pramiti_active_model');
     if (cachedModel) return cachedModel;
-    const personaConfig = personas[activePersona] || personas['general_assistant'] || personas['general'];
-    return personaConfig?.defaultModelFrontend || personaConfig?.defaultModel || 'meta-llama/llama-3.3-70b-instruct';
+    const initialPersona = localStorage.getItem('pramiti_active_persona') || 'female_assistant';
+    const personaConfig = personas[initialPersona] || personas['female_assistant'] || personas['general_assistant'];
+    return personaConfig?.defaultModelFrontend || personaConfig?.defaultModel || 'google/gemini-3.6-flash';
   });
 
   const [personaOpen, setPersonaOpen] = useState(false);

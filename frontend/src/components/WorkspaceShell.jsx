@@ -1,44 +1,35 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import Sidebar from './Sidebar';
 import Header from './Header';
-import ChatContainer from './ChatContainer';
-import InputDock from './InputDock';
-import OfflineBanner from './OfflineBanner';
+import ConstellationMenu from './ConstellationMenu';
+import EditorialFeed from './EditorialFeed';
+import SpotlightInput from './SpotlightInput';
+import LivingCanvas from './LivingCanvas';
+import PreferencesModal from './PreferencesModal';
+import AdminConsole from './admin/AdminConsole';
 import { useChatStream } from '../hooks/useChatStream';
 import { supabase } from '../config/supabaseClient';
+import { useChatContext } from '../context/ChatContext';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-import AdminConsole from './admin/AdminConsole';
-import { useChatContext } from '../context/ChatContext';
-
 export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, setSidebarOpen }) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const chatCtx = useChatContext();
   const activePersona = chatCtx.activePersona || 'general_assistant';
   const setActivePersona = chatCtx.setActivePersona || (() => {});
-  const activeModel = chatCtx.activeModel || 'meta-llama/llama-3.3-70b-instruct';
+  const activeModel = chatCtx.activeModel || 'google/gemini-3.6-flash';
   const setActiveModel = chatCtx.setActiveModel || (() => {});
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [currentView, setCurrentView] = useState('chat'); // 'chat' | 'admin'
+
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
+  const [currentView, setCurrentView] = useState('chat');
   const [readOnlyMode, setReadOnlyMode] = useState(false);
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState(() => `t-${Date.now()}`);
+  const [previewCodeModal, setPreviewCodeModal] = useState(null);
 
-  const handleToggleSidebar = () => {
-    if (setSidebarOpen) {
-      setSidebarOpen(prev => !prev);
-    }
-  };
-
-  // 1. Load cached local threads & theme on initial mount (with 7-day auto-purge filter)
+  // 1. Initial cached threads loader with 7-day auto-purge filter
   useEffect(() => {
     try {
-      const cachedKey = localStorage.getItem('pramiti_theme_key');
-      if (cachedKey) {
-        document.documentElement.setAttribute('data-theme', cachedKey);
-      }
-
       if (user?.id) {
         const cached = localStorage.getItem(`pramiti_${user.id}_saved_threads`);
         if (cached) {
@@ -51,18 +42,6 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
               return new Date(lastActivity).getTime() >= sevenDaysAgoMs;
             });
 
-            // Evict expired local message caches
-            const expiredThreads = parsed.filter(t => {
-              const lastActivity = t.updatedAt || t.updated_at || t.createdAt || t.created_at;
-              return lastActivity && new Date(lastActivity).getTime() < sevenDaysAgoMs;
-            });
-            expiredThreads.forEach(exp => {
-              try {
-                localStorage.removeItem(`pramiti_${user.id}_msgs_${exp.id}`);
-                localStorage.removeItem(`pramiti_msgs_${exp.id}`);
-              } catch (_) {}
-            });
-
             if (validLocalThreads.length > 0) {
               setThreads(validLocalThreads);
               setActiveThreadId(validLocalThreads[0].id);
@@ -72,15 +51,15 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         }
       }
     } catch (e) {
-      console.warn('Error reading cached state:', e);
+      console.warn('Notice reading cached threads:', e);
     }
 
     const initialId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `123e4567-e89b-12d3-a456-${Date.now().toString().padStart(12, '0').slice(-12)}`;
-    setThreads([{ id: initialId, title: 'New Chat', group: 'Today', updatedAt: new Date().toISOString() }]);
+    setThreads([{ id: initialId, title: 'New Atelier Canvas', group: 'Today', updatedAt: new Date().toISOString() }]);
     setActiveThreadId(initialId);
   }, [user?.id]);
 
-  // 2. Handle Dynamic Auto-Titling
+  // 2. Dynamic Auto-Titling Handler
   const handleAutoTitle = useCallback(async (targetThreadId, initialPromptOrTitle, isDirectTitle = false) => {
     if (!targetThreadId || !initialPromptOrTitle) return;
 
@@ -99,14 +78,12 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       return;
     }
 
-    const quickTitle = initialPromptOrTitle.length > 25 ? initialPromptOrTitle.slice(0, 25).trim() + '...' : initialPromptOrTitle.trim();
+    const quickTitle = initialPromptOrTitle.length > 28 ? initialPromptOrTitle.slice(0, 28).trim() + '...' : initialPromptOrTitle.trim();
     
-    // Immediately set quickTitle in UI & local state
     setThreads(prev =>
       prev.map(t => (t.id === targetThreadId ? { ...t, title: quickTitle, isTitling: true } : t))
     );
 
-    // Save quickTitle to Supabase immediately so fetchThreads won't overwrite with 'New Chat'
     if (user?.id) {
       try {
         await supabase.from('threads').upsert(
@@ -123,7 +100,6 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         body: JSON.stringify({ initialPrompt: initialPromptOrTitle })
       });
       const titleData = await titleRes.json();
-
       const finalTitle = titleData && titleData.title ? titleData.title : quickTitle;
 
       setThreads(prev =>
@@ -137,14 +113,14 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         );
       }
     } catch (e) {
-      console.warn('Auto-titling notice:', e);
+      console.warn('Auto-titling fallback:', e);
       setThreads(prev =>
         prev.map(t => (t.id === targetThreadId ? { ...t, isTitling: false } : t))
       );
     }
   }, [user?.id]);
 
-  // 3. Initialize streaming hook and messages state
+  // 3. Streaming Chat Hook
   const {
     messages,
     setMessages,
@@ -155,10 +131,9 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     stopStreaming
   } = useChatStream({ activeThreadId, user, activePersona, activeModel, onAutoTitle: handleAutoTitle, isInspectionMode: readOnlyMode });
 
-  // 4. Helper: Delete active thread if it has < 1 query / message (Declared AFTER messages)
+  // 4. Thread Cleanups & DB sync
   const cleanupActiveIfEmpty = useCallback(async () => {
     if (!activeThreadId) return;
-
     const hasUserMsg = Array.isArray(messages) && messages.some(m => m.role === 'user' && m.content && m.content.trim().length > 0);
     if (!hasUserMsg) {
       const emptyId = activeThreadId;
@@ -171,14 +146,12 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         try {
           await supabase.from('messages').delete().eq('thread_id', emptyId);
           await supabase.from('threads').delete().eq('id', emptyId);
-        } catch (e) {
-          console.warn('Notice cleaning empty thread:', e);
-        }
+        } catch (_) {}
       }
     }
   }, [activeThreadId, messages, user?.id]);
 
-  // 5. Fetch threads from Supabase when user is authenticated
+  // 5. Fetch threads from Supabase
   const fetchThreads = useCallback(async () => {
     if (!user?.id) return;
     try {
@@ -189,54 +162,27 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         .order('created_at', { ascending: false });
 
       if (!dbErr && dbThreads) {
-        // Retrieve thread IDs that actually contain user messages
         const { data: msgRows } = await supabase
           .from('messages')
           .select('thread_id')
           .eq('user_id', user.id);
 
         const activeMsgSet = new Set((msgRows || []).map(m => m.thread_id));
-
         const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
-
-        // Identify & purge threads whose last query (updated_at) is older than 7 days
-        const expiredDbThreads = dbThreads.filter(t => {
-          const lastActivity = t.updated_at || t.created_at;
-          return lastActivity && new Date(lastActivity).getTime() < sevenDaysAgoMs;
-        });
-
-        if (expiredDbThreads.length > 0) {
-          const expiredIds = expiredDbThreads.map(t => t.id);
-          supabase.from('messages').delete().in('thread_id', expiredIds).catch(() => {});
-          supabase.from('threads').delete().in('id', expiredIds).catch(() => {});
-          expiredIds.forEach(id => {
-            try {
-              localStorage.removeItem(`pramiti_${user.id}_msgs_${id}`);
-              localStorage.removeItem(`pramiti_msgs_${id}`);
-            } catch (_) {}
-          });
-        }
-
-        // Purge empty database threads (threads with 0 messages titled 'New Chat')
-        const emptyDbThreads = dbThreads.filter(t => !activeMsgSet.has(t.id) && (t.title === 'New Chat' || !t.title));
-        if (emptyDbThreads.length > 0) {
-          const emptyIds = emptyDbThreads.map(t => t.id);
-          supabase.from('threads').delete().in('id', emptyIds).catch(() => {});
-        }
 
         const validThreads = dbThreads.filter(t => {
           const lastActivity = t.updated_at || t.created_at;
           const isRecent = !lastActivity || new Date(lastActivity).getTime() >= sevenDaysAgoMs;
-          return isRecent && (activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
+          return isRecent && (activeMsgSet.has(t.id) || (t.title && t.title !== 'New Atelier Canvas'));
         });
 
         setThreads(prev => {
           const mapPrev = new Map(prev.map(p => [p.id, p]));
           const formattedDb = validThreads.map(t => {
             const existing = mapPrev.get(t.id);
-            const title = (t.title && t.title !== 'New Chat') 
+            const title = (t.title && t.title !== 'New Atelier Canvas') 
               ? t.title 
-              : (existing?.title && existing.title !== 'New Chat' ? existing.title : (t.title || 'New Chat'));
+              : (existing?.title && existing.title !== 'New Atelier Canvas' ? existing.title : (t.title || 'New Atelier Canvas'));
             return {
               id: t.id,
               title,
@@ -245,185 +191,204 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             };
           });
 
-          // Preserve any active local thread currently being chatted in
           const merged = [...formattedDb];
           prev.forEach(p => {
-            if (!merged.some(m => m.id === p.id) && (p.title !== 'New Chat' || p.id === activeThreadId)) {
+            if (!merged.some(m => m.id === p.id) && (p.title !== 'New Atelier Canvas' || p.id === activeThreadId)) {
               merged.unshift(p);
             }
           });
-
           return merged;
         });
-
-        if (validThreads.length > 0) {
-          setActiveThreadId(prev => (prev && (validThreads.some(f => f.id === prev) || prev) ? prev : validThreads[0].id));
-        }
       }
     } catch (err) {
-      console.warn('Error fetching threads:', err);
+      console.warn('Fetch threads err:', err);
     }
-  }, [user?.id, setMessages]);
+  }, [user?.id, activeThreadId]);
 
   useEffect(() => {
     fetchThreads();
   }, [fetchThreads]);
 
-  // 6. Sync active threads array to localStorage (user-scoped)
+  // 6. Persistence of active threads to localStorage
   useEffect(() => {
-    if (user?.id && threads && threads.length > 0) {
+    if (user?.id && threads.length > 0) {
       try {
         localStorage.setItem(`pramiti_${user.id}_saved_threads`, JSON.stringify(threads));
-      } catch (e) {
-        console.warn('Error saving threads to localStorage:', e);
-      }
+      } catch (_) {}
     }
   }, [threads, user?.id]);
 
-  // Handle + New Chat button click
-  const handleNewThread = async () => {
-    stopStreaming();
-    setReadOnlyMode(false);
-
-    // 1. Automatically delete current active thread if it has < 1 user query
-    await cleanupActiveIfEmpty();
-
-    // 2. Create clean local thread (do NOT insert empty row into DB yet)
-    const newThreadId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `123e4567-e89b-12d3-a456-${Date.now().toString().padStart(12, '0').slice(-12)}`;
-    const newThreadItem = { id: newThreadId, title: 'New Chat', group: 'Today' };
-
-    setThreads(prev => [newThreadItem, ...prev.filter(t => t.id !== newThreadId)]);
-    setActiveThreadId(newThreadId);
-    setMessages([]);
-  };
-
-  // Handle Explicit User Delete Thread
-  const handleDeleteThread = async (id) => {
-    setThreads(prev => prev.filter(t => t.id !== id));
-    if (user?.id) {
-      try {
-        await supabase.from('messages').delete().eq('thread_id', id);
-        await supabase.from('threads').delete().eq('id', id);
-      } catch (e) {
-        console.warn('Failed to delete thread from Supabase:', e);
-      }
-    }
-    if (activeThreadId === id) {
-      handleNewThread();
-    }
-  };
-
-  // Keyboard shortcut Ctrl + N for new thread
+  // 7. Global Keyboard Shortcuts (⌘K, ⌘N, Escape)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsMenuOpen(prev => !prev);
+      } else if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
         e.preventDefault();
         handleNewThread();
+      } else if (e.key === 'Escape') {
+        setIsMenuOpen(false);
+        setIsPreferencesOpen(false);
+        setPreviewCodeModal(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleRegenerate = () => {
-    if (typeof regenerateResponse === 'function') {
-      regenerateResponse();
+  const handleNewThread = async () => {
+    await cleanupActiveIfEmpty();
+    const newId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `123e4567-e89b-12d3-a456-${Date.now().toString().padStart(12, '0').slice(-12)}`;
+    const newThreadObj = { id: newId, title: 'New Atelier Canvas', group: 'Today', updatedAt: new Date().toISOString() };
+    setThreads(prev => [newThreadObj, ...prev.filter(t => t.id !== newId)]);
+    setActiveThreadId(newId);
+    setMessages([]);
+    setReadOnlyMode(false);
+    setCurrentView('chat');
+  };
+
+  const handleDeleteThread = async (id) => {
+    const remaining = threads.filter(t => t.id !== id);
+    setThreads(remaining);
+    try {
+      localStorage.removeItem(`pramiti_msgs_${id}`);
+      if (user?.id) localStorage.removeItem(`pramiti_${user.id}_msgs_${id}`);
+    } catch (_) {}
+
+    if (user?.id) {
+      try {
+        await supabase.from('messages').delete().eq('thread_id', id);
+        await supabase.from('threads').delete().eq('id', id);
+      } catch (_) {}
+    }
+
+    if (activeThreadId === id) {
+      if (remaining.length > 0) {
+        setActiveThreadId(remaining[0].id);
+      } else {
+        handleNewThread();
+      }
     }
   };
 
-  return (
-    <div
-      className="flex h-[100dvh] w-full overflow-hidden bg-[var(--bg-root)] text-white flex-col transition-colors duration-200"
-    >
-      {/* Offline Status Banner */}
-      <OfflineBanner />
+  const hasMessages = Array.isArray(messages) && messages.length > 0;
 
-      <div className="flex-1 min-h-0 flex overflow-hidden w-full h-full relative">
-        {/* Left Sidebar */}
-        <Sidebar
-          threads={threads}
-          activeThreadId={activeThreadId}
-          onSelectThread={async (id) => {
-            setReadOnlyMode(false);
-            if (id !== activeThreadId) {
-              await cleanupActiveIfEmpty();
-              setActiveThreadId(id);
-            }
-            setCurrentView('chat');
-          }}
-          onNewThread={() => {
-            handleNewThread();
-            setCurrentView('chat');
-          }}
-          onDeleteThread={handleDeleteThread}
-          user={user}
-          onLogout={onLogout}
-          isCollapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-          onModalOpenChange={(val) => {
-            if (val === 'admin') {
-              setCurrentView('admin');
-            } else {
-              setIsModalOpen(val);
-            }
-          }}
-          onOpenAdmin={() => setCurrentView('admin')}
-          sidebarOpen={sidebarOpen}
-          onClose={() => setSidebarOpen && setSidebarOpen(false)}
+  return (
+    <div className="flex h-screen w-full bg-[#050507] text-white selection:bg-violet-500/30 overflow-hidden relative font-sans">
+      {/* 3D WebGL Living Canvas in Background */}
+      <LivingCanvas isGenerating={isStreaming} className="opacity-70" />
+
+      {/* Constellation Navigation Drawer */}
+      <ConstellationMenu
+        isOpen={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        threads={threads}
+        activeThreadId={activeThreadId}
+        onSelectThread={async (id) => {
+          setReadOnlyMode(false);
+          if (id !== activeThreadId) {
+            await cleanupActiveIfEmpty();
+            setActiveThreadId(id);
+          }
+          setCurrentView('chat');
+        }}
+        onNewThread={handleNewThread}
+        onDeleteThread={handleDeleteThread}
+        user={user}
+        onLogout={onLogout}
+        onOpenAdmin={() => setCurrentView('admin')}
+        activePersona={activePersona}
+        activeModel={activeModel}
+      />
+
+      {/* Main Studio Viewport */}
+      <div className="flex-1 flex flex-col h-full min-w-0 min-h-0 relative z-10 overflow-hidden">
+        {/* Floating Atelier Header */}
+        <Header
+          activePersona={activePersona}
+          onSelectPersona={setActivePersona}
+          activeModel={activeModel}
+          onSelectModel={setActiveModel}
+          onToggleSidebar={() => setIsMenuOpen(prev => !prev)}
+          onNewThread={handleNewThread}
+          onOpenPreferences={() => setIsPreferencesOpen(true)}
+          currentView={currentView}
         />
 
-        {/* Main Workspace Canvas */}
-        <div
-          className="flex-1 min-w-0 min-h-0 flex flex-col h-full overflow-hidden relative transition-colors duration-200 bg-[var(--bg-root)] text-white"
-        >
-          {/* Top Header Nav */}
-          <Header
-            activePersona={activePersona}
-            onSelectPersona={setActivePersona}
-            activeModel={activeModel}
-            onSelectModel={setActiveModel}
-            onToggleSidebar={handleToggleSidebar}
-            currentView={currentView}
-            isModalOpen={isModalOpen}
+        {currentView === 'admin' ? (
+          <AdminConsole
+            user={user}
+            onClose={() => setCurrentView('chat')}
           />
+        ) : (
+          <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-4 sm:px-8 relative overflow-hidden">
+            {/* Error Notification Bar */}
+            {error && (
+              <div className="my-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center justify-between">
+                <span>⚠️ {error}</span>
+              </div>
+            )}
 
-          {currentView === 'admin' ? (
-            <AdminConsole
-              user={user}
-              onClose={() => setCurrentView('chat')}
-            />
-          ) : (
-            <>
-              {/* Error Notification Banner */}
-              {error && (
-                <div className="bg-[#1E293B] border-b border-rose-500/30 px-6 py-2 text-xs text-rose-300 flex items-center justify-between">
-                  <span>⚠️ {error}</span>
-                </div>
-              )}
-
-              {/* Unified Parent Container */}
-              <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-0 sm:px-4 relative overflow-hidden">
-                {/* Virtualized Messages Scroll Container */}
-                <ChatContainer
+            {/* Scrollable Conversation Matrix */}
+            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-6 px-1 no-scrollbar">
+              {hasMessages && (
+                <EditorialFeed
                   messages={messages}
                   isStreaming={isStreaming}
                   user={user}
-                  onRegenerate={handleRegenerate}
+                  onRegenerate={regenerateResponse}
+                  onPreviewCode={(code) => setPreviewCodeModal(code)}
                 />
+              )}
 
-                {/* Conditionally Render Floating Input Dock strictly when no modal is open */}
-                {!isModalOpen && (
-                  <InputDock
-                    onSend={sendMessage}
-                    isStreaming={isStreaming}
-                    onStop={stopStreaming}
-                  />
-                )}
-              </div>
-            </>
-          )}
-        </div>
+              {/* Center / Bottom Morphing Spotlight Input */}
+              <SpotlightInput
+                onSend={sendMessage}
+                isStreaming={isStreaming}
+                onStop={stopStreaming}
+                hasMessages={hasMessages}
+                onSelectPrompt={(promptText) => sendMessage(promptText)}
+                activePersona={activePersona}
+                activeModel={activeModel}
+              />
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Preferences Modal */}
+      {isPreferencesOpen && (
+        <PreferencesModal
+          onClose={() => setIsPreferencesOpen(false)}
+        />
+      )}
+
+      {/* Code Sandbox Modal Runner */}
+      {previewCodeModal && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8">
+          <div className="w-full max-w-4xl h-[85vh] bg-[#09090d] border border-white/15 rounded-3xl overflow-hidden flex flex-col shadow-2xl">
+            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-xs font-mono-code uppercase text-white font-semibold">Live Sandbox Runner</span>
+              </div>
+              <button
+                onClick={() => setPreviewCodeModal(null)}
+                className="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono-code text-white transition-all cursor-pointer"
+              >
+                Close Sandbox (Esc)
+              </button>
+            </div>
+            <iframe
+              srcDoc={previewCodeModal}
+              title="Sandbox Runner"
+              className="flex-1 w-full h-full bg-white border-0"
+              sandbox="allow-scripts allow-modals"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

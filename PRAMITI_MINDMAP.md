@@ -128,7 +128,7 @@ User Request
 
 ## 5. Personas System
 
-1. **`female_assistant` (Pramiti AI)**:
+1. **`female_assistant` (Female Assistant - Pramiti)**:
    - Default model: `gemini-3.6-flash` (`google/gemini-3.6-flash`).
    - Tone: Warm, charming, witty, playfully flirty young woman texting in casual Hinglish (WhatsApp/Insta DM style).
    - Rules: ALWAYS female grammar for self (`karungi`, `sunungi`), short punchy replies (1-3 sentences max), zero AI disclaimers.
@@ -186,5 +186,13 @@ User Request
    - Sending the first user message immediately triggers `onAutoTitle()` to seed a quick title and upsert `{ id, user_id, title }` into Supabase `threads` table.
    - `fetchThreads()` merges active local threads with database records so the active chat thread is never wiped out to `"No previous chats"` while typing.
 
-10. **Updating This Mind Map**:
-   - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.
+10. **Awwwards-Inspired "Creative Studio & Atelier" UI/UX Architecture**:
+    - **Design System Blueprint**: Master specification documented in [`DESIGN_BLUEPRINT.md`](file:///d:/Pramiti/DESIGN_BLUEPRINT.md).
+    - **Living Canvas**: Procedural 3D WebGL ambient background (`LivingCanvas.jsx`) powered by Three.js/Fiber with real-time reactive generation-state morphing.
+    - **Constellation Navigation Drawer (`ConstellationMenu.jsx`)**: Full-screen slide-over session archive with 7-day auto-purge indicators, thread search, and telemetry specs, replacing traditional sidebars.
+    - **Spotlight Morphing Input (`SpotlightInput.jsx`)**: Center-stage editorial prompt greeting transitioning into a floating bottom glass bar once dialogue starts.
+    - **Editorial Feed (`EditorialFeed.jsx`)**: Replaces chat bubbles with high-fashion magazine typesetting, macOS terminal code windows, 1-click sandbox preview, and ephemeral auto-purge artifact cards.
+    - **Landing Page (`LandingPage.jsx`)**: Precision SVG astrolabe preloader, editorial hero stage, Likova-style numbered architectural chapters, and Moto Card interactive persona atelier.
+
+11. **Updating This Mind Map**:
+    - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.
