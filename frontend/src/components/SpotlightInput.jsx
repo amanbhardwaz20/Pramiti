@@ -5,6 +5,84 @@ import {
   Terminal, ShieldCheck, Cpu, ChevronRight, Zap
 } from 'lucide-react';
 
+const PERSONA_DETAILS = {
+  female_assistant: {
+    avatar: '🌸',
+    label: 'Female Assistant (Pramiti)',
+    heading: (
+      <>
+        What's on your mind today, <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-pink-300 to-indigo-300 font-sans not-italic font-bold">dost</span>?
+      </>
+    ),
+    description: 'Casual Hinglish conversation, witty thoughts, and creative companionship.',
+    prompts: [
+      { label: 'Casual Greeting', query: 'Kaisi ho Pramiti? Aaj kya chal raha hai?' },
+      { label: 'Creative Storytelling', query: 'Ek interesting story sunao Hinglish me with a twist' },
+      { label: 'Witty Message', query: 'Help me draft a charming, playful message for a friend' }
+    ]
+  },
+  coding_specialist: {
+    avatar: '💻',
+    label: 'Coding Specialist',
+    heading: (
+      <>
+        What architecture are we <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-300 font-sans not-italic font-bold">engineering</span>?
+      </>
+    ),
+    description: 'Distributed systems, clean modular code, algorithms, and live sandbox debugging.',
+    prompts: [
+      { label: 'System Design', query: 'Design an in-memory distributed token bucket rate limiter in Node.js' },
+      { label: 'React Performance', query: 'Review React 19 concurrent rendering memory leak patterns' },
+      { label: 'Full-Stack Component', query: 'Build an interactive SVG animated graph in React with Tailwind' }
+    ]
+  },
+  general_assistant: {
+    avatar: '🤖',
+    label: 'General Assistant',
+    heading: (
+      <>
+        What can I <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-200 font-sans not-italic font-bold">assist</span> you with today?
+      </>
+    ),
+    description: 'Objective facts, structured research, multimodal reasoning, and deep analysis.',
+    prompts: [
+      { label: 'Science & Physics', query: 'Explain quantum superposition and entanglement intuitively' },
+      { label: 'AI Synthesis', query: 'Summarize the key breakthroughs in open-weight LLM reasoning' },
+      { label: 'Strategic Plan', query: 'Draft a comprehensive 30-day technical project kickoff roadmap' }
+    ]
+  },
+  nobody: {
+    avatar: '😏',
+    label: 'Nobody',
+    heading: (
+      <>
+        What did you <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-red-300 to-amber-300 font-sans not-italic font-bold">break</span> this time?
+      </>
+    ),
+    description: 'Dry sarcasm, reality checks, anti-flex humbling comebacks, and brutal honesty.',
+    prompts: [
+      { label: 'Startup Roast', query: 'Roast my SaaS business model before real investors do' },
+      { label: 'Procrastination Check', query: 'Tell me why I am procrastinating instead of finishing my work' },
+      { label: 'Brutal Advice', query: 'Give me brutally honest career advice for a junior developer' }
+    ]
+  },
+  executive_brief: {
+    avatar: '📊',
+    label: 'Executive Brief',
+    heading: (
+      <>
+        What executive <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 font-sans not-italic font-bold">briefing</span> do you require?
+      </>
+    ),
+    description: 'Fact-dense C-suite bullet points, risk matrices, and actionable decision levers.',
+    prompts: [
+      { label: 'Board Briefing', query: 'Synthesize a quarterly board meeting executive summary memo' },
+      { label: 'Risk Matrix', query: 'Generate a comprehensive enterprise SaaS pricing risk matrix' },
+      { label: 'Strategic Levers', query: 'Draft 3 actionable levers for reducing cloud infrastructure churn' }
+    ]
+  }
+};
+
 export default function SpotlightInput({
   onSend,
   isStreaming = false,
@@ -18,6 +96,8 @@ export default function SpotlightInput({
   const [attachments, setAttachments] = useState([]);
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
+
+  const currentPersonaInfo = PERSONA_DETAILS[activePersona] || PERSONA_DETAILS['female_assistant'];
 
   // Auto-resize textarea height smoothly
   useEffect(() => {
@@ -87,12 +167,6 @@ export default function SpotlightInput({
     setAttachments((prev) => prev.filter((a) => a.id !== id));
   };
 
-  const editorialPrompts = [
-    { label: 'System Architecture', query: 'Design an in-memory distributed token bucket rate limiter in Node.js' },
-    { label: 'Creative Direction', query: 'Propose a luxury Awwwards-style editorial landing page layout in Three.js' },
-    { label: 'Deep Technical Analysis', query: 'Review memory leak patterns in React 19 concurrent rendering pipelines' }
-  ];
-
   return (
     <div className={`w-full transition-all duration-500 ease-out z-20 ${
       hasMessages 
@@ -102,7 +176,7 @@ export default function SpotlightInput({
       <div className={`w-full mx-auto transition-all duration-500 ${
         hasMessages ? 'max-w-3xl px-4' : 'max-w-2xl'
       }`}>
-        {/* Center Welcome Hero when no messages */}
+        {/* Center Welcome Hero when no messages (Persona Specific) */}
         {!hasMessages && (
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -110,16 +184,22 @@ export default function SpotlightInput({
             transition={{ duration: 0.6 }}
             className="text-center mb-8 select-none"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-chip)] border border-[var(--border-subtle)] text-[11px] font-mono-code text-[var(--text-sub)] uppercase tracking-widest mb-4 backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-violet-400 animate-pulse" />
-              <span>Pramiti AI</span>
+            {/* Original Pramiti Logo + Active Persona Badge */}
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-md flex items-center justify-center">
+                <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-[10px]" />
+              </div>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-chip)] border border-[var(--border-subtle)] text-[11px] font-mono-code text-[var(--text-main)] backdrop-blur-md shadow-sm">
+                <span>{currentPersonaInfo.avatar}</span>
+                <span className="font-semibold">{currentPersonaInfo.label}</span>
+              </div>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-3">
-              What shall we <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-amber-200 to-indigo-300 font-sans not-italic font-bold">create</span> today?
+              {currentPersonaInfo.heading}
             </h1>
             <p className="text-xs sm:text-sm text-[var(--text-sub)] font-sans max-w-md mx-auto leading-relaxed">
-              Multi-model reasoning, multimodal vision, and 7-minute ephemeral privacy.
+              {currentPersonaInfo.description}
             </p>
           </motion.div>
         )}
@@ -237,7 +317,7 @@ export default function SpotlightInput({
           </div>
         </motion.div>
 
-        {/* Quick Starter Prompts below input when empty */}
+        {/* Quick Starter Prompts below input when empty (Persona Specific) */}
         {!hasMessages && (
           <motion.div
             initial={{ opacity: 0 }}
@@ -245,7 +325,7 @@ export default function SpotlightInput({
             transition={{ delay: 0.2, duration: 0.5 }}
             className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2"
           >
-            {editorialPrompts.map((item, idx) => (
+            {currentPersonaInfo.prompts.map((item, idx) => (
               <button
                 key={idx}
                 onClick={() => onSelectPrompt && onSelectPrompt(item.query)}

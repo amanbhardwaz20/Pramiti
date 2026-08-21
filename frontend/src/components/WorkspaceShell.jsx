@@ -21,11 +21,48 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
-  const [currentView, setCurrentView] = useState('chat');
+  const [currentView, setCurrentView] = useState(() => {
+    return window.location.pathname.includes('/admin') ? 'admin' : 'chat';
+  });
   const [readOnlyMode, setReadOnlyMode] = useState(false);
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState(() => `t-${Date.now()}`);
   const [previewCodeModal, setPreviewCodeModal] = useState(null);
+
+  const navigateToView = useCallback((view, threadId = null) => {
+    setCurrentView(view);
+    if (threadId) {
+      setActiveThreadId(threadId);
+    }
+    const stateObj = { view, threadId: threadId || activeThreadId };
+    const path = view === 'admin' ? '/admin' : '/';
+    window.history.pushState(stateObj, '', path);
+  }, [activeThreadId]);
+
+  // Browser Back/Forward navigation listener
+  useEffect(() => {
+    const handlePopState = (event) => {
+      const state = event.state;
+      if (state && state.view) {
+        setCurrentView(state.view);
+        if (state.threadId) {
+          setActiveThreadId(state.threadId);
+        }
+      } else {
+        if (window.location.pathname.includes('/admin')) {
+          setCurrentView('admin');
+        } else {
+          setCurrentView('chat');
+        }
+      }
+      setIsMenuOpen(false);
+      setIsPreferencesOpen(false);
+      setPreviewCodeModal(null);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // 1. Initial cached threads loader with 7-day auto-purge filter
   useEffect(() => {
@@ -291,13 +328,13 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             await cleanupActiveIfEmpty();
             setActiveThreadId(id);
           }
-          setCurrentView('chat');
+          navigateToView('chat', id);
         }}
         onNewThread={handleNewThread}
         onDeleteThread={handleDeleteThread}
         user={user}
         onLogout={onLogout}
-        onOpenAdmin={() => setCurrentView('admin')}
+        onOpenAdmin={() => navigateToView('admin')}
         activePersona={activePersona}
         activeModel={activeModel}
       />
@@ -313,7 +350,8 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           onToggleSidebar={() => setIsMenuOpen(prev => !prev)}
           onNewThread={handleNewThread}
           onOpenPreferences={() => setIsPreferencesOpen(true)}
-          onOpenAdmin={() => setCurrentView('admin')}
+          onOpenAdmin={() => navigateToView('admin')}
+          onBackToChat={() => navigateToView('chat')}
           user={user}
           onLogout={onLogout}
           currentView={currentView}
@@ -322,7 +360,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         {currentView === 'admin' ? (
           <AdminConsole
             user={user}
-            onClose={() => setCurrentView('chat')}
+            onClose={() => navigateToView('chat')}
           />
         ) : (
           <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-4 sm:px-8 relative overflow-hidden">
