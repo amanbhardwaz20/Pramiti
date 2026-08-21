@@ -74,7 +74,7 @@ export default function SpotlightInput({
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 180)}px`;
     }
   }, [prompt]);
 
@@ -140,12 +140,12 @@ export default function SpotlightInput({
 
   return (
     <div className="w-full max-w-2xl mx-auto px-1 sm:px-0">
-      {/* The Spotlight Morphing Input Container */}
+      {/* Gemini Single-Row Unified Input Bar */}
       <motion.div
         layout
-        className="relative rounded-2xl sm:rounded-3xl bg-[var(--bg-input)] backdrop-blur-2xl border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] focus-within:border-violet-500/50 focus-within:shadow-[0_0_40px_rgba(139,92,246,0.15)] transition-all overflow-hidden"
+        className="relative rounded-3xl bg-[var(--bg-input)] backdrop-blur-2xl border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] focus-within:border-violet-500/50 focus-within:shadow-[0_0_30px_rgba(139,92,246,0.15)] transition-all overflow-hidden"
       >
-        {/* File Upload Hidden Input */}
+        {/* Hidden File Input */}
         <input
           ref={fileInputRef}
           type="file"
@@ -155,14 +155,14 @@ export default function SpotlightInput({
           accept="image/*,.js,.jsx,.ts,.tsx,.json,.md,.txt,.py,.css,.html"
         />
 
-        {/* Attachment Chips Bar */}
+        {/* Attachment Preview Chips Bar */}
         <AnimatePresence>
           {attachments.length > 0 && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="px-3 sm:px-4 pt-3 pb-1 flex flex-wrap gap-2 border-b border-[var(--border-subtle)]"
+              className="px-3 sm:px-4 pt-2.5 pb-1 flex flex-wrap gap-2 border-b border-[var(--border-subtle)]"
             >
               {attachments.map((att) => (
                 <div
@@ -191,56 +191,54 @@ export default function SpotlightInput({
           )}
         </AnimatePresence>
 
-        {/* Text Input Area */}
-        <div className="p-2.5 sm:p-4">
+        {/* Single Row: Attachment (Left) + Textarea (Center) + Send (Right) */}
+        <div className="flex items-end gap-1.5 sm:gap-2 p-1.5 sm:p-2">
+          {/* Left: Small Attachment Icon */}
+          <button
+            type="button"
+            onClick={() => fileInputRef.current && fileInputRef.current.click()}
+            className="p-2 sm:p-2.5 rounded-full text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip)] transition-all cursor-pointer shrink-0 mb-0.5"
+            title="Attach Artifacts / Images"
+            aria-label="Attach File"
+          >
+            <Paperclip className="w-4 h-4 sm:w-5 sm:h-5 text-violet-400" />
+          </button>
+
+          {/* Center: Input Textarea */}
           <textarea
             ref={textareaRef}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={hasMessages ? "Transmit message or instructions..." : "Ask anything, hypothesize architecture, or drop files..."}
-            rows={hasMessages ? 1 : 2}
-            className="w-full bg-transparent text-base text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none resize-none no-scrollbar font-sans leading-relaxed tracking-normal max-h-[200px]"
+            placeholder={hasMessages ? "Transmit message or instructions..." : "Ask anything or drop files..."}
+            rows={1}
+            className="flex-1 min-w-0 bg-transparent text-base text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none resize-none no-scrollbar font-sans leading-relaxed tracking-normal max-h-[180px] py-1.5 sm:py-2 px-1"
           />
 
-          {/* Bottom Actions Bar */}
-          <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] mt-1">
-            <div className="flex items-center gap-1 sm:gap-2">
+          {/* Right: Circular Send / Stop Action Button */}
+          <div className="shrink-0 mb-0.5">
+            {isStreaming ? (
               <button
-                type="button"
-                onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                className="p-2 rounded-xl text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip)] transition-all cursor-pointer flex items-center gap-1.5 text-xs min-h-[38px]"
-                title="Upload Artifacts / Images"
+                onClick={onStop}
+                className="p-2 sm:p-2.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 transition-all cursor-pointer shadow-md flex items-center justify-center"
+                title="Stop Generating"
               >
-                <Paperclip className="w-4 h-4 text-violet-400" />
-                <span className="font-mono-code text-[11px]">Attach</span>
+                <Square className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-rose-400" />
               </button>
-            </div>
-
-            {/* Submit / Stop Action Button */}
-            <div className="flex items-center gap-2">
-              {isStreaming ? (
-                <button
-                  onClick={onStop}
-                  className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 text-xs font-mono-code flex items-center gap-1.5 transition-all cursor-pointer shadow-lg min-h-[38px]"
-                >
-                  <Square className="w-3.5 h-3.5 fill-rose-400" />
-                  <span className="hidden sm:inline">Stop</span>
-                </button>
-              ) : (
-                <button
-                  onClick={handleSubmit}
-                  disabled={!prompt.trim() && attachments.length === 0}
-                  className={`p-2.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer min-h-[38px] ${prompt.trim() || attachments.length > 0
-                      ? 'bg-gradient-to-r from-violet-600 via-indigo-600 to-amber-500 text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-[1.02]'
-                      : 'bg-[var(--bg-chip)] text-[var(--text-muted)] cursor-not-allowed'
-                    }`}
-                >
-                  <span className="hidden sm:inline">Send</span>
-                  <ArrowUp className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+            ) : (
+              <button
+                onClick={handleSubmit}
+                disabled={!prompt.trim() && attachments.length === 0}
+                className={`p-2 sm:p-2.5 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  prompt.trim() || attachments.length > 0
+                    ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-105'
+                    : 'bg-[var(--bg-chip)] text-[var(--text-muted)] opacity-50 cursor-not-allowed'
+                }`}
+                title="Send"
+              >
+                <ArrowUp className="w-4 h-4 sm:w-4 sm:h-4" />
+              </button>
+            )}
           </div>
         </div>
       </motion.div>
