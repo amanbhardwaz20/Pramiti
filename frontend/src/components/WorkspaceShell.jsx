@@ -313,6 +313,9 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
           onToggleSidebar={() => setIsMenuOpen(prev => !prev)}
           onNewThread={handleNewThread}
           onOpenPreferences={() => setIsPreferencesOpen(true)}
+          onOpenAdmin={() => setCurrentView('admin')}
+          user={user}
+          onLogout={onLogout}
           currentView={currentView}
         />
 
