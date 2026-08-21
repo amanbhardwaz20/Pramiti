@@ -255,12 +255,24 @@ body, #root {
   100% { transform: translateX(-50%); }
 }
 
-.animate-blur-in {
-  animation: blurIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* Mobile Browser Dynamic Viewport Lock */
+html, body, #root {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100vw;
+  -webkit-overflow-scrolling: touch;
 }
 
-.animate-marquee {
-  display: flex;
-  width: 200%;
-  animation: marquee 25s linear infinite;
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0.5rem));
 }

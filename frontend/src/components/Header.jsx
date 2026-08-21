@@ -141,7 +141,7 @@ export default function Header({
   const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-3.6') && (activeModel || '').includes('gemini-3.6')) || (m.id.includes('llama') && (activeModel || '').includes('llama'))) || models[0];
 
   return (
-    <header className="h-14 sm:h-16 bg-[var(--bg-root)]/90 backdrop-blur-2xl border-b border-[var(--border-subtle)] text-[var(--text-main)] w-full flex items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-6 shrink-0 z-30 select-none relative transition-colors duration-200" role="banner">
+    <header className="h-14 sm:h-16 safe-top bg-[var(--bg-root)]/90 backdrop-blur-2xl border-b border-[var(--border-subtle)] text-[var(--text-main)] w-full flex items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-6 shrink-0 z-30 select-none relative transition-colors duration-200" role="banner">
       {/* Left: Gemini-style Menu Toggle + Pramiti Logo */}
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         {currentView === 'admin' ? (

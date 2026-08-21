@@ -324,7 +324,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   const hasMessages = Array.isArray(messages) && messages.length > 0;
 
   return (
-    <div className="flex h-screen h-[100dvh] w-full bg-[var(--bg-root)] text-[var(--text-primary)] selection:bg-violet-500/30 overflow-hidden relative font-sans transition-colors duration-300">
+    <div className="fixed inset-0 h-[100dvh] w-full bg-[var(--bg-root)] text-[var(--text-primary)] selection:bg-violet-500/30 overflow-hidden font-sans transition-colors duration-300 flex flex-col">
       {/* 3D WebGL Living Canvas in Background */}
       <LivingCanvas isGenerating={isStreaming} className="opacity-70" />
 
@@ -352,7 +352,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
       />
 
       {/* Main Studio Viewport */}
-      <div className="flex-1 flex flex-col h-full min-w-0 min-h-0 relative z-10 overflow-hidden">
+      <div className="flex-1 flex flex-col h-full min-h-0 w-full relative z-10 overflow-hidden">
         {/* Floating Atelier Header */}
         <Header
           activePersona={activePersona}
@@ -375,7 +375,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             onClose={() => navigateToView('chat')}
           />
         ) : (
-          <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-2.5 sm:px-6 lg:px-8 relative overflow-hidden">
+          <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-2 sm:px-6 lg:px-8 relative overflow-hidden">
             {/* Error Notification Bar */}
             {error && (
               <div className="my-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center justify-between">
@@ -384,10 +384,10 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             )}
 
             {/* Scrollable Conversation Matrix or Centered Welcome Hero */}
-            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-3 sm:pt-6 px-1 no-scrollbar scroll-smooth flex flex-col">
+            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-2 sm:pt-6 px-1 no-scrollbar scroll-smooth flex flex-col">
               {!hasMessages ? (
                 /* Gemini-Style Centered Persona Welcome Hero */
-                <div className="my-auto flex flex-col items-center justify-center text-center px-3 sm:px-4 py-6 sm:py-8 select-none">
+                <div className="my-auto flex flex-col items-center justify-center text-center px-3 sm:px-4 py-4 sm:py-8 select-none">
                   {/* Original Pramiti Logo + Active Persona Badge */}
                   <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
                     <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-md flex items-center justify-center">
@@ -421,7 +421,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             </div>
 
             {/* Bottom Pinned Prompt Input Dock (Always at bottom on Mobile & Desktop like Gemini) */}
-            <div className="w-full shrink-0 pb-3 sm:pb-5 pt-2">
+            <div className="w-full shrink-0 safe-bottom pt-1">
               <SpotlightInput
                 onSend={sendMessage}
                 isStreaming={isStreaming}
