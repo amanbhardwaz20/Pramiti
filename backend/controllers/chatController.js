@@ -87,48 +87,46 @@ export async function handleChatCompletion(req, res) {
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
   };
 
-  const validThreadId = formatUuid(threadId);
+    const validThreadId = formatUuid(threadId);
 
-  // 1. Auto-save User Prompt and Thread to Supabase immediately BEFORE streaming
+  // 1. Asynchronously persist user prompt & thread in background without blocking SSE stream startup
   if (threadId) {
-    try {
-      const userIdToSave = (req.user?.id && req.user.id !== '00000000-0000-0000-0000-000000000000') 
-        ? req.user.id 
-        : 'd7c5cd8a-94fe-4a4c-b989-7e20bb3622ee';
+    (async () => {
+      try {
+        const userIdToSave = (req.user?.id && req.user.id !== '00000000-0000-0000-0000-000000000000') 
+          ? req.user.id 
+          : 'd7c5cd8a-94fe-4a4c-b989-7e20bb3622ee';
 
-      const { data: existingThread } = await supabase.from('threads').select('title').eq('id', validThreadId).single();
-      const quickTitle = prompt ? (prompt.length > 25 ? prompt.slice(0, 25).trim() + '...' : prompt.trim()) : 'New Chat';
-      const titleToUse = (existingThread && existingThread.title && existingThread.title !== 'New Chat') ? existingThread.title : quickTitle;
+        const quickTitle = prompt ? (prompt.length > 25 ? prompt.slice(0, 25).trim() + '...' : prompt.trim()) : 'New Chat';
 
-      await supabase.from('threads').upsert(
-        { id: validThreadId, user_id: userIdToSave, title: titleToUse, updated_at: new Date().toISOString() },
-        { onConflict: 'id' }
-      );
+        await supabase.from('threads').upsert(
+          { id: validThreadId, user_id: userIdToSave, title: quickTitle, updated_at: new Date().toISOString() },
+          { onConflict: 'id' }
+        );
 
-      if (isRetry) {
-        // Retry execution: Delete previous assistant response row from Supabase DB
-        const { data: lastAsstMsgs } = await supabase
-          .from('messages')
-          .select('id')
-          .eq('thread_id', validThreadId)
-          .eq('role', 'assistant')
-          .order('created_at', { ascending: false })
-          .limit(1);
+        if (isRetry) {
+          const { data: lastAsstMsgs } = await supabase
+            .from('messages')
+            .select('id')
+            .eq('thread_id', validThreadId)
+            .eq('role', 'assistant')
+            .order('created_at', { ascending: false })
+            .limit(1);
 
-        if (lastAsstMsgs && lastAsstMsgs.length > 0) {
-          await supabase.from('messages').delete().eq('id', lastAsstMsgs[0].id);
+          if (lastAsstMsgs && lastAsstMsgs.length > 0) {
+            await supabase.from('messages').delete().eq('id', lastAsstMsgs[0].id);
+          }
+        } else {
+          if (prompt && prompt.trim()) {
+            await supabase.from('messages').insert([
+              { thread_id: validThreadId, role: 'user', content: prompt.trim() }
+            ]);
+          }
         }
-      } else {
-        // Standard execution: Insert user prompt row
-        if (prompt && prompt.trim()) {
-          await supabase.from('messages').insert([
-            { thread_id: validThreadId, role: 'user', content: prompt.trim() }
-          ]);
-        }
+      } catch (saveErr) {
+        console.warn('[ChatController] Background DB prompt save notice:', saveErr.message);
       }
-    } catch (saveErr) {
-      console.warn('[ChatController] DB initial user prompt save notice:', saveErr.message);
-    }
+    })();
   }
 
   let isClientConnected = true;

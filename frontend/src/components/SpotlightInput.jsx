@@ -267,7 +267,7 @@ export default function SpotlightInput({
                     className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 text-xs font-mono-code flex items-center gap-1.5 transition-all cursor-pointer shadow-lg"
                   >
                     <Square className="w-3.5 h-3.5 fill-rose-400" />
-                    <span className="hidden sm:inline">Halt</span>
+                    <span className="hidden sm:inline">Stop</span>
                   </button>
                 ) : (
                   <button
@@ -278,7 +278,7 @@ export default function SpotlightInput({
                         : 'bg-[var(--bg-chip)] text-[var(--text-muted)] cursor-not-allowed'
                       }`}
                   >
-                    <span className="hidden sm:inline">Dispatch</span>
+                    <span className="hidden sm:inline">Send</span>
                     <ArrowUp className="w-4 h-4" />
                   </button>
                 )}

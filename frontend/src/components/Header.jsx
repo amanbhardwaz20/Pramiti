@@ -166,29 +166,14 @@ export default function Header({
             </button>
 
             {/* Original Pramiti Logo + Brand */}
-            <div className="flex items-center gap-2 cursor-pointer" onClick={onNewThread} title="Pramiti">
-              <div className="w-7 h-7 rounded-lg overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-sm flex items-center justify-center shrink-0">
-                <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-md" />
+            <div className="flex items-center gap-2.5 cursor-pointer select-none" onClick={onNewThread} title="Pramiti AI">
+              <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-sm flex items-center justify-center shrink-0">
+                <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-[10px]" />
               </div>
-              <span className="font-serif-luxury italic text-lg text-[var(--text-main)] tracking-tight hidden sm:inline font-bold">
+              <span className="font-serif-luxury italic text-xl text-[var(--text-main)] tracking-tight hidden sm:inline font-bold">
                 Pramiti
               </span>
             </div>
-
-            {/* New Chat Button */}
-            {onNewThread && (
-              <button
-                onClick={onNewThread}
-                className="ml-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] hover:border-violet-500/40 text-[var(--text-main)] font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
-                title="Start New Chat (⌘N)"
-              >
-                <Plus className="w-3.5 h-3.5 text-violet-400" />
-                <span className="hidden sm:inline">New Chat</span>
-                <span className="text-[10px] font-mono-code text-[var(--text-muted)] bg-[var(--bg-elevated)] px-1 rounded hidden md:inline">
-                  ⌘N
-                </span>
-              </button>
-            )}
           </>
         )}
       </div>
