@@ -145,12 +145,14 @@ export default function App() {
             )}
 
             {(!isAuthenticated || !user) ? (
-              <LandingPage
-                onGoogleSignIn={handleGoogleSignIn}
-                authError={authError}
-                isAuthenticated={isAuthenticated}
-                user={user}
-              />
+              <div className="w-full h-full overflow-y-auto overflow-x-hidden">
+                <LandingPage
+                  onGoogleSignIn={handleGoogleSignIn}
+                  authError={authError}
+                  isAuthenticated={isAuthenticated}
+                  user={user}
+                />
+              </div>
             ) : (
               <WorkspaceShell
                 user={user}
