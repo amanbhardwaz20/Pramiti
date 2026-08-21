@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   ArrowUp, Sparkles, Paperclip, X, Square, Terminal
 } from 'lucide-react';
 
@@ -141,14 +141,12 @@ export default function SpotlightInput({
   };
 
   return (
-    <div className={`w-full transition-all duration-500 ease-out z-20 ${
-      hasMessages 
-        ? 'sticky bottom-0 pb-6 pt-2 bg-gradient-to-t from-[var(--bg-root)] via-[var(--bg-root)]/90 to-transparent' 
+    <div className={`w-full transition-all duration-500 ease-out z-20 ${hasMessages
+        ? 'sticky bottom-0 pb-6 pt-2 bg-gradient-to-t from-[var(--bg-root)] via-[var(--bg-root)]/90 to-transparent'
         : 'flex flex-col items-center justify-center my-auto py-12 px-4'
-    }`}>
-      <div className={`w-full mx-auto transition-all duration-500 ${
-        hasMessages ? 'max-w-3xl px-4' : 'max-w-2xl'
       }`}>
+      <div className={`w-full mx-auto transition-all duration-500 ${hasMessages ? 'max-w-3xl px-4' : 'max-w-2xl'
+        }`}>
         {/* Center Welcome Hero when no messages */}
         {!hasMessages && (
           <motion.div
@@ -275,11 +273,10 @@ export default function SpotlightInput({
                   <button
                     onClick={handleSubmit}
                     disabled={!prompt.trim() && attachments.length === 0}
-                    className={`p-2.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer ${
-                      prompt.trim() || attachments.length > 0
+                    className={`p-2.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer ${prompt.trim() || attachments.length > 0
                         ? 'bg-gradient-to-r from-violet-600 via-indigo-600 to-amber-500 text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 hover:scale-[1.02]'
                         : 'bg-[var(--bg-chip)] text-[var(--text-muted)] cursor-not-allowed'
-                    }`}
+                      }`}
                   >
                     <span className="hidden sm:inline">Dispatch</span>
                     <ArrowUp className="w-4 h-4" />
