@@ -12,7 +12,7 @@ import { useChatContext } from '../context/ChatContext';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, setSidebarOpen }) {
+export default function WorkspaceShell({ user, onLogout }) {
   const chatCtx = useChatContext();
   const activePersona = chatCtx.activePersona || 'general_assistant';
   const setActivePersona = chatCtx.setActivePersona || (() => {});

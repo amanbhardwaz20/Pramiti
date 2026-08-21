@@ -7,34 +7,12 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ChatProvider } from './context/ChatContext';
 import { AuthProvider } from './context/AuthContext';
 
-/**
- * Utility function to decode JWT payload safely on client
- */
-function parseJwt(token) {
-  try {
-    const base64Url = token.split('.')[1];
-    if (!base64Url) return null;
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split('')
-        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    return JSON.parse(jsonPayload);
-  } catch (e) {
-    return null;
-  }
-}
-
 export default function App() {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
   const [oauthError, setOauthError] = useState(null);
-
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -55,7 +33,6 @@ export default function App() {
       if (!isMounted) return;
       if (userErr || !serverUser) {
         if (userErr) console.warn('[Auth Check] User account no longer exists on server (deleted or revoked):', userErr.message);
-        // User deleted from Supabase Auth -> purge local cache & boot to login screen
         supabase.auth.signOut().catch(() => {});
         try {
           localStorage.clear();
@@ -68,66 +45,46 @@ export default function App() {
         const userRole = serverUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
 
         // Safely isolate user message caches if user ID changed without wiping auth tokens
-        const lastUserId = localStorage.getItem('pramiti_active_user_id');
-        if (lastUserId && lastUserId !== serverUser.id) {
-          console.warn('[Auth Check] User ID changed. Purging legacy message caches...');
-          try {
-            Object.keys(localStorage).forEach(key => {
-              if (key.startsWith('pramiti_msgs_')) localStorage.removeItem(key);
-            });
-          } catch (_) {}
+        const lastKnownUser = localStorage.getItem('pramiti_last_active_user_id');
+        if (lastKnownUser && lastKnownUser !== serverUser.id) {
+          console.log('[AuthContext] Switch in user account detected. Isolating conversation cache...');
+          Object.keys(localStorage).forEach(key => {
+            if (key.startsWith('pramiti_msgs_') || key.startsWith('pramiti_active_thread')) {
+              localStorage.removeItem(key);
+            }
+          });
         }
-        localStorage.setItem('pramiti_active_user_id', serverUser.id);
+        localStorage.setItem('pramiti_last_active_user_id', serverUser.id);
 
         setUser({ ...serverUser, role: userRole });
         setIsAuthenticated(true);
         setLoading(false);
       }
     }).catch(err => {
-      console.warn('Session check notice:', err);
+      console.error('Session retrieval failure:', err);
       if (isMounted) setLoading(false);
     });
 
-    // 3. Real-time Subscription for Auth State Changes (Handles Deleted User Eviction & Auto-Refresh)
+    // 3. Supabase Auth State Change Listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!isMounted) return;
+      console.log('Supabase Auth State Transition Event:', event);
 
-      if (session?.user) {
-        const { data: { user: verifiedUser }, error: verifyErr } = await supabase.auth.getUser();
-        if (verifyErr || !verifiedUser) {
-          console.warn('[Auth State] User account deleted from Supabase. Purging all cached data...');
-          await signOut();
-          try {
-            localStorage.clear();
-            sessionStorage.clear();
-          } catch (_) {}
-          setUser(null);
-          setIsAuthenticated(false);
-        } else {
-          const userRole = verifiedUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
-          
-          const lastUserId = localStorage.getItem('pramiti_active_user_id');
-          if (lastUserId && lastUserId !== verifiedUser.id) {
-            try {
-              Object.keys(localStorage).forEach(key => {
-                if (key.startsWith('pramiti_msgs_')) localStorage.removeItem(key);
-              });
-            } catch (_) {}
-          }
-          localStorage.setItem('pramiti_active_user_id', verifiedUser.id);
-
-          setUser({ ...verifiedUser, role: userRole });
-          setIsAuthenticated(true);
-        }
+      if (event === 'SIGNED_IN' && session?.user) {
+        const userRole = session.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+        setUser({ ...session.user, role: userRole });
+        setIsAuthenticated(true);
+        setLoading(false);
+        setAuthError(null);
+        setOauthError(null);
       } else if (event === 'SIGNED_OUT') {
-        try {
-          localStorage.clear();
-          sessionStorage.clear();
-        } catch (_) {}
         setUser(null);
         setIsAuthenticated(false);
+        setLoading(false);
+      } else if (event === 'USER_UPDATED' && session?.user) {
+        const userRole = session.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+        setUser({ ...session.user, role: userRole });
       }
-      setLoading(false);
     });
 
     return () => {
@@ -137,35 +94,47 @@ export default function App() {
   }, []);
 
   const handleGoogleSignIn = async () => {
-    setAuthError(null);
-    const res = await signInWithGoogle();
-    if (res?.error) {
-      setAuthError(res.error.message || 'Google sign in failed.');
+    try {
+      setAuthError(null);
+      setOauthError(null);
+      await signInWithGoogle();
+    } catch (err) {
+      console.error('Google Sign-In caught error:', err);
+      setAuthError(err.message || 'Failed to authenticate with Google. Verify OAuth credentials.');
     }
   };
 
   const handleLogout = async () => {
-    await signOut();
+    try {
+      await signOut();
+      setUser(null);
+      setIsAuthenticated(false);
+    } catch (err) {
+      console.error('Sign out error:', err);
+    }
   };
 
   if (loading) {
     return (
-      <ThemeProvider>
-        <div className="flex h-[100dvh] w-full items-center justify-center bg-[var(--bg-root)] text-white font-sans">
-          <div className="flex items-center gap-3">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--primary-color)] border-t-transparent" />
-            <span className="text-sm font-medium text-gray-300">Authenticating Pramiti Session...</span>
-          </div>
+      <div className="fixed inset-0 bg-[#050507] flex flex-col items-center justify-center text-white z-50">
+        <div className="w-12 h-12 rounded-2xl overflow-hidden border border-white/10 p-1 bg-white/[0.03] shadow-2xl mb-4 animate-pulse">
+          <img src="/logo.png" alt="Pramiti" className="w-full h-full object-cover rounded-xl" />
         </div>
-      </ThemeProvider>
+        <div className="font-serif-luxury italic text-2xl text-white font-bold tracking-tight">
+          Pramiti
+        </div>
+        <p className="text-xs text-white/40 font-mono-code mt-2 tracking-widest uppercase">
+          Initializing Engine...
+        </p>
+      </div>
     );
   }
 
   return (
     <ThemeProvider>
-      <AuthProvider>
+      <AuthProvider user={user}>
         <ChatProvider>
-          <div className="flex h-screen w-full overflow-hidden bg-[var(--bg-root)] text-white relative">
+          <div className="w-full h-full bg-[var(--bg-root)] text-[var(--text-main)] font-sans antialiased overflow-hidden">
             {oauthError && (
               <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
                 <p className="font-bold">OAuth Redirect Error Detected:</p>
@@ -173,13 +142,6 @@ export default function App() {
                 <p><strong>Description:</strong> {decodeURIComponent(oauthError.desc)}</p>
                 <p className="text-xs opacity-60 mt-2 break-all"><strong>Full URL:</strong> {oauthError.raw}</p>
               </div>
-            )}
-
-            {sidebarOpen && (
-              <div
-                onClick={() => setSidebarOpen(false)}
-                className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
-              />
             )}
 
             {(!isAuthenticated || !user) ? (
@@ -193,8 +155,6 @@ export default function App() {
               <WorkspaceShell
                 user={user}
                 onLogout={handleLogout}
-                sidebarOpen={sidebarOpen}
-                setSidebarOpen={setSidebarOpen}
               />
             )}
           </div>

@@ -83,10 +83,15 @@ mindmap
 | `backend/services/tokenCompressor.js` | Context compression & attachment trimmer | `compressAttachmentsAndContext()` |
 | `backend/middleware/auth.js` | Supabase bearer token verification | `requireAuth` middleware |
 | `frontend/src/hooks/useChatStream.js` | React SSE streaming hook & state manager | `useChatStream()` hook |
-| `frontend/src/config/personas.js` | Frontend persona definitions & defaults | Client persona configuration |
+| `frontend/src/components/WorkspaceShell.jsx` | Core studio shell & dynamic 100dvh layout | `WorkspaceShell` |
+| `frontend/src/components/SpotlightInput.jsx` | Single-row bottom unified prompt dock | `SpotlightInput`, `PERSONA_DETAILS` |
+| `frontend/src/components/EditorialFeed.jsx` | Dynamic response bubbles & code sandboxing | `EditorialFeed` |
+| `frontend/src/components/Header.jsx` | Minimalist Gemini top bar & user profile | `Header` |
+| `frontend/src/components/ConstellationMenu.jsx` | Slide-over session archive drawer | `ConstellationMenu` |
 | `frontend/src/components/CelestialAstrolabe.jsx` | 3D interactive armillary sphere astrolabe | `CelestialAstrolabe` |
 | `frontend/src/components/LandingPage.jsx` | Front landing page & hero showcase | `LandingPage` |
 | `frontend/src/components/admin/AdminConsole.jsx` | System inspection & admin metrics | Admin management UI |
+
 
 ---
 
@@ -172,7 +177,7 @@ User Request
 6. **Client-Side Prompt Sanitization & Dynamic Auto-Expanding Input Dock**:
    - All user prompts are automatically sanitized before sending (`replace(/[\s\0]+$/, '')`) to strip trailing spaces, newlines, and null characters (`\0`).
    - If the input consists exclusively of whitespace or null characters, the **Send button is visually greyed out (`opacity-40 pointer-events-none`)** and keyboard `Enter` submission is completely blocked until an actual character or attachment is added.
-   - **Dynamic Multi-Line Expansion & Gemini Mobile Architecture**: Single-line prompts render in a sleek `rounded-full` pill. Typing multi-line prompts or pressing `Shift + Enter` triggers auto-height expansion up to `Math.min(160, 30vh)` and morphs the container into a `rounded-2xl` card with `items-end` alignment. The mobile layout is strictly locked to `100dvh` with safe-area bottom padding (`env(safe-area-inset-bottom)`), independent scrollable message feed (`flex-1 min-h-0`), backdrop blur header navigation, and full desktop immunity ([InputDock.jsx](file:///d:/Pramiti/frontend/src/components/InputDock.jsx), [WorkspaceShell.jsx](file:///d:/Pramiti/frontend/src/components/WorkspaceShell.jsx)).
+   - **Dynamic Multi-Line Expansion & Gemini Mobile Architecture**: Single-line prompts render in a sleek `rounded-full` pill. Typing multi-line prompts or pressing `Shift + Enter` triggers auto-height expansion up to `Math.min(180, 30vh)` and morphs the container with `items-end` alignment. The mobile layout is strictly locked to `100dvh` with safe-area bottom padding (`env(safe-area-inset-bottom)`), independent scrollable message feed (`flex-1 min-h-0`), backdrop blur header navigation, and full desktop immunity ([SpotlightInput.jsx](file:///d:/Pramiti/frontend/src/components/SpotlightInput.jsx), [WorkspaceShell.jsx](file:///d:/Pramiti/frontend/src/components/WorkspaceShell.jsx)).
 
 7. **Clean UI Interface & 7-Minute Auto-Purge Storage Purger**:
    - Message bubbles render clean `Copy` and `Retry` actions in the footer. Download buttons and extra file dropdown menus are removed from message blocks for a distraction-free conversation flow.
