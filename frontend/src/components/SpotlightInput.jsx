@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ArrowUp, Sparkles, Paperclip, X, Square, Terminal
+  ArrowUp, Paperclip, X, Square
 } from 'lucide-react';
 
 export const PERSONA_DETAILS = {
@@ -74,7 +74,7 @@ export default function SpotlightInput({
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 220)}px`;
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
     }
   }, [prompt]);
 
@@ -139,8 +139,8 @@ export default function SpotlightInput({
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto">
-      {/* The Spotlight Morphing Input Container (Always at bottom like Gemini) */}
+    <div className="w-full max-w-2xl mx-auto px-1 sm:px-0">
+      {/* The Spotlight Morphing Input Container */}
       <motion.div
         layout
         className="relative rounded-2xl sm:rounded-3xl bg-[var(--bg-input)] backdrop-blur-2xl border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] focus-within:border-violet-500/50 focus-within:shadow-[0_0_40px_rgba(139,92,246,0.15)] transition-all overflow-hidden"
@@ -200,7 +200,7 @@ export default function SpotlightInput({
             onKeyDown={handleKeyDown}
             placeholder={hasMessages ? "Transmit message or instructions..." : "Ask anything, hypothesize architecture, or drop files..."}
             rows={hasMessages ? 1 : 2}
-            className="w-full bg-transparent text-base text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none resize-none no-scrollbar font-sans leading-relaxed tracking-normal max-h-[220px]"
+            className="w-full bg-transparent text-base text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none resize-none no-scrollbar font-sans leading-relaxed tracking-normal max-h-[200px]"
           />
 
           {/* Bottom Actions Bar */}
@@ -212,16 +212,9 @@ export default function SpotlightInput({
                 className="p-2 rounded-xl text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip)] transition-all cursor-pointer flex items-center gap-1.5 text-xs min-h-[38px]"
                 title="Upload Artifacts / Images"
               >
-                <Paperclip className="w-4 h-4" />
-                <span className="hidden sm:inline font-mono-code text-[11px]">Attach</span>
+                <Paperclip className="w-4 h-4 text-violet-400" />
+                <span className="font-mono-code text-[11px]">Attach</span>
               </button>
-
-              <div className="h-3.5 w-px bg-[var(--border-subtle)] hidden sm:block" />
-
-              <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[var(--bg-chip)] text-[10px] font-mono-code text-[var(--text-sub)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span>{activeModel.split('/').pop()}</span>
-              </div>
             </div>
 
             {/* Submit / Stop Action Button */}
