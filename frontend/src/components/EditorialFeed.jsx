@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { 
-  Copy, Check, Sparkles, Terminal, Play, RotateCcw, 
-  Share2, Layers, ExternalLink, User
+  Copy, Check, Terminal, Play, RotateCcw
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -133,15 +132,34 @@ export default function EditorialFeed({
           );
         }
 
-        // Assistant Gemini Bubble Box
-        const showLoader = isStreaming && isLast && (!msg.content || msg.content.trim() === '');
+        // Check if Pramiti is waiting to stream first token
+        const isAwaitingFirstToken = isStreaming && isLast && (!msg.content || msg.content.trim() === '');
 
+        // If Pramiti has not replied yet, just show avatar and 3 blinking dots without a bubble
+        if (isAwaitingFirstToken) {
+          return (
+            <motion.div
+              key={msg.id || `msg-${index}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-3 w-full my-2"
+            >
+              <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-sm flex items-center justify-center shrink-0">
+                <img src="/logo.png" alt="Pramiti Avatar" className="w-full h-full object-cover rounded-[10px]" />
+              </div>
+              <BlinkingLoader />
+            </motion.div>
+          );
+        }
+
+        // Assistant Gemini Bubble Box (dynamically rendered once reply text starts)
         return (
           <motion.div
             key={msg.id || `msg-${index}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
             className="flex items-start gap-3 w-full"
           >
             {/* Pramiti Logo Avatar */}
@@ -151,7 +169,7 @@ export default function EditorialFeed({
 
             {/* Assistant Response Bubble Container (Like Gemini) */}
             <div className="flex-1 max-w-[92%] sm:max-w-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl rounded-tl-sm p-4 sm:p-5 shadow-sm space-y-2">
-              {/* Header: Persona Badge (Clean & Minimal without Ephemeral label) */}
+              {/* Header: Persona Badge */}
               <div className="flex items-center gap-2 select-none mb-1">
                 <span className="text-xs font-bold text-[var(--text-main)] font-mono-code">
                   Pramiti
@@ -163,94 +181,87 @@ export default function EditorialFeed({
                 )}
               </div>
 
-              {/* 3-Dot Blinking Gemini-Style Loader if empty stream */}
-              {showLoader ? (
-                <BlinkingLoader />
-              ) : (
-                <>
-                  {/* Generated Visual Artifact */}
-                  {msg.generatedImage && (
-                    <div className="my-3 rounded-2xl overflow-hidden border border-[var(--border-strong)] bg-black/60 shadow-xl relative max-w-xl group">
-                      <img
-                        src={msg.generatedImage}
-                        alt="Synthesized Visual"
-                        className="w-full max-h-[440px] object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
-                        <div className="flex items-center justify-between w-full">
-                          <span className="text-xs text-white/90 font-mono-code">
-                            Generated Visual
-                          </span>
-                          <a
-                            href={msg.generatedImage}
-                            download="pramiti-visual.png"
-                            className="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-mono-code flex items-center gap-1"
-                          >
-                            Export
-                          </a>
-                        </div>
-                      </div>
+              {/* Generated Visual Artifact */}
+              {msg.generatedImage && (
+                <div className="my-3 rounded-2xl overflow-hidden border border-[var(--border-strong)] bg-black/60 shadow-xl relative max-w-xl group">
+                  <img
+                    src={msg.generatedImage}
+                    alt="Synthesized Visual"
+                    className="w-full max-h-[440px] object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+                    <div className="flex items-center justify-between w-full">
+                      <span className="text-xs text-white/90 font-mono-code">
+                        Generated Visual
+                      </span>
+                      <a
+                        href={msg.generatedImage}
+                        download="pramiti-visual.png"
+                        className="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-mono-code flex items-center gap-1"
+                      >
+                        Export
+                      </a>
                     </div>
-                  )}
-
-                  {/* Markdown Body */}
-                  <div className="prose prose-invert max-w-none text-[var(--text-main)] text-sm sm:text-base leading-relaxed tracking-normal font-sans space-y-2.5">
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      components={{
-                        h1: ({ node, ...props }) => (
-                          <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight mt-4 mb-2" {...props} />
-                        ),
-                        h2: ({ node, ...props }) => (
-                          <h2 className="text-lg sm:text-xl font-semibold text-[var(--text-main)] tracking-tight mt-3 mb-1.5 pb-1 border-b border-[var(--border-subtle)]" {...props} />
-                        ),
-                        h3: ({ node, ...props }) => (
-                          <h3 className="text-sm sm:text-base font-semibold text-violet-400 tracking-normal mt-2.5 mb-1" {...props} />
-                        ),
-                        p: ({ node, ...props }) => (
-                          <p className="text-[var(--text-sub)] leading-relaxed my-1.5" {...props} />
-                        ),
-                        strong: ({ node, ...props }) => (
-                          <strong className="font-semibold text-[var(--text-main)]" {...props} />
-                        ),
-                        blockquote: ({ node, ...props }) => (
-                          <blockquote className="border-l-2 border-amber-400/80 pl-3.5 my-2.5 font-serif-luxury italic text-amber-500 text-base" {...props} />
-                        ),
-                        ul: ({ node, ...props }) => (
-                          <ul className="list-disc list-outside pl-5 space-y-1 my-2 text-[var(--text-sub)]" {...props} />
-                        ),
-                        ol: ({ node, ...props }) => (
-                          <ol className="list-decimal list-outside pl-5 space-y-1 my-2 text-[var(--text-sub)]" {...props} />
-                        ),
-                        li: ({ node, ...props }) => (
-                          <li className="leading-relaxed text-[var(--text-sub)]" {...props} />
-                        ),
-                        code({ node, inline, className, children, ...props }) {
-                          const match = /language-(\w+)/.exec(className || '');
-                          const codeString = String(children).replace(/\n$/, '');
-
-                          if (!inline && match) {
-                            return (
-                              <EditorialCodeBlock
-                                language={match[1]}
-                                value={codeString}
-                                onPreview={onPreviewCode}
-                              />
-                            );
-                          }
-                          return (
-                            <code className="px-1.5 py-0.5 rounded-md bg-[var(--bg-chip)] text-violet-400 font-mono-code text-[12px] border border-[var(--border-subtle)]" {...props}>
-                              {children}
-                            </code>
-                          );
-                        }
-                      }}
-                    >
-                      {msg.content}
-                    </ReactMarkdown>
                   </div>
-                </>
+                </div>
               )}
+
+              {/* Markdown Body */}
+              <div className="prose prose-invert max-w-none text-[var(--text-main)] text-sm sm:text-base leading-relaxed tracking-normal font-sans space-y-2.5">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    h1: ({ node, ...props }) => (
+                      <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight mt-4 mb-2" {...props} />
+                    ),
+                    h2: ({ node, ...props }) => (
+                      <h2 className="text-lg sm:text-xl font-semibold text-[var(--text-main)] tracking-tight mt-3 mb-1.5 pb-1 border-b border-[var(--border-subtle)]" {...props} />
+                    ),
+                    h3: ({ node, ...props }) => (
+                      <h3 className="text-sm sm:text-base font-semibold text-violet-400 tracking-normal mt-2.5 mb-1" {...props} />
+                    ),
+                    p: ({ node, ...props }) => (
+                      <p className="text-[var(--text-sub)] leading-relaxed my-1.5" {...props} />
+                    ),
+                    strong: ({ node, ...props }) => (
+                      <strong className="font-semibold text-[var(--text-main)]" {...props} />
+                    ),
+                    blockquote: ({ node, ...props }) => (
+                      <blockquote className="border-l-2 border-amber-400/80 pl-3.5 my-2.5 font-serif-luxury italic text-amber-500 text-base" {...props} />
+                    ),
+                    ul: ({ node, ...props }) => (
+                      <ul className="list-disc list-outside pl-5 space-y-1 my-2 text-[var(--text-sub)]" {...props} />
+                    ),
+                    ol: ({ node, ...props }) => (
+                      <ol className="list-decimal list-outside pl-5 space-y-1 my-2 text-[var(--text-sub)]" {...props} />
+                    ),
+                    li: ({ node, ...props }) => (
+                      <li className="leading-relaxed text-[var(--text-sub)]" {...props} />
+                    ),
+                    code({ node, inline, className, children, ...props }) {
+                      const match = /language-(\w+)/.exec(className || '');
+                      const codeString = String(children).replace(/\n$/, '');
+
+                      if (!inline && match) {
+                        return (
+                          <EditorialCodeBlock
+                            language={match[1]}
+                            value={codeString}
+                            onPreview={onPreviewCode}
+                          />
+                        );
+                      }
+                      return (
+                        <code className="px-1.5 py-0.5 rounded-md bg-[var(--bg-chip)] text-violet-400 font-mono-code text-[12px] border border-[var(--border-subtle)]" {...props}>
+                          {children}
+                        </code>
+                      );
+                    }
+                  }}
+                >
+                  {msg.content}
+                </ReactMarkdown>
+              </div>
 
               {/* Footer Actions */}
               {!isStreaming && msg.content && (

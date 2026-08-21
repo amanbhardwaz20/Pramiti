@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
-  ChevronDown, Sparkles, Code, Bot, FileText, Cpu, Check, 
-  Menu, UserX, Crown, History, Plus,
-  User, LogOut, Shield, Settings, HelpCircle, ArrowLeft
+  ChevronDown, Sparkles, Code, Bot, FileText, Check, 
+  Menu, UserX, Crown, Plus,
+  LogOut, Shield, Settings, ArrowLeft
 } from 'lucide-react';
 import { useChatContext } from '../context/ChatContext';
 
@@ -142,42 +142,49 @@ export default function Header({
 
   return (
     <header className="h-16 bg-[var(--bg-root)]/90 backdrop-blur-2xl border-b border-[var(--border-subtle)] text-[var(--text-main)] w-full flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 shrink-0 z-30 select-none relative transition-colors duration-200" role="banner">
-      {/* Left: Original Pramiti Logo + History & New Chat */}
-      <div className="flex items-center gap-2">
-        {/* Original Pramiti Logo */}
-        <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-sm flex items-center justify-center shrink-0">
-          <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-[10px]" />
-        </div>
-
+      {/* Left: Gemini-style Menu Toggle + Pramiti Logo/Brand + New Chat */}
+      <div className="flex items-center gap-2 sm:gap-3">
         {currentView === 'admin' ? (
           <button
             onClick={() => onBackToChat ? onBackToChat() : window.history.back()}
             className="px-3 py-1.5 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] text-[var(--text-main)] transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold shadow-sm"
-            title="Return to Atelier Chat"
+            title="Return to Chat"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-violet-400" />
+            <ArrowLeft className="w-4 h-4 text-violet-400" />
             <span>Back to Chat</span>
           </button>
         ) : (
           <>
+            {/* Sidebar / History Drawer Toggle (Gemini Style) */}
             <button
               onClick={onToggleSidebar}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] hover:border-violet-500/40 text-[var(--text-sub)] hover:text-[var(--text-main)] transition-all cursor-pointer flex items-center gap-1.5 group shadow-sm text-xs font-semibold"
-              title="Open Chat History (⌘K)"
+              className="p-2 rounded-xl text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip)] border border-transparent hover:border-[var(--border-subtle)] transition-all cursor-pointer flex items-center justify-center"
+              title="Toggle Chat History (⌘K)"
+              aria-label="Chat History"
             >
-              <History className="w-4 h-4 text-violet-400 group-hover:rotate-[-30deg] transition-transform" />
-              <span className="hidden sm:inline">History</span>
+              <Menu className="w-5 h-5" />
             </button>
 
+            {/* Original Pramiti Logo + Brand */}
+            <div className="flex items-center gap-2 cursor-pointer" onClick={onNewThread} title="Pramiti">
+              <div className="w-7 h-7 rounded-lg overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-sm flex items-center justify-center shrink-0">
+                <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-md" />
+              </div>
+              <span className="font-serif-luxury italic text-lg text-[var(--text-main)] tracking-tight hidden sm:inline font-bold">
+                Pramiti
+              </span>
+            </div>
+
+            {/* New Chat Button */}
             {onNewThread && (
               <button
                 onClick={onNewThread}
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md shadow-violet-500/20 hover:shadow-violet-500/35 hover:scale-[1.02] transition-all cursor-pointer"
+                className="ml-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] hover:border-violet-500/40 text-[var(--text-main)] font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
                 title="Start New Chat (⌘N)"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span className="font-semibold">New Chat</span>
-                <span className="text-[10px] font-mono-code bg-black/30 px-1.5 py-0.2 rounded text-violet-100 hidden md:inline">
+                <Plus className="w-3.5 h-3.5 text-violet-400" />
+                <span className="hidden sm:inline">New Chat</span>
+                <span className="text-[10px] font-mono-code text-[var(--text-muted)] bg-[var(--bg-elevated)] px-1 rounded hidden md:inline">
                   ⌘N
                 </span>
               </button>

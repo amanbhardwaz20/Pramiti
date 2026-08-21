@@ -92,7 +92,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     }
 
     const initialId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `123e4567-e89b-12d3-a456-${Date.now().toString().padStart(12, '0').slice(-12)}`;
-    setThreads([{ id: initialId, title: 'New Atelier Canvas', group: 'Today', updatedAt: new Date().toISOString() }]);
+    setThreads([{ id: initialId, title: 'New Chat', group: 'Today', updatedAt: new Date().toISOString() }]);
     setActiveThreadId(initialId);
   }, [user?.id]);
 
@@ -210,16 +210,16 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
         const validThreads = dbThreads.filter(t => {
           const lastActivity = t.updated_at || t.created_at;
           const isRecent = !lastActivity || new Date(lastActivity).getTime() >= sevenDaysAgoMs;
-          return isRecent && (activeMsgSet.has(t.id) || (t.title && t.title !== 'New Atelier Canvas'));
+          return isRecent && (activeMsgSet.has(t.id) || (t.title && t.title !== 'New Chat'));
         });
 
         setThreads(prev => {
           const mapPrev = new Map(prev.map(p => [p.id, p]));
           const formattedDb = validThreads.map(t => {
             const existing = mapPrev.get(t.id);
-            const title = (t.title && t.title !== 'New Atelier Canvas') 
+            const title = (t.title && t.title !== 'New Chat') 
               ? t.title 
-              : (existing?.title && existing.title !== 'New Atelier Canvas' ? existing.title : (t.title || 'New Atelier Canvas'));
+              : (existing?.title && existing.title !== 'New Chat' ? existing.title : (t.title || 'New Chat'));
             return {
               id: t.id,
               title,
@@ -230,7 +230,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
 
           const merged = [...formattedDb];
           prev.forEach(p => {
-            if (!merged.some(m => m.id === p.id) && (p.title !== 'New Atelier Canvas' || p.id === activeThreadId)) {
+            if (!merged.some(m => m.id === p.id) && (p.title !== 'New Chat' || p.id === activeThreadId)) {
               merged.unshift(p);
             }
           });
@@ -277,7 +277,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
   const handleNewThread = async () => {
     await cleanupActiveIfEmpty();
     const newId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `123e4567-e89b-12d3-a456-${Date.now().toString().padStart(12, '0').slice(-12)}`;
-    const newThreadObj = { id: newId, title: 'New Atelier Canvas', group: 'Today', updatedAt: new Date().toISOString() };
+    const newThreadObj = { id: newId, title: 'New Chat', group: 'Today', updatedAt: new Date().toISOString() };
     setThreads(prev => [newThreadObj, ...prev.filter(t => t.id !== newId)]);
     setActiveThreadId(newId);
     setMessages([]);
