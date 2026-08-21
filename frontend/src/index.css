@@ -9,9 +9,9 @@
 
   /* Default Theme: Obsidian Platinum */
   --bg-root: #050507;
-  --bg-card: rgba(14, 14, 18, 0.75);
+  --bg-card: rgba(14, 14, 18, 0.85);
   --bg-elevated: #111116;
-  --bg-input: rgba(15, 15, 20, 0.9);
+  --bg-input: rgba(15, 15, 20, 0.95);
   --bg-chip: rgba(255, 255, 255, 0.05);
   --bg-chip-hover: rgba(255, 255, 255, 0.1);
   --text-main: #ffffff;
@@ -29,15 +29,15 @@
 }
 
 /* ==================================================================== */
-/* THEME 1: Obsidian & Platinum (OLED Deep Pitch Black with Platinum Glow) */
+/* THEME 1: Obsidian & Platinum (OLED Deep Pitch Black with Platinum)   */
 /* ==================================================================== */
 [data-theme="obsidian-platinum"] {
   --bg-root: #050507;
-  --bg-card: rgba(14, 14, 18, 0.85);
+  --bg-card: rgba(14, 14, 18, 0.88);
   --bg-elevated: #111116;
   --bg-input: rgba(15, 15, 20, 0.95);
-  --bg-chip: rgba(255, 255, 255, 0.05);
-  --bg-chip-hover: rgba(255, 255, 255, 0.1);
+  --bg-chip: rgba(255, 255, 255, 0.06);
+  --bg-chip-hover: rgba(255, 255, 255, 0.12);
   --text-main: #ffffff;
   --text-sub: #a1a1aa;
   --text-muted: #71717a;
@@ -53,51 +53,51 @@
 }
 
 /* ==================================================================== */
-/* THEME 2: Pure Light (High-Contrast Editorial White & Ink Charcoal)   */
+/* THEME 2: Pure Light (High-Contrast Editorial Pure White & Ink Slate)  */
 /* ==================================================================== */
 [data-theme="pure-light"] {
-  --bg-root: #f4f5f8;
-  --bg-card: rgba(255, 255, 255, 0.9);
-  --bg-elevated: #ffffff;
+  --bg-root: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #f8fafc;
   --bg-input: #ffffff;
-  --bg-chip: rgba(0, 0, 0, 0.04);
-  --bg-chip-hover: rgba(0, 0, 0, 0.08);
+  --bg-chip: #f1f5f9;
+  --bg-chip-hover: #e2e8f0;
   --text-main: #09090b;
-  --text-sub: #3f3f46;
-  --text-muted: #71717a;
+  --text-sub: #334155;
+  --text-muted: #64748b;
   --border-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
   --border-chip: #e2e8f0;
-  --accent-primary: #6366f1;
-  --accent-primary-glow: rgba(99, 102, 241, 0.2);
+  --accent-primary: #4f46e5;
+  --accent-primary-glow: rgba(79, 70, 229, 0.2);
   --code-bg: #18181b;
   --code-text: #f4f4f5;
-  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.08);
+  --shadow-elevated: 0 10px 30px rgba(0, 0, 0, 0.06);
   --canvas-opacity: 0.25;
 }
 
 [data-theme="pure-light"] body,
 [data-theme="pure-light"] #root {
-  background-color: #f4f5f8 !important;
+  background-color: #ffffff !important;
   color: #09090b !important;
 }
 
 /* ==================================================================== */
-/* THEME 3: Slate & Liquid Silver (High-Tech Space Navy Slate & Silver) */
+/* THEME 3: Slate & Liquid Silver (High-Tech Deep Navy Slate & Silver)  */
 /* ==================================================================== */
 [data-theme="slate-liquid-silver"] {
   --bg-root: #0b0f19;
-  --bg-card: rgba(17, 24, 39, 0.85);
+  --bg-card: rgba(17, 24, 39, 0.88);
   --bg-elevated: #1e293b;
   --bg-input: rgba(15, 23, 42, 0.95);
   --bg-chip: rgba(148, 163, 184, 0.08);
-  --bg-chip-hover: rgba(148, 163, 184, 0.15);
+  --bg-chip-hover: rgba(148, 163, 184, 0.16);
   --text-main: #f8fafc;
   --text-sub: #94a3b8;
   --text-muted: #64748b;
-  --border-subtle: rgba(148, 163, 184, 0.12);
-  --border-strong: rgba(148, 163, 184, 0.24);
-  --border-chip: rgba(148, 163, 184, 0.16);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+  --border-chip: rgba(148, 163, 184, 0.18);
   --accent-primary: #38bdf8;
   --accent-primary-glow: rgba(56, 189, 248, 0.25);
   --code-bg: #070a11;
@@ -107,21 +107,21 @@
 }
 
 /* ==================================================================== */
-/* THEME 4: Charcoal & Titanium (Matte Carbon, Ash & Titanium Warm Gold) */
+/* THEME 4: Charcoal & Titanium (Matte Carbon, Ash & Warm Titanium Gold)*/
 /* ==================================================================== */
 [data-theme="charcoal-titanium"] {
   --bg-root: #121214;
-  --bg-card: rgba(28, 28, 34, 0.88);
+  --bg-card: rgba(28, 28, 34, 0.9);
   --bg-elevated: #24242c;
   --bg-input: rgba(22, 22, 28, 0.95);
-  --bg-chip: rgba(212, 212, 216, 0.06);
-  --bg-chip-hover: rgba(212, 212, 216, 0.12);
+  --bg-chip: rgba(212, 212, 216, 0.08);
+  --bg-chip-hover: rgba(212, 212, 216, 0.15);
   --text-main: #fafafa;
   --text-sub: #a1a1aa;
   --text-muted: #71717a;
-  --border-subtle: rgba(212, 212, 216, 0.1);
-  --border-strong: rgba(212, 212, 216, 0.2);
-  --border-chip: rgba(212, 212, 216, 0.12);
+  --border-subtle: rgba(212, 212, 216, 0.12);
+  --border-strong: rgba(212, 212, 216, 0.22);
+  --border-chip: rgba(212, 212, 216, 0.14);
   --accent-primary: #d4af37;
   --accent-primary-glow: rgba(212, 175, 55, 0.25);
   --code-bg: #0a0a0c;
@@ -190,7 +190,7 @@ body, #root {
   border-color: var(--border-strong);
 }
 
-/* Glass & Elevated Panels with Theme Adaptability */
+/* Glass & Elevated Panels */
 .glass-panel {
   background: var(--bg-card);
   backdrop-filter: blur(24px);
