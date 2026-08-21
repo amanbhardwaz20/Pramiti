@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Header from './Header';
 import ConstellationMenu from './ConstellationMenu';
 import EditorialFeed from './EditorialFeed';
@@ -309,6 +309,18 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
     }
   };
 
+  const messagesEndRef = useRef(null);
+
+  // Auto-scroll to the bottom of the feed on new messages or during streaming
+  useEffect(() => {
+    const autoScrollSetting = localStorage.getItem('pramiti_auto_scroll');
+    const isAutoScrollEnabled = autoScrollSetting === null || autoScrollSetting === 'true';
+
+    if (isAutoScrollEnabled && messages.length > 0) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [messages, isStreaming]);
+
   const hasMessages = Array.isArray(messages) && messages.length > 0;
 
   return (
@@ -372,7 +384,7 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
             )}
 
             {/* Scrollable Conversation Matrix */}
-            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-6 px-1 no-scrollbar">
+            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-6 px-1 no-scrollbar scroll-smooth">
               {hasMessages && (
                 <EditorialFeed
                   messages={messages}
@@ -382,6 +394,9 @@ export default function WorkspaceShell({ user, onLogout, sidebarOpen = false, se
                   onPreviewCode={(code) => setPreviewCodeModal(code)}
                 />
               )}
+
+              {/* Invisible scroll anchor */}
+              <div ref={messagesEndRef} className="h-4" />
 
               {/* Center / Bottom Morphing Spotlight Input */}
               <SpotlightInput

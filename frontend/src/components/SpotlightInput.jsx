@@ -13,47 +13,47 @@ const PERSONA_DETAILS = {
         What's on your mind today, <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-pink-300 to-indigo-300 font-sans not-italic font-bold">dost</span>?
       </>
     ),
-    description: 'Casual Hinglish conversation, witty thoughts, and creative companionship.'
+    description: 'Warm, witty, and emotionally intelligent Hinglish companion crafted with love by Aman Mishra.'
   },
   coding_specialist: {
     avatar: '💻',
     label: 'Coding Specialist',
     heading: (
       <>
-        What architecture are we <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-300 font-sans not-italic font-bold">engineering</span>?
+        What systems are we <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-300 font-sans not-italic font-bold">architecting</span>?
       </>
     ),
-    description: 'Distributed systems, clean modular code, algorithms, and live sandbox debugging.'
+    description: 'Principal engineer logic, production algorithms, and distributed systems architected with Aman.'
   },
   general_assistant: {
     avatar: '🤖',
     label: 'General Assistant',
     heading: (
       <>
-        What can I <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-200 font-sans not-italic font-bold">assist</span> you with today?
+        Where intelligence meets <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-200 font-sans not-italic font-bold">intuition</span>.
       </>
     ),
-    description: 'Objective facts, structured research, multimodal reasoning, and deep analysis.'
+    description: 'Multi-domain reasoning, clear explanations, and structured clarity powered by Pramiti AI.'
   },
   nobody: {
     avatar: '😏',
     label: 'Nobody',
     heading: (
       <>
-        What did you <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-red-300 to-amber-300 font-sans not-italic font-bold">break</span> this time?
+        Smart enough to help. <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-red-300 to-amber-300 font-sans not-italic font-bold">Too bored to care.</span>
       </>
     ),
-    description: 'Dry sarcasm, reality checks, anti-flex humbling comebacks, and brutal honesty.'
+    description: 'Coded by Aman Mishra. He apologizes for the attitude.'
   },
   executive_brief: {
     avatar: '📊',
     label: 'Executive Brief',
     heading: (
       <>
-        What executive <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 font-sans not-italic font-bold">briefing</span> do you require?
+        High-density strategic <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 font-sans not-italic font-bold">intelligence</span>.
       </>
     ),
-    description: 'Fact-dense C-suite bullet points, risk matrices, and actionable decision levers.'
+    description: 'C-suite executive synthesis, decisive metrics, and zero fluff curated for rapid decisions.'
   }
 };
 
