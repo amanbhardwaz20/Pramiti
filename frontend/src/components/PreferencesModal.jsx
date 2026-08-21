@@ -265,29 +265,57 @@ export default function PreferencesModal({ onClose, onSave }) {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-[var(--text-sub)] text-xs font-medium font-mono-code">
-                    Conversation Token Context Window
+                    Conversation Context Window
                   </label>
                   <span className="font-mono-code text-[11px] text-violet-400 font-semibold">
-                    {parseInt(tokenLimit, 10) >= 64 || tokenLimit === '0' || tokenLimit === 'unlimited' ? 'Unlimited (Full Thread Context)' : `${tokenLimit} messages`}
+                    {tokenLimit === 'unlimited' || tokenLimit === '0' 
+                      ? 'Full Chat (Unlimited)' 
+                      : tokenLimit === '6' 
+                      ? '6 messages (Default)' 
+                      : `${tokenLimit} messages`}
                   </span>
                 </div>
+
+                {/* 4-Option Stepped Slider */}
                 <input
                   type="range"
-                  min="4"
-                  max="64"
-                  step="4"
-                  value={parseInt(tokenLimit, 10) >= 64 || tokenLimit === '0' || tokenLimit === 'unlimited' ? 64 : parseInt(tokenLimit, 10)}
+                  min="0"
+                  max="3"
+                  step="1"
+                  value={tokenLimit === '4' ? 0 : (tokenLimit === '6' || !tokenLimit ? 1 : (tokenLimit === '10' ? 2 : 3))}
                   onChange={(e) => {
-                    const val = parseInt(e.target.value, 10);
-                    setTokenLimit(val >= 64 ? 'unlimited' : String(val));
+                    const idx = parseInt(e.target.value, 10);
+                    const mapping = ['4', '6', '10', 'unlimited'];
+                    setTokenLimit(mapping[idx] || '6');
                   }}
                   className="w-full accent-violet-500 cursor-pointer"
                 />
-                <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono-code mt-1">
-                  <span>4 msgs (Fast)</span>
-                  <span>16 msgs</span>
-                  <span>32 msgs</span>
-                  <span className="text-violet-400 font-semibold">Unlimited (Full Chat)</span>
+
+                {/* 4 Clickable Quick Selectors */}
+                <div className="grid grid-cols-4 gap-1.5 mt-2.5">
+                  {[
+                    { val: '4', label: '4 msgs', sub: 'Fast' },
+                    { val: '6', label: '6 msgs', sub: 'Default' },
+                    { val: '10', label: '10 msgs', sub: 'Deep' },
+                    { val: 'unlimited', label: 'Full Chat', sub: 'Unlimited' }
+                  ].map((opt) => {
+                    const isSelected = tokenLimit === opt.val || (!tokenLimit && opt.val === '6');
+                    return (
+                      <button
+                        key={opt.val}
+                        type="button"
+                        onClick={() => setTokenLimit(opt.val)}
+                        className={`p-2 rounded-xl text-center border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-violet-600/20 border-violet-500/50 text-[var(--text-main)] shadow-sm'
+                            : 'bg-[var(--bg-chip)] border-[var(--border-subtle)] text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip-hover)]'
+                        }`}
+                      >
+                        <div className="text-xs font-semibold">{opt.label}</div>
+                        <div className="text-[9px] text-[var(--text-muted)] font-mono-code">{opt.sub}</div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

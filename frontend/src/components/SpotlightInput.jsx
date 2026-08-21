@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ArrowUp, Sparkles, Paperclip, X, Square, Globe, Code2, 
-  Terminal, ShieldCheck, Cpu, ChevronRight, Zap
+  ArrowUp, Sparkles, Paperclip, X, Square, Terminal
 } from 'lucide-react';
 
 const PERSONA_DETAILS = {
@@ -14,12 +13,7 @@ const PERSONA_DETAILS = {
         What's on your mind today, <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-pink-300 to-indigo-300 font-sans not-italic font-bold">dost</span>?
       </>
     ),
-    description: 'Casual Hinglish conversation, witty thoughts, and creative companionship.',
-    prompts: [
-      { label: 'Casual Greeting', query: 'Kaisi ho Pramiti? Aaj kya chal raha hai?' },
-      { label: 'Creative Storytelling', query: 'Ek interesting story sunao Hinglish me with a twist' },
-      { label: 'Witty Message', query: 'Help me draft a charming, playful message for a friend' }
-    ]
+    description: 'Casual Hinglish conversation, witty thoughts, and creative companionship.'
   },
   coding_specialist: {
     avatar: '💻',
@@ -29,12 +23,7 @@ const PERSONA_DETAILS = {
         What architecture are we <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-300 font-sans not-italic font-bold">engineering</span>?
       </>
     ),
-    description: 'Distributed systems, clean modular code, algorithms, and live sandbox debugging.',
-    prompts: [
-      { label: 'System Design', query: 'Design an in-memory distributed token bucket rate limiter in Node.js' },
-      { label: 'React Performance', query: 'Review React 19 concurrent rendering memory leak patterns' },
-      { label: 'Full-Stack Component', query: 'Build an interactive SVG animated graph in React with Tailwind' }
-    ]
+    description: 'Distributed systems, clean modular code, algorithms, and live sandbox debugging.'
   },
   general_assistant: {
     avatar: '🤖',
@@ -44,12 +33,7 @@ const PERSONA_DETAILS = {
         What can I <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-200 font-sans not-italic font-bold">assist</span> you with today?
       </>
     ),
-    description: 'Objective facts, structured research, multimodal reasoning, and deep analysis.',
-    prompts: [
-      { label: 'Science & Physics', query: 'Explain quantum superposition and entanglement intuitively' },
-      { label: 'AI Synthesis', query: 'Summarize the key breakthroughs in open-weight LLM reasoning' },
-      { label: 'Strategic Plan', query: 'Draft a comprehensive 30-day technical project kickoff roadmap' }
-    ]
+    description: 'Objective facts, structured research, multimodal reasoning, and deep analysis.'
   },
   nobody: {
     avatar: '😏',
@@ -59,12 +43,7 @@ const PERSONA_DETAILS = {
         What did you <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-red-300 to-amber-300 font-sans not-italic font-bold">break</span> this time?
       </>
     ),
-    description: 'Dry sarcasm, reality checks, anti-flex humbling comebacks, and brutal honesty.',
-    prompts: [
-      { label: 'Startup Roast', query: 'Roast my SaaS business model before real investors do' },
-      { label: 'Procrastination Check', query: 'Tell me why I am procrastinating instead of finishing my work' },
-      { label: 'Brutal Advice', query: 'Give me brutally honest career advice for a junior developer' }
-    ]
+    description: 'Dry sarcasm, reality checks, anti-flex humbling comebacks, and brutal honesty.'
   },
   executive_brief: {
     avatar: '📊',
@@ -74,12 +53,7 @@ const PERSONA_DETAILS = {
         What executive <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 font-sans not-italic font-bold">briefing</span> do you require?
       </>
     ),
-    description: 'Fact-dense C-suite bullet points, risk matrices, and actionable decision levers.',
-    prompts: [
-      { label: 'Board Briefing', query: 'Synthesize a quarterly board meeting executive summary memo' },
-      { label: 'Risk Matrix', query: 'Generate a comprehensive enterprise SaaS pricing risk matrix' },
-      { label: 'Strategic Levers', query: 'Draft 3 actionable levers for reducing cloud infrastructure churn' }
-    ]
+    description: 'Fact-dense C-suite bullet points, risk matrices, and actionable decision levers.'
   }
 };
 
@@ -88,7 +62,6 @@ export default function SpotlightInput({
   isStreaming = false,
   onStop,
   hasMessages = false,
-  onSelectPrompt,
   activePersona = 'female_assistant',
   activeModel = 'google/gemini-3.6-flash'
 }) {
@@ -176,7 +149,7 @@ export default function SpotlightInput({
       <div className={`w-full mx-auto transition-all duration-500 ${
         hasMessages ? 'max-w-3xl px-4' : 'max-w-2xl'
       }`}>
-        {/* Center Welcome Hero when no messages (Persona Specific) */}
+        {/* Center Welcome Hero when no messages */}
         {!hasMessages && (
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -316,34 +289,6 @@ export default function SpotlightInput({
             </div>
           </div>
         </motion.div>
-
-        {/* Quick Starter Prompts below input when empty (Persona Specific) */}
-        {!hasMessages && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2"
-          >
-            {currentPersonaInfo.prompts.map((item, idx) => (
-              <button
-                key={idx}
-                onClick={() => onSelectPrompt && onSelectPrompt(item.query)}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-[var(--bg-card)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] hover:border-violet-500/30 text-left transition-all text-[var(--text-sub)] hover:text-[var(--text-main)] cursor-pointer group flex items-center justify-between gap-3 shadow-sm"
-              >
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-mono-code text-violet-400 uppercase tracking-wider">
-                    {item.label}
-                  </span>
-                  <span className="text-xs text-[var(--text-sub)] group-hover:text-[var(--text-main)] line-clamp-1">
-                    {item.query}
-                  </span>
-                </div>
-                <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-violet-400 shrink-0 transition-transform group-hover:translate-x-0.5" />
-              </button>
-            ))}
-          </motion.div>
-        )}
       </div>
     </div>
   );

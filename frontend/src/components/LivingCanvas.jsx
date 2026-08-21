@@ -14,9 +14,10 @@ function CosmicParticleField({ count = 380, isGenerating = false, theme = 'obsid
     // Color palettes per theme
     let colorA, colorB, colorC;
     if (theme === 'pure-light') {
-      colorA = new THREE.Color('#94a3b8');
-      colorB = new THREE.Color('#6366f1');
-      colorC = new THREE.Color('#cbd5e1');
+      // High contrast on pure white canvas: rich indigo, royal violet, and amber
+      colorA = new THREE.Color('#4f46e5');
+      colorB = new THREE.Color('#7c3aed');
+      colorC = new THREE.Color('#d97706');
     } else if (theme === 'slate-liquid-silver') {
       colorA = new THREE.Color('#38bdf8');
       colorB = new THREE.Color('#818cf8');
@@ -75,10 +76,10 @@ function CosmicParticleField({ count = 380, isGenerating = false, theme = 'obsid
         />
       </bufferGeometry>
       <pointsMaterial
-        size={theme === 'pure-light' ? 0.04 : 0.05}
+        size={theme === 'pure-light' ? 0.075 : 0.055}
         vertexColors
         transparent
-        opacity={theme === 'pure-light' ? 0.35 : 0.65}
+        opacity={theme === 'pure-light' ? 0.85 : 0.65}
         sizeAttenuation
         depthWrite={false}
       />
@@ -110,29 +111,29 @@ function CelestialRings({ isGenerating = false, theme = 'obsidian-platinum' }) {
     : theme === 'slate-liquid-silver' 
     ? '#38bdf8' 
     : theme === 'pure-light' 
-    ? '#cbd5e1' 
+    ? '#6366f1' 
     : '#8b5cf6';
 
   return (
     <group position={[0, 0, -2]}>
       <group ref={ring1}>
         <mesh>
-          <torusGeometry args={[4.2, 0.008, 16, 120]} />
+          <torusGeometry args={[4.2, theme === 'pure-light' ? 0.014 : 0.008, 16, 120]} />
           <meshBasicMaterial
             color={ringColor}
             transparent
-            opacity={theme === 'pure-light' ? 0.15 : 0.3}
+            opacity={theme === 'pure-light' ? 0.45 : 0.3}
           />
         </mesh>
       </group>
 
       <group ref={ring2}>
         <mesh>
-          <torusGeometry args={[5.0, 0.006, 16, 120]} />
+          <torusGeometry args={[5.0, theme === 'pure-light' ? 0.012 : 0.006, 16, 120]} />
           <meshBasicMaterial
             color={ringColor}
             transparent
-            opacity={theme === 'pure-light' ? 0.1 : 0.25}
+            opacity={theme === 'pure-light' ? 0.35 : 0.25}
           />
         </mesh>
       </group>
@@ -150,7 +151,7 @@ export default function LivingCanvas({ isGenerating = false, className = '' }) {
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={0.5} />
-        <CosmicParticleField count={300} isGenerating={isGenerating} theme={activeTheme} />
+        <CosmicParticleField count={320} isGenerating={isGenerating} theme={activeTheme} />
         <CelestialRings isGenerating={isGenerating} theme={activeTheme} />
       </Canvas>
     </div>
