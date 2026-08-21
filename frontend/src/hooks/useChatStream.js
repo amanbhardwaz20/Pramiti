@@ -234,7 +234,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
 
     try {
       const storedLimit = localStorage.getItem('pramiti_token_limit');
-      const tokenWindowLimit = storedLimit ? parseInt(storedLimit, 10) : 6;
+      const tokenWindowLimit = (storedLimit === 'unlimited' || storedLimit === '0') ? 0 : (storedLimit ? parseInt(storedLimit, 10) : 6);
       const customPrompt = localStorage.getItem('pramiti_custom_system_prompt');
 
       let payloadPrompt = formattedPrompt;

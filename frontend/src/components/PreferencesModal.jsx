@@ -265,19 +265,30 @@ export default function PreferencesModal({ onClose, onSave }) {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-[var(--text-sub)] text-xs font-medium font-mono-code">
-                    Conversation Token Context Window ({tokenLimit} messages)
+                    Conversation Token Context Window
                   </label>
-                  <span className="font-mono-code text-[11px] text-violet-400">{tokenLimit} turns</span>
+                  <span className="font-mono-code text-[11px] text-violet-400 font-semibold">
+                    {parseInt(tokenLimit, 10) >= 64 || tokenLimit === '0' || tokenLimit === 'unlimited' ? 'Unlimited (Full Thread Context)' : `${tokenLimit} messages`}
+                  </span>
                 </div>
                 <input
                   type="range"
-                  min="2"
-                  max="16"
-                  step="2"
-                  value={tokenLimit}
-                  onChange={(e) => setTokenLimit(e.target.value)}
+                  min="4"
+                  max="64"
+                  step="4"
+                  value={parseInt(tokenLimit, 10) >= 64 || tokenLimit === '0' || tokenLimit === 'unlimited' ? 64 : parseInt(tokenLimit, 10)}
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value, 10);
+                    setTokenLimit(val >= 64 ? 'unlimited' : String(val));
+                  }}
                   className="w-full accent-violet-500 cursor-pointer"
                 />
+                <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono-code mt-1">
+                  <span>4 msgs (Fast)</span>
+                  <span>16 msgs</span>
+                  <span>32 msgs</span>
+                  <span className="text-violet-400 font-semibold">Unlimited (Full Chat)</span>
+                </div>
               </div>
 
               {/* Auto Scroll & Enter-to-Send Toggles */}
