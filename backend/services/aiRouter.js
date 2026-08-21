@@ -490,21 +490,21 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
   let providers;
   if (hasAttachments) {
     providers = [
-      { name: 'Gemini 3.6 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 15000 },
-      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 10000 },
-      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 12000 }
+      { name: 'Gemini 3.6 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
+      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
+      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 8000 }
     ];
   } else if (targetModel && (targetModel.includes('gemini') || targetModel.includes('google'))) {
     providers = [
-      { name: 'Gemini 3.6 Flash (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 15000 },
-      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 10000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 12000 }
+      { name: 'Gemini 3.6 Flash (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
+      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 8000 }
     ];
   } else {
     providers = [
-      { name: 'Groq Llama-3.3 70B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 10000 },
-      { name: 'Gemini 3.6 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 15000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 12000 }
+      { name: 'Groq Llama-3.3 70B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
+      { name: 'Gemini 3.6 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, options), timeoutMs: 6000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 8000 }
     ];
   }
 

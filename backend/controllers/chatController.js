@@ -77,6 +77,9 @@ export async function handleChatCompletion(req, res) {
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering if proxied
+  if (typeof res.flushHeaders === 'function') {
+    res.flushHeaders();
+  }
 
   // Utility helper to format a string into a valid UUID v4
   const formatUuid = (str) => {
@@ -87,7 +90,7 @@ export async function handleChatCompletion(req, res) {
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
   };
 
-    const validThreadId = formatUuid(threadId);
+  const validThreadId = formatUuid(threadId);
 
   // 1. Asynchronously persist user prompt & thread in background without blocking SSE stream startup
   if (threadId) {
@@ -146,6 +149,9 @@ export async function handleChatCompletion(req, res) {
       }
       fullResponseText += chunk;
       res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`);
+      if (typeof res.flush === 'function') {
+        res.flush();
+      }
     }
 
     // 2. Auto-save Assistant Response to Supabase immediately after streaming completes
