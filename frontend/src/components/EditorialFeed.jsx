@@ -206,37 +206,51 @@ export default function EditorialFeed({
                 </div>
               )}
 
-              {/* Markdown Body */}
-              <div className="prose prose-invert max-w-none text-[var(--text-main)] text-sm sm:text-base leading-relaxed tracking-normal font-sans space-y-2.5">
+              {/* Markdown Body with High-Contrast Clear Typography */}
+              <div className="prose prose-invert max-w-none text-[var(--text-main)] text-[15px] sm:text-base leading-[1.75] tracking-normal font-sans space-y-2.5">
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
                     h1: ({ node, ...props }) => (
-                      <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight mt-4 mb-2" {...props} />
+                      <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight mt-5 mb-2.5 font-sans" {...props} />
                     ),
                     h2: ({ node, ...props }) => (
-                      <h2 className="text-lg sm:text-xl font-semibold text-[var(--text-main)] tracking-tight mt-3 mb-1.5 pb-1 border-b border-[var(--border-subtle)]" {...props} />
+                      <h2 className="text-lg sm:text-xl font-semibold text-[var(--text-main)] tracking-tight mt-4 mb-2 pb-1 border-b border-[var(--border-subtle)] font-sans" {...props} />
                     ),
                     h3: ({ node, ...props }) => (
-                      <h3 className="text-sm sm:text-base font-semibold text-violet-400 tracking-normal mt-2.5 mb-1" {...props} />
+                      <h3 className="text-base font-semibold text-violet-400 tracking-normal mt-3 mb-1.5 font-sans" {...props} />
                     ),
                     p: ({ node, ...props }) => (
-                      <p className="text-[var(--text-sub)] leading-relaxed my-1.5" {...props} />
+                      <p className="text-[var(--text-main)] font-normal leading-[1.75] my-2" {...props} />
                     ),
                     strong: ({ node, ...props }) => (
-                      <strong className="font-semibold text-[var(--text-main)]" {...props} />
+                      <strong className="font-bold text-[var(--text-main)]" {...props} />
                     ),
                     blockquote: ({ node, ...props }) => (
-                      <blockquote className="border-l-2 border-amber-400/80 pl-3.5 my-2.5 font-serif-luxury italic text-amber-500 text-base" {...props} />
+                      <blockquote className="border-l-3 border-violet-400 bg-[var(--bg-chip)]/40 rounded-r-xl py-2 px-3.5 my-3 text-[var(--text-main)] italic text-sm sm:text-base" {...props} />
                     ),
                     ul: ({ node, ...props }) => (
-                      <ul className="list-disc list-outside pl-5 space-y-1 my-2 text-[var(--text-sub)]" {...props} />
+                      <ul className="list-disc list-outside pl-5 space-y-1 my-2 text-[var(--text-main)]" {...props} />
                     ),
                     ol: ({ node, ...props }) => (
-                      <ol className="list-decimal list-outside pl-5 space-y-1 my-2 text-[var(--text-sub)]" {...props} />
+                      <ol className="list-decimal list-outside pl-5 space-y-1 my-2 text-[var(--text-main)]" {...props} />
                     ),
                     li: ({ node, ...props }) => (
-                      <li className="leading-relaxed text-[var(--text-sub)]" {...props} />
+                      <li className="leading-[1.7] text-[var(--text-main)]" {...props} />
+                    ),
+                    table: ({ node, ...props }) => (
+                      <div className="overflow-x-auto my-3 rounded-xl border border-[var(--border-subtle)]">
+                        <table className="w-full text-left text-xs sm:text-sm border-collapse" {...props} />
+                      </div>
+                    ),
+                    thead: ({ node, ...props }) => (
+                      <thead className="bg-[var(--bg-elevated)] text-[var(--text-main)] font-semibold border-b border-[var(--border-subtle)]" {...props} />
+                    ),
+                    th: ({ node, ...props }) => (
+                      <th className="px-3 py-2 text-[var(--text-main)] font-bold" {...props} />
+                    ),
+                    td: ({ node, ...props }) => (
+                      <td className="px-3 py-2 text-[var(--text-main)] border-t border-[var(--border-subtle)]" {...props} />
                     ),
                     code({ node, inline, className, children, ...props }) {
                       const match = /language-(\w+)/.exec(className || '');
@@ -252,7 +266,7 @@ export default function EditorialFeed({
                         );
                       }
                       return (
-                        <code className="px-1.5 py-0.5 rounded-md bg-[var(--bg-chip)] text-violet-400 font-mono-code text-[12px] border border-[var(--border-subtle)]" {...props}>
+                        <code className="px-1.5 py-0.5 rounded-md bg-[var(--bg-chip)] text-violet-300 dark:text-violet-300 font-mono-code text-[12px] font-semibold border border-[var(--border-chip)]" {...props}>
                           {children}
                         </code>
                       );
