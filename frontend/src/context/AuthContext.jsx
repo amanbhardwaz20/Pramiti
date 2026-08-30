@@ -83,7 +83,7 @@ export function AuthProvider({ children }) {
         setSession(null);
         setIsAuthenticated(false);
       } else {
-        const userRole = await resolveUserRole(initialSession.user);
+        const userRole = resolveUserRole(initialSession.user);
         setUser({ ...initialSession.user, role: userRole });
         setSession(initialSession);
         setIsAuthenticated(true);
@@ -109,7 +109,7 @@ export function AuthProvider({ children }) {
       }
 
       if (currentSession?.user) {
-        const userRole = await resolveUserRole(currentSession.user);
+        const userRole = resolveUserRole(currentSession.user);
         setUser({ ...currentSession.user, role: userRole });
         setSession(currentSession);
         setIsAuthenticated(true);

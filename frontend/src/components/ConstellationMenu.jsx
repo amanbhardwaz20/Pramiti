@@ -1,8 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  X, Plus, Search, Trash2, Shield, Sparkles, LogOut, 
-  Clock, Flame, Cpu, Terminal, Compass, Layers, Globe
+  X, Plus, Search, Trash2, LogOut, Clock
 } from 'lucide-react';
 
 export default function ConstellationMenu({
@@ -14,13 +13,9 @@ export default function ConstellationMenu({
   onNewThread,
   onDeleteThread,
   user,
-  onLogout,
-  onOpenAdmin,
-  activePersona = 'female_assistant',
-  activeModel = 'google/gemini-3.6-flash'
+  onLogout
 }) {
   const [searchQuery, setSearchQuery] = useState('');
-  const isSuperAdmin = user?.email === 'amankumarmishra341@gmail.com';
 
   const filteredThreads = useMemo(() => {
     const seenIds = new Set();

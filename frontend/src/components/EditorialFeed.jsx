@@ -76,7 +76,6 @@ function BlinkingLoader() {
 export default function EditorialFeed({
   messages = [],
   isStreaming = false,
-  user,
   onRegenerate,
   onPreviewCode
 }) {
@@ -180,31 +179,6 @@ export default function EditorialFeed({
                   </span>
                 )}
               </div>
-
-              {/* Generated Visual Artifact */}
-              {msg.generatedImage && (
-                <div className="my-3 rounded-2xl overflow-hidden border border-[var(--border-strong)] bg-black/60 shadow-xl relative max-w-xl group">
-                  <img
-                    src={msg.generatedImage}
-                    alt="Synthesized Visual"
-                    className="w-full max-h-[440px] object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
-                    <div className="flex items-center justify-between w-full">
-                      <span className="text-xs text-white/90 font-mono-code">
-                        Generated Visual
-                      </span>
-                      <a
-                        href={msg.generatedImage}
-                        download="pramiti-visual.png"
-                        className="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-mono-code flex items-center gap-1"
-                      >
-                        Export
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
 
               {/* Markdown Body with High-Contrast Clear Typography */}
               <div className="prose prose-invert max-w-none text-[var(--text-main)] text-[15px] sm:text-base leading-[1.75] tracking-normal font-sans space-y-2.5">

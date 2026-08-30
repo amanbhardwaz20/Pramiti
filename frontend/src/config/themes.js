@@ -2,9 +2,7 @@ export const THEMES = {
   'obsidian-platinum': {
     id: 'obsidian-platinum',
     name: 'Obsidian & Platinum',
-    description: 'Black, Graphite & White',
     desc: 'Black, Graphite & White',
-    colorDots: ['#050505', '#121212', '#FFFFFF'],
     previewDots: ['#050505', '#121212', '#FFFFFF'],
     bgRoot: '#050505',
     bgCard: '#121212',
@@ -49,9 +47,7 @@ export const THEMES = {
   'slate-liquid-silver': {
     id: 'slate-liquid-silver',
     name: 'Slate & Liquid Silver',
-    description: 'Steel, Slate & Silver',
     desc: 'Steel, Slate & Silver',
-    colorDots: ['#0F1115', '#181B20', '#E2E8F0'],
     previewDots: ['#0F1115', '#181B20', '#E2E8F0'],
     bgRoot: '#0F1115',
     bgCard: '#181B20',
@@ -96,9 +92,7 @@ export const THEMES = {
   'charcoal-titanium': {
     id: 'charcoal-titanium',
     name: 'Charcoal & Titanium',
-    description: 'Matte Carbon, Ash & Titanium',
     desc: 'Matte Carbon, Ash & Titanium',
-    colorDots: ['#121214', '#1C1C20', '#D4D4D8'],
     previewDots: ['#121214', '#1C1C20', '#D4D4D8'],
     bgRoot: '#121214',
     bgCard: '#1C1C20',
@@ -143,9 +137,7 @@ export const THEMES = {
   'pure-light': {
     id: 'pure-light',
     name: 'Pure Light',
-    description: 'Minimalist Soft Light & Slate',
     desc: 'Minimalist Soft Light & Slate',
-    colorDots: ['#ffffff', '#f4f4f6', '#27272a'],
     previewDots: ['#ffffff', '#f4f4f6', '#27272a'],
     bgRoot: '#ffffff',
     bgCard: '#f8fafc',

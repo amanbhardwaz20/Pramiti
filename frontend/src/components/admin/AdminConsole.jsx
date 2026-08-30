@@ -2,32 +2,22 @@ import React, { useState, useEffect } from 'react';
 import {
   Users,
   MessageSquare,
-  Shield,
   Activity,
   Trash2,
   Check,
   AlertTriangle,
   Crown,
-  Server,
   RefreshCw,
-  Clock,
   Key,
   Database,
   Cpu,
-  Zap,
-  RotateCcw,
-  UserX,
-  X,
-  Copy,
-  Eye,
-  Lock,
   ArrowLeft
 } from 'lucide-react';
 import { supabase } from '../../config/supabaseClient';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export default function AdminConsole({ user, onClose, onInspectChat }) {
+export default function AdminConsole({ user, onClose }) {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'users' | 'retention'
 
   const currentUserEmail = user?.email || '';
@@ -49,15 +39,14 @@ export default function AdminConsole({ user, onClose, onInspectChat }) {
   const [deleteModalUser, setDeleteModalUser] = useState(null);
   const [usersLoading, setUsersLoading] = useState(false);
 
-  const [healthStatus, setHealthStatus] = useState([
+  const healthStatus = [
     { provider: 'Supabase Database & Auth', status: 'Operational', latencyMs: 45, apiKeyStatus: 'Active & Verified' },
     { provider: 'Groq AI Engine (Llama 3.3 70B)', status: 'Operational', latencyMs: 120, apiKeyStatus: 'Active & Verified' },
     { provider: 'Google Gemini 3.6 Flash', status: 'Operational', latencyMs: 180, apiKeyStatus: 'Active & Verified' },
     { provider: 'OpenRouter Backup Router', status: 'Operational', latencyMs: 240, apiKeyStatus: 'Active & Verified' }
-  ]);
+  ];
 
   const [toastMessage, setToastMessage] = useState(null);
-  const [copiedId, setCopiedId] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const showToast = (msg) => {

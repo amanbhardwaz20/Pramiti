@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ArrowUpRight, Shield, Zap, Terminal, Code2, 
-  Cpu, Compass, Lock, Eye, ChevronRight, Play, CheckCircle2,
-  Clock, Flame, Layers, Box, Globe, ChevronDown, LogIn
+  ArrowUpRight, Zap, Code2, Cpu, Clock, LogIn
 } from 'lucide-react';
 import LivingCanvas from './LivingCanvas';
 import { useChatContext } from '../context/ChatContext';
 
-export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated, user }) {
+export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated }) {
   const chatCtx = useChatContext();
   const [loadingPercent, setLoadingPercent] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);

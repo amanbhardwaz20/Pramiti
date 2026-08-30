@@ -132,7 +132,7 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <AuthProvider user={user}>
+      <AuthProvider>
         <ChatProvider>
           <div className="w-full h-full bg-[var(--bg-root)] text-[var(--text-main)] font-sans antialiased overflow-hidden">
             {oauthError && (
@@ -150,7 +150,6 @@ export default function App() {
                   onGoogleSignIn={handleGoogleSignIn}
                   authError={authError}
                   isAuthenticated={isAuthenticated}
-                  user={user}
                 />
               </div>
             ) : (

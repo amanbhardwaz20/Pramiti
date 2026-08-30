@@ -13,7 +13,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey || 'placeholder');
 let routerLogHistory = [
   { timestamp: new Date(Date.now() - 3600000).toISOString(), provider: 'Groq (llama-3.3-70b-versatile)', status: 'Success', latencyMs: 142 },
   { timestamp: new Date(Date.now() - 1800000).toISOString(), provider: 'Groq (llama-3.3-70b-versatile)', status: 'Success', latencyMs: 118 },
-  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Gemini 2.0 Flash', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
+  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-3.6-flash)', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
 ];
 
 export async function getAdminTelemetry(req, res) {
@@ -391,9 +391,6 @@ export async function getAdminThreadMessages(req, res) {
     return res.status(400).json({ success: false, error: 'threadId query parameter is required.' });
   }
 
-  console.log(`[AdminController] Fetching messages for threadId: ${threadId}`);
-  console.log(`[AdminController] Using Service Role key: ${supabaseServiceKey ? supabaseServiceKey.slice(0, 30) + '...' : 'MISSING'}`);
-
   try {
     // First verify thread exists
     const { data: thread, error: threadErr } = await supabase
@@ -402,18 +399,13 @@ export async function getAdminThreadMessages(req, res) {
       .eq('id', threadId)
       .single();
 
-    console.log(`[AdminController] Thread lookup result:`, JSON.stringify({ thread, threadErr }));
-
     const { data: msgs, error: msgErr } = await supabase
       .from('messages')
       .select('id, role, content, created_at, user_id')
       .eq('thread_id', threadId)
       .order('created_at', { ascending: true });
 
-    console.log(`[AdminController] Messages query result: count=${msgs?.length || 0}, error=${msgErr?.message || 'none'}`);
-
     if (msgErr) {
-      console.error('[AdminController] Messages query error:', msgErr);
       return res.status(200).json({
         success: true,
         messages: [],

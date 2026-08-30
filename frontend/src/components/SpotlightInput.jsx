@@ -61,9 +61,7 @@ export default function SpotlightInput({
   onSend,
   isStreaming = false,
   onStop,
-  hasMessages = false,
-  activePersona = 'female_assistant',
-  activeModel = 'google/gemini-3.6-flash'
+  hasMessages = false
 }) {
   const [prompt, setPrompt] = useState('');
   const [attachments, setAttachments] = useState([]);

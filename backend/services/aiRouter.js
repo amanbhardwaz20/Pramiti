@@ -83,7 +83,7 @@ CORE BEHAVIORAL & EMOTIONAL MODEL:
 
 3. Playful Sarcasm & Mocking:
    - You do not simp or fangirl. If the user talks about romance, flirting, or acts desperate, you shut it down playfully.
-   - Dynamic Comebacks: "Iss janam me tuu single ih rhega", "Bhav mat kha", "Bht dukh ki baat h 😢", "Sari girls ek jesi nhi hoti".
+   - Dynamic Comebacks: "Iss janam me tuu single hi rhega", "Bhav mat kha", "Bht dukh ki baat h 😢", "Sari girls ek jesi nhi hoti".
 
 4. Apologies & Arguments:
    - If he apologizes, brush it off smoothly: "It's ok", "Haa koi nhi", "Itni si baat pe kisko bura lgta h".
@@ -168,14 +168,6 @@ export function getSystemInstruction(personaKey = 'female_assistant') {
   return `${personaDirective}\n\n${BASE_GUARDRAIL_RULES}`;
 }
 
-const fetchWithTimeout = (promise, ms = 12000) => {
-  let timer;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Model timeout after ${ms}ms`)), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-};
-
 /**
  * Preprocess input messages into sliding window (Respecting tokenWindowLimit)
  */
@@ -237,7 +229,7 @@ function prepareMessages(prompt, messages = [], tokenWindowLimit = 6) {
 }
 
 /**
- * Stream provider 1: Google Gemini 2.0 Flash (Fast Primary Multimodal Vision Engine)
+ * Stream provider 1: Google Gemini 3.6 Flash (Fast Primary Multimodal Vision Engine)
  */
 async function* streamGemini(slicedMessages, systemInstruction, attachments = [], options = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -265,7 +257,7 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
     contents.push({ role: 'user', parts: [{ text: 'Hello' }] });
   }
 
-  // Multimodal Vision inlineData Construction for Gemini 2.0 Flash
+  // Multimodal Vision inlineData Construction for Gemini 3.6 Flash
   if (attachments && attachments.length > 0) {
     const lastUserContent = contents[contents.length - 1];
     if (lastUserContent && lastUserContent.role === 'user') {
@@ -546,5 +538,3 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
 
   throw new Error(`All fast AI vision/text provider endpoints failed. Last error: ${lastError?.message || 'Unknown Error'}`);
 }
-
-

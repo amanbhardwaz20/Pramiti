@@ -449,9 +449,6 @@ export default function WorkspaceShell({ user, onLogout }) {
                 isStreaming={isStreaming}
                 onStop={stopStreaming}
                 hasMessages={hasMessages}
-                onSelectPrompt={(promptText) => sendMessage(promptText)}
-                activePersona={activePersona}
-                activeModel={activeModel}
               />
             </div>
           </div>

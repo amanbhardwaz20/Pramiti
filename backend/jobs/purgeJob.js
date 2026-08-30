@@ -58,7 +58,6 @@ export async function purgeExpiredData() {
 
     // 4. Delete orphaned messages or empty threads with 0 messages
     const { data: allThreads } = await supabase.from('threads').select('id');
-    let emptyPurgeCount = 0;
     if (allThreads && allThreads.length > 0) {
       const { data: activeThreadIds } = await supabase.from('messages').select('thread_id');
       const activeSet = new Set((activeThreadIds || []).map(m => m.thread_id));
@@ -66,7 +65,6 @@ export async function purgeExpiredData() {
       if (emptyThreads.length > 0) {
         const emptyIds = emptyThreads.map(t => t.id);
         await supabase.from('threads').delete().in('id', emptyIds);
-        emptyPurgeCount = emptyIds.length;
       }
     }
 

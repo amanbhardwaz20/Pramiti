@@ -116,7 +116,7 @@ USING (
     public.is_admin()
 );
 
--- ALL (INSERT/UPDATE/DELETE): Only Super Admin (amanmishra.work@gmail.com) can manage admin users
+-- ALL (INSERT/UPDATE/DELETE): Only Super Admin (amankumarmishra341@gmail.com) can manage admin users
 CREATE POLICY "Super Admin can manage admin_users"
 ON public.admin_users FOR ALL
 USING (
