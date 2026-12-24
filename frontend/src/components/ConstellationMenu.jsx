@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   X, Plus, Search, Trash2, LogOut, Clock
 } from 'lucide-react';
+import { MOTION_EASE, buttonTap } from '../config/motion';
 
 export default function ConstellationMenu({
   isOpen,
@@ -42,7 +43,7 @@ export default function ConstellationMenu({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.25, ease: MOTION_EASE.premium }}
             onClick={onClose}
             className="fixed inset-0 bg-black/60 backdrop-blur-md"
           />
@@ -52,7 +53,7 @@ export default function ConstellationMenu({
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 280 }}
+            transition={{ duration: 0.36, ease: MOTION_EASE.premium }}
             className="relative w-full max-w-md md:max-w-lg h-full bg-[var(--bg-card)] border-r border-[var(--border-strong)] text-[var(--text-main)] flex flex-col z-10 shadow-2xl backdrop-blur-3xl overflow-hidden"
           >
             {/* Menu Header */}
@@ -62,7 +63,7 @@ export default function ConstellationMenu({
                   <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-[10px]" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold tracking-wider uppercase text-[var(--text-main)] font-mono-code text-xs">
+                  <h2 className="font-bold tracking-wider uppercase text-[var(--text-main)] font-mono-code text-xs">
                     Pramiti Sessions
                   </h2>
                   <p className="text-[11px] text-[var(--text-muted)] font-serif-luxury italic">
@@ -71,32 +72,35 @@ export default function ConstellationMenu({
                 </div>
               </div>
 
-              <button
+              <motion.button
+                whileTap={buttonTap}
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-sub)] hover:text-[var(--text-main)] transition-all cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-sub)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
                 title="Close menu"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </motion.button>
             </div>
 
             {/* Action Bar: New Chat & Search */}
             <div className="p-6 space-y-4 border-b border-[var(--border-subtle)] relative z-10">
-              <button
+              <motion.button
+                whileHover={{ scale: 1.01 }}
+                whileTap={buttonTap}
                 onClick={() => {
                   onNewThread();
                   onClose();
                 }}
-                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white font-semibold text-sm flex items-center justify-between shadow-xl shadow-violet-600/20 hover:shadow-violet-600/35 transition-all group cursor-pointer"
+                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white font-semibold text-sm flex items-center justify-between shadow-xl shadow-violet-600/20 hover:shadow-violet-600/35 transition-shadow group cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
-                  <Plus className="w-4 h-4 transition-transform group-hover:rotate-90" />
+                  <Plus className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" />
                   <span>New Chat</span>
                 </span>
                 <span className="text-[10px] font-mono-code bg-black/30 px-2 py-0.5 rounded text-violet-100">
                   ⌘N
                 </span>
-              </button>
+              </motion.button>
 
               {/* Thread Filter Search */}
               <div className="relative">
@@ -106,7 +110,7 @@ export default function ConstellationMenu({
                   placeholder="Search chats..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 bg-[var(--bg-input)] hover:bg-[var(--bg-chip-hover)] focus:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] focus:border-violet-500/50 rounded-xl text-xs text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none transition-all"
+                  className="w-full pl-9 pr-4 py-2.5 bg-[var(--bg-input)] hover:bg-[var(--bg-chip-hover)] focus:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] focus:border-violet-500/50 rounded-xl text-xs text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none transition-colors"
                 />
               </div>
             </div>
@@ -125,49 +129,57 @@ export default function ConstellationMenu({
                   No chats found.
                 </div>
               ) : (
-                filteredThreads.map((thread) => {
-                  const isActive = thread.id === activeThreadId;
-                  return (
-                    <motion.div
-                      key={thread.id}
-                      whileHover={{ x: 4 }}
-                      onClick={() => {
-                        onSelectThread(thread.id);
-                        onClose();
-                      }}
-                      className={`group relative p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
-                        isActive
-                          ? 'bg-violet-600/15 border-violet-500/50 text-[var(--text-main)] shadow-md'
-                          : 'bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border-[var(--border-chip)] text-[var(--text-sub)] hover:text-[var(--text-main)]'
-                      }`}
-                    >
-                      <div className="min-w-0 pr-3">
-                        <div className="text-xs font-semibold truncate flex items-center gap-2">
-                          {isActive && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse shrink-0" />
-                          )}
-                          <span className="truncate">{thread.title || 'New Chat'}</span>
-                        </div>
-                        <div className="text-[10px] text-[var(--text-muted)] font-mono-code mt-0.5 flex items-center gap-2">
-                          <span>{thread.updatedAt ? new Date(thread.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Active'}</span>
-                          <span>•</span>
-                          <span className="text-violet-400">Chat</span>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteThread(thread.id);
+                <AnimatePresence initial={false}>
+                  {filteredThreads.map((thread, idx) => {
+                    const isActive = thread.id === activeThreadId;
+                    return (
+                      <motion.div
+                        key={thread.id}
+                        layout
+                        initial={{ opacity: 0, x: -12 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -16 }}
+                        transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.25), ease: MOTION_EASE.premium }}
+                        whileHover={{ x: 4 }}
+                        onClick={() => {
+                          onSelectThread(thread.id);
+                          onClose();
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-rose-500/20 text-[var(--text-muted)] hover:text-rose-400 transition-all"
-                        title="Delete Session"
+                        className={`group relative p-3.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-between ${
+                          isActive
+                            ? 'bg-violet-600/15 border-violet-500/50 text-[var(--text-main)] shadow-md'
+                            : 'bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border-[var(--border-chip)] text-[var(--text-sub)] hover:text-[var(--text-main)]'
+                        }`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </motion.div>
-                  );
-                })
+                        <div className="min-w-0 pr-3">
+                          <div className="text-xs font-semibold truncate flex items-center gap-2">
+                            {isActive && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse shrink-0" />
+                            )}
+                            <span className="truncate">{thread.title || 'New Chat'}</span>
+                          </div>
+                          <div className="text-[10px] text-[var(--text-muted)] font-mono-code mt-0.5 flex items-center gap-2">
+                            <span>{thread.updatedAt ? new Date(thread.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Active'}</span>
+                            <span>•</span>
+                            <span className="text-violet-400">Chat</span>
+                          </div>
+                        </div>
+
+                        <motion.button
+                          whileTap={buttonTap}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteThread(thread.id);
+                          }}
+                          className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-rose-500/20 text-[var(--text-muted)] hover:text-rose-400 transition-all cursor-pointer"
+                          title="Delete Session"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </motion.button>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
               )}
             </div>
 
@@ -188,14 +200,15 @@ export default function ConstellationMenu({
               </div>
 
               {/* Red Logout Button */}
-              <button
+              <motion.button
+                whileTap={buttonTap}
                 onClick={onLogout}
-                className="px-3.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 border border-rose-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 shadow-sm shrink-0"
+                className="px-3.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 border border-rose-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm shrink-0"
                 title="Log out of Pramiti"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Log Out</span>
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         </div>

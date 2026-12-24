@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { 
+import {
   Copy, Check, Terminal, Play, RotateCcw
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MOTION_EASE, MOTION_DURATION, buttonTap } from '../config/motion';
 
 // Code Block with macOS Window Bar & 1-Click Copy / Sandbox Runner
 function EditorialCodeBlock({ language, value, onPreview }) {
@@ -35,22 +36,49 @@ function EditorialCodeBlock({ language, value, onPreview }) {
 
         <div className="flex items-center gap-2">
           {isPreviewable && onPreview && (
-            <button
+            <motion.button
+              whileHover={{ scale: 1.04 }}
+              whileTap={buttonTap}
               onClick={() => onPreview(value)}
-              className="px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-300 text-[11px] font-mono-code flex items-center gap-1 transition-all cursor-pointer shadow-sm"
+              className="px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-300 text-[11px] font-mono-code flex items-center gap-1 transition-colors cursor-pointer shadow-sm"
             >
               <Play className="w-3 h-3" />
               <span>Preview</span>
-            </button>
+            </motion.button>
           )}
 
-          <button
+          <motion.button
+            whileTap={buttonTap}
             onClick={handleCopy}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-all cursor-pointer"
+            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
             title="Copy Code"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-          </button>
+            <AnimatePresence mode="wait">
+              {copied ? (
+                <motion.span
+                  key="check"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.15, ease: MOTION_EASE.pop }}
+                  className="block"
+                >
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="copy"
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  transition={{ duration: 0.12 }}
+                  className="block"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
         </div>
       </div>
 
@@ -62,13 +90,28 @@ function EditorialCodeBlock({ language, value, onPreview }) {
   );
 }
 
-// 3-Dot Blinking Gemini-Style Loading State
+// Fluid Wave 3-Dot Loader
 function BlinkingLoader() {
+  const dots = [
+    'bg-violet-500',
+    'bg-indigo-400',
+    'bg-amber-400',
+  ];
   return (
     <div className="flex items-center gap-1.5 py-2 px-1">
-      <span className="w-2.5 h-2.5 rounded-full bg-violet-500 animate-pulse [animation-duration:900ms]" />
-      <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse [animation-duration:900ms] [animation-delay:200ms]" />
-      <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse [animation-duration:900ms] [animation-delay:400ms]" />
+      {dots.map((color, idx) => (
+        <motion.span
+          key={idx}
+          animate={{ y: [0, -5, 0], opacity: [0.45, 1, 0.45] }}
+          transition={{
+            duration: 0.85,
+            repeat: Infinity,
+            delay: idx * 0.14,
+            ease: 'easeInOut',
+          }}
+          className={`w-2.5 h-2.5 rounded-full ${color}`}
+        />
+      ))}
     </div>
   );
 }
@@ -97,12 +140,12 @@ export default function EditorialFeed({
           return (
             <motion.div
               key={msg.id || `msg-${index}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
+              initial={{ opacity: 0, y: 12, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: MOTION_DURATION.standard, ease: MOTION_EASE.premium }}
               className="flex justify-end w-full"
             >
-              {/* Gemini User Bubble Box */}
+              {/* User Bubble Box */}
               <div className="max-w-[85%] sm:max-w-2xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] rounded-3xl rounded-tr-sm px-5 py-3.5 shadow-sm text-[var(--text-main)]">
                 <p className="text-sm sm:text-base font-normal leading-relaxed whitespace-pre-wrap font-sans">
                   {msg.content}
@@ -131,17 +174,15 @@ export default function EditorialFeed({
           );
         }
 
-        // Check if Pramiti is waiting to stream first token
         const isAwaitingFirstToken = isStreaming && isLast && (!msg.content || msg.content.trim() === '');
 
-        // If Pramiti has not replied yet, just show avatar and 3 blinking dots without a bubble
         if (isAwaitingFirstToken) {
           return (
             <motion.div
               key={msg.id || `msg-${index}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: MOTION_EASE.premium }}
               className="flex items-center gap-3 w-full my-2"
             >
               <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-sm flex items-center justify-center shrink-0">
@@ -152,13 +193,12 @@ export default function EditorialFeed({
           );
         }
 
-        // Assistant Gemini Bubble Box (dynamically rendered once reply text starts)
         return (
           <motion.div
             key={msg.id || `msg-${index}`}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
+            initial={{ opacity: 0, y: 12, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: MOTION_DURATION.standard, ease: MOTION_EASE.premium }}
             className="flex items-start gap-3 w-full"
           >
             {/* Pramiti Logo Avatar */}
@@ -166,7 +206,7 @@ export default function EditorialFeed({
               <img src="/logo.png" alt="Pramiti Avatar" className="w-full h-full object-cover rounded-[10px]" />
             </div>
 
-            {/* Assistant Response Bubble Container (Like Gemini) */}
+            {/* Assistant Response Container */}
             <div className="flex-1 max-w-[92%] sm:max-w-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl rounded-tl-sm p-4 sm:p-5 shadow-sm space-y-2">
               {/* Header: Persona Badge */}
               <div className="flex items-center gap-2 select-none mb-1">
@@ -180,7 +220,7 @@ export default function EditorialFeed({
                 )}
               </div>
 
-              {/* Markdown Body with High-Contrast Clear Typography */}
+              {/* Markdown Body */}
               <div className="prose prose-invert max-w-none text-[var(--text-main)] text-[15px] sm:text-base leading-[1.75] tracking-normal font-sans space-y-2.5">
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
@@ -253,15 +293,21 @@ export default function EditorialFeed({
 
               {/* Footer Actions */}
               {!isStreaming && msg.content && (
-                <div className="flex items-center gap-2 pt-2 select-none border-t border-[var(--border-subtle)] mt-2">
-                  <button
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.25 }}
+                  className="flex items-center gap-2 pt-2 select-none border-t border-[var(--border-subtle)] mt-2"
+                >
+                  <motion.button
+                    whileTap={buttonTap}
                     onClick={() => handleCopyMessage(msg.content, index)}
-                    className="px-2.5 py-1 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] text-[var(--text-sub)] hover:text-[var(--text-main)] text-xs font-mono-code flex items-center gap-1.5 transition-all cursor-pointer"
+                    className="px-2.5 py-1 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] text-[var(--text-sub)] hover:text-[var(--text-main)] text-xs font-mono-code flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     {copiedIndex === index ? (
                       <>
                         <Check className="w-3 h-3 text-emerald-400" />
-                        <span>Copied</span>
+                        <span className="text-emerald-400">Copied</span>
                       </>
                     ) : (
                       <>
@@ -269,18 +315,19 @@ export default function EditorialFeed({
                         <span>Copy</span>
                       </>
                     )}
-                  </button>
+                  </motion.button>
 
                   {isLast && onRegenerate && (
-                    <button
+                    <motion.button
+                      whileTap={buttonTap}
                       onClick={onRegenerate}
-                      className="px-2.5 py-1 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] text-[var(--text-sub)] hover:text-[var(--text-main)] text-xs font-mono-code flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-2.5 py-1 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] text-[var(--text-sub)] hover:text-[var(--text-main)] text-xs font-mono-code flex items-center gap-1.5 transition-colors cursor-pointer group"
                     >
-                      <RotateCcw className="w-3 h-3" />
+                      <RotateCcw className="w-3 h-3 transition-transform duration-300 group-hover:-rotate-90" />
                       <span>Regenerate</span>
-                    </button>
+                    </motion.button>
                   )}
-                </div>
+                </motion.div>
               )}
             </div>
           </motion.div>

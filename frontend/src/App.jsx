@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import LandingPage from './components/LandingPage';
 import WorkspaceShell from './components/WorkspaceShell';
 import { supabase } from './config/supabaseClient';
@@ -116,51 +117,82 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-[#050507] flex flex-col items-center justify-center text-white z-50">
-        <div className="w-12 h-12 rounded-2xl overflow-hidden border border-white/10 p-1 bg-white/[0.03] shadow-2xl mb-4 animate-pulse">
-          <img src="/logo.png" alt="Pramiti" className="w-full h-full object-cover rounded-xl" />
+      <div className="fixed inset-0 bg-[#050507] flex flex-col items-center justify-center text-white z-50 select-none">
+        <div className="relative w-16 h-16 flex items-center justify-center mb-4">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
+            className="absolute inset-0 rounded-full border-2 border-transparent border-t-violet-500 border-r-indigo-400/50"
+          />
+          <div className="w-11 h-11 rounded-2xl overflow-hidden border border-white/10 p-0.5 bg-white/[0.03] shadow-2xl">
+            <img src="/logo.png" alt="Pramiti" className="w-full h-full object-cover rounded-xl" />
+          </div>
         </div>
         <div className="font-serif-luxury italic text-2xl text-white font-bold tracking-tight">
           Pramiti
         </div>
-        <p className="text-xs text-white/40 font-mono-code mt-2 tracking-widest uppercase">
+        <motion.p
+          animate={{ opacity: [0.35, 0.85, 0.35] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+          className="text-xs text-white/40 font-mono-code mt-2 tracking-widest uppercase"
+        >
           Initializing Engine...
-        </p>
+        </motion.p>
       </div>
     );
   }
 
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <ChatProvider>
-          <div className="w-full h-full bg-[var(--bg-root)] text-[var(--text-main)] font-sans antialiased overflow-hidden">
-            {oauthError && (
-              <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
-                <p className="font-bold">OAuth Redirect Error Detected:</p>
-                <p><strong>Code:</strong> {oauthError.code}</p>
-                <p><strong>Description:</strong> {decodeURIComponent(oauthError.desc)}</p>
-                <p className="text-xs opacity-60 mt-2 break-all"><strong>Full URL:</strong> {oauthError.raw}</p>
-              </div>
-            )}
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AuthProvider>
+          <ChatProvider>
+            <div className="w-full h-full bg-[var(--bg-root)] text-[var(--text-main)] font-sans antialiased overflow-hidden">
+              {oauthError && (
+                <div className="bg-red-500/20 border border-red-500 text-red-200 p-4 m-4 rounded-lg text-sm font-mono z-50 fixed top-0 left-0 right-0 max-w-4xl mx-auto shadow-2xl backdrop-blur-md">
+                  <p className="font-bold">OAuth Redirect Error Detected:</p>
+                  <p><strong>Code:</strong> {oauthError.code}</p>
+                  <p><strong>Description:</strong> {decodeURIComponent(oauthError.desc)}</p>
+                  <p className="text-xs opacity-60 mt-2 break-all"><strong>Full URL:</strong> {oauthError.raw}</p>
+                </div>
+              )}
 
-            {(!isAuthenticated || !user) ? (
-              <div className="w-full h-full overflow-y-auto overflow-x-hidden">
-                <LandingPage
-                  onGoogleSignIn={handleGoogleSignIn}
-                  authError={authError}
-                  isAuthenticated={isAuthenticated}
-                />
-              </div>
-            ) : (
-              <WorkspaceShell
-                user={user}
-                onLogout={handleLogout}
-              />
-            )}
-          </div>
-        </ChatProvider>
-      </AuthProvider>
-    </ThemeProvider>
+              <AnimatePresence mode="wait">
+                {(!isAuthenticated || !user) ? (
+                  <motion.div
+                    key="landing-route"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="w-full h-full overflow-y-auto overflow-x-hidden"
+                  >
+                    <LandingPage
+                      onGoogleSignIn={handleGoogleSignIn}
+                      authError={authError}
+                      isAuthenticated={isAuthenticated}
+                    />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="workspace-route"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="w-full h-full"
+                  >
+                    <WorkspaceShell
+                      user={user}
+                      onLogout={handleLogout}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </ChatProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

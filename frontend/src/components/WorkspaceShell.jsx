@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import Header from './Header';
 import ConstellationMenu from './ConstellationMenu';
 import EditorialFeed from './EditorialFeed';
@@ -9,6 +11,7 @@ import AdminConsole from './admin/AdminConsole';
 import { useChatStream } from '../hooks/useChatStream';
 import { supabase } from '../config/supabaseClient';
 import { useChatContext } from '../context/ChatContext';
+import { MOTION_EASE, MOTION_DURATION, scaleFade, buttonTap } from '../config/motion';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
@@ -391,102 +394,192 @@ export default function WorkspaceShell({ user, onLogout }) {
           currentView={currentView}
         />
 
-        {currentView === 'admin' ? (
-          <AdminConsole
-            user={user}
-            onClose={() => navigateToView('chat')}
-          />
-        ) : (
-          <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-2 sm:px-6 lg:px-8 relative overflow-hidden">
-            {/* Error Notification Bar */}
-            {error && (
-              <div className="my-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center justify-between">
-                <span>⚠️ {error}</span>
-              </div>
-            )}
-
-            {/* Scrollable Conversation Matrix or Centered Welcome Hero */}
-            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-2 sm:pt-6 px-1 no-scrollbar scroll-smooth flex flex-col">
-              {!hasMessages ? (
-                /* Gemini-Style Centered Persona Welcome Hero */
-                <div className="my-auto flex flex-col items-center justify-center text-center px-3 sm:px-4 py-4 sm:py-8 select-none">
-                  {/* Original Pramiti Logo + Active Persona Badge */}
-                  <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
-                    <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-md flex items-center justify-center">
-                      <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-[10px]" />
-                    </div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-chip)] border border-[var(--border-subtle)] text-[11px] font-mono-code text-[var(--text-main)] backdrop-blur-md shadow-sm">
-                      <span>{PERSONA_DETAILS[activePersona]?.avatar || '🌸'}</span>
-                      <span className="font-semibold">{PERSONA_DETAILS[activePersona]?.label || 'Female Assistant (Pramiti)'}</span>
-                    </div>
-                  </div>
-
-                  <h1 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-2 sm:mb-3">
-                    {PERSONA_DETAILS[activePersona]?.heading || "Suno, aaj kya baat karni hai?"}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-[var(--text-sub)] font-sans max-w-md mx-auto leading-relaxed">
-                    {PERSONA_DETAILS[activePersona]?.description || "Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra."}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <EditorialFeed
-                    messages={messages}
-                    isStreaming={isStreaming}
-                    user={user}
-                    onRegenerate={regenerateResponse}
-                    onPreviewCode={(code) => setPreviewCodeModal(code)}
-                  />
-                  <div ref={messagesEndRef} className="h-4 shrink-0" />
-                </>
-              )}
-            </div>
-
-            {/* Bottom Pinned Prompt Input Dock (Always at bottom on Mobile & Desktop like Gemini) */}
-            <div className="w-full shrink-0 safe-bottom pt-1">
-              <SpotlightInput
-                onSend={sendMessage}
-                isStreaming={isStreaming}
-                onStop={stopStreaming}
-                hasMessages={hasMessages}
+        <AnimatePresence mode="wait">
+          {currentView === 'admin' ? (
+            <motion.div
+              key="admin-view"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: MOTION_EASE.premium }}
+              className="flex-1 min-h-0 flex flex-col overflow-hidden"
+            >
+              <AdminConsole
+                user={user}
+                onClose={() => navigateToView('chat')}
               />
-            </div>
-          </div>
-        )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="chat-view"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: MOTION_EASE.premium }}
+              className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-2 sm:px-6 lg:px-8 relative overflow-hidden"
+            >
+              {/* Error Notification Bar */}
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={{ duration: 0.2, ease: MOTION_EASE.premium }}
+                    className="my-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center justify-between"
+                  >
+                    <span>⚠️ {error}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Scrollable Conversation Matrix or Centered Welcome Hero */}
+              <div className="flex-1 min-h-0 w-full overflow-y-auto pt-2 sm:pt-6 px-1 no-scrollbar scroll-smooth flex flex-col">
+                {!hasMessages ? (
+                  /* Centered Persona Welcome Hero with Choreographed Persona Morph */
+                  <div className="my-auto flex flex-col items-center justify-center text-center px-3 sm:px-4 py-4 sm:py-8 select-none relative">
+                    {/* Ambient Persona Aura */}
+                    <motion.div
+                      key={`aura-${activePersona}`}
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.6, ease: MOTION_EASE.premium }}
+                      className="absolute w-72 h-72 rounded-full blur-[90px] pointer-events-none"
+                      style={{ background: PERSONA_DETAILS[activePersona]?.aura || 'rgba(139, 92, 246, 0.16)' }}
+                    />
+
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activePersona}
+                        initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.985 }}
+                        transition={{ duration: MOTION_DURATION.standard, ease: MOTION_EASE.premium }}
+                        className="relative z-10 flex flex-col items-center"
+                      >
+                        {/* Pramiti Logo + Active Persona Badge */}
+                        <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
+                          <motion.div
+                            whileHover={{ rotate: 6, scale: 1.05 }}
+                            className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] p-0.5 bg-[var(--bg-elevated)] shadow-md flex items-center justify-center"
+                          >
+                            <img src="/logo.png" alt="Pramiti Logo" className="w-full h-full object-cover rounded-[10px]" />
+                          </motion.div>
+                          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-chip)] border border-[var(--border-subtle)] text-[11px] font-mono-code text-[var(--text-main)] backdrop-blur-md shadow-sm">
+                            <span>{PERSONA_DETAILS[activePersona]?.avatar || '🌸'}</span>
+                            <span className="font-semibold">{PERSONA_DETAILS[activePersona]?.label || 'Female Assistant (Pramiti)'}</span>
+                          </div>
+                        </div>
+
+                        <h1 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-2 sm:mb-3 max-w-2xl">
+                          {PERSONA_DETAILS[activePersona]?.heading || "Suno, aaj kya baat karni hai?"}
+                        </h1>
+                        <p className="text-xs sm:text-sm text-[var(--text-sub)] font-sans max-w-md mx-auto leading-relaxed">
+                          {PERSONA_DETAILS[activePersona]?.description || "Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra."}
+                        </p>
+
+                        {/* Quick Prompt Starter Chips */}
+                        {Array.isArray(PERSONA_DETAILS[activePersona]?.starters) && (
+                          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 max-w-xl">
+                            {PERSONA_DETAILS[activePersona].starters.map((starter, sIdx) => (
+                              <motion.button
+                                key={starter}
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.28, delay: 0.1 + sIdx * 0.05, ease: MOTION_EASE.premium }}
+                                whileHover={{ y: -2, scale: 1.02 }}
+                                whileTap={buttonTap}
+                                onClick={() => sendMessage(starter, [])}
+                                className="px-3.5 py-1.5 rounded-full bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] hover:border-violet-500/40 text-[11px] sm:text-xs text-[var(--text-sub)] hover:text-[var(--text-main)] transition-colors cursor-pointer flex items-center gap-1.5 group shadow-sm"
+                              >
+                                <span>{starter}</span>
+                                <ArrowUpRight className="w-3 h-3 opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                              </motion.button>
+                            ))}
+                          </div>
+                        )}
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <>
+                    <EditorialFeed
+                      messages={messages}
+                      isStreaming={isStreaming}
+                      user={user}
+                      onRegenerate={regenerateResponse}
+                      onPreviewCode={(code) => setPreviewCodeModal(code)}
+                    />
+                    <div ref={messagesEndRef} className="h-4 shrink-0" />
+                  </>
+                )}
+              </div>
+
+              {/* Bottom Pinned Prompt Input Dock */}
+              <div className="w-full shrink-0 safe-bottom pt-1">
+                <SpotlightInput
+                  onSend={sendMessage}
+                  isStreaming={isStreaming}
+                  onStop={stopStreaming}
+                  hasMessages={hasMessages}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Preferences Modal */}
-      {isPreferencesOpen && (
-        <PreferencesModal
-          onClose={() => setIsPreferencesOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {isPreferencesOpen && (
+          <PreferencesModal
+            onClose={() => setIsPreferencesOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Code Sandbox Modal Runner */}
-      {previewCodeModal && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8">
-          <div className="w-full max-w-4xl h-[85vh] bg-[#09090d] border border-white/15 rounded-3xl overflow-hidden flex flex-col shadow-2xl">
-            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-xs font-mono-code uppercase text-white font-semibold">Live Sandbox Runner</span>
+      <AnimatePresence>
+        {previewCodeModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: MOTION_EASE.premium }}
+            onClick={() => setPreviewCodeModal(null)}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
+          >
+            <motion.div
+              variants={scaleFade}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl h-[85vh] bg-[#09090d] border border-white/15 rounded-3xl overflow-hidden flex flex-col shadow-2xl"
+            >
+              <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-xs font-mono-code uppercase text-white font-semibold">Live Sandbox Runner</span>
+                </div>
+                <motion.button
+                  whileTap={buttonTap}
+                  onClick={() => setPreviewCodeModal(null)}
+                  className="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono-code text-white transition-colors cursor-pointer"
+                >
+                  Close Sandbox (Esc)
+                </motion.button>
               </div>
-              <button
-                onClick={() => setPreviewCodeModal(null)}
-                className="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono-code text-white transition-all cursor-pointer"
-              >
-                Close Sandbox (Esc)
-              </button>
-            </div>
-            <iframe
-              srcDoc={previewCodeModal}
-              title="Sandbox Runner"
-              className="flex-1 w-full h-full bg-white border-0"
-              sandbox="allow-scripts allow-modals"
-            />
-          </div>
-        </div>
-      )}
+              <iframe
+                srcDoc={previewCodeModal}
+                title="Sandbox Runner"
+                className="flex-1 w-full h-full bg-white border-0"
+                sandbox="allow-scripts allow-modals"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

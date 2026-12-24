@@ -110,6 +110,7 @@ mindmap
 | `frontend/src/components/LivingCanvas.jsx` | Procedural 3D WebGL ambient background | `LivingCanvas` |
 | `frontend/src/components/PreferencesModal.jsx` | Modal for UI themes, models & cache purge | `PreferencesModal` |
 | `frontend/src/components/admin/AdminConsole.jsx` | Super Admin telemetry & user management console | `AdminConsole` |
+| `frontend/src/config/motion.js` | Brand Motion Identity (Premium/Luxury easing, durations, variants) | `MOTION_EASE`, `MOTION_DURATION`, `SPRING_GENTLE`, `fadeSlideUp`, `scaleFade` |
 | `frontend/src/config/personas.js` | Frontend persona descriptions & system prompts | `personas` object |
 | `frontend/src/config/themes.js` | 4 curated luxury themes (Obsidian, Light, Slate, Charcoal) | `THEMES` object |
 | `frontend/src/context/AuthContext.jsx` | Supabase auth state & background token rotation | `AuthProvider`, `useAuth` |
@@ -223,6 +224,7 @@ User Request
     - **Spotlight Morphing Input (`SpotlightInput.jsx`)**: Center-stage editorial prompt greeting transitioning into a floating bottom glass bar once dialogue starts.
     - **Editorial Feed (`EditorialFeed.jsx`)**: Replaces chat bubbles with high-fashion magazine typesetting, macOS terminal code windows, and 1-click sandbox preview.
     - **Landing Page (`LandingPage.jsx`)**: Precision SVG astrolabe preloader, editorial hero stage, Likova-style numbered architectural chapters, and Moto Card interactive persona atelier.
+    - **Brand Motion Identity (`frontend/src/config/motion.js`)**: Unified Premium/Luxury motion system (`cubic-bezier(0.22, 1, 0.36, 1)`), Lenis smooth scroll, scroll-driven progress bar, shared `layoutId` tab indicators, choreographed persona/message transitions, and `MotionConfig reducedMotion="user"` accessibility compliance.
 
 11. **Updating This Mind Map**:
     - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.

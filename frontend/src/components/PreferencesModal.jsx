@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, Settings, Sliders, Check, Trash2, ShieldCheck, Sparkles, Cpu, MessageSquareCode } from 'lucide-react';
 import { useThemeContext, THEMES } from '../context/ThemeContext';
+import { MOTION_EASE, SPRING_GENTLE, scaleFade, buttonTap } from '../config/motion';
 
 export default function PreferencesModal({ onClose, onSave }) {
   const { activeTheme, changeTheme } = useThemeContext();
@@ -76,16 +78,24 @@ export default function PreferencesModal({ onClose, onSave }) {
   };
 
   return createPortal(
-    <div
+    <motion.div
       role="dialog"
       aria-modal="true"
       aria-labelledby="workspace-config-title"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22, ease: MOTION_EASE.premium }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && onClose) onClose();
       }}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xl animate-blur-in text-[var(--text-main)]"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xl text-[var(--text-main)]"
     >
-      <div
+      <motion.div
+        variants={scaleFade}
+        initial="hidden"
+        animate="visible"
+        exit="exit"
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl max-h-[90vh] bg-[var(--bg-elevated)] border border-[var(--border-strong)] rounded-3xl p-6 sm:p-8 shadow-[var(--shadow-elevated)] overflow-y-auto flex flex-col text-[var(--text-main)]"
@@ -107,31 +117,36 @@ export default function PreferencesModal({ onClose, onSave }) {
           </button>
         </div>
 
-        {/* Tab Navigation Bar */}
+        {/* Tab Navigation Bar with Shared layoutId Pill */}
         <div className="flex items-center gap-1.5 bg-[var(--bg-chip)] p-1.5 rounded-2xl border border-[var(--border-subtle)] mb-6">
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`flex-1 py-2 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'settings'
-                ? 'bg-[var(--accent-primary)] text-white shadow-md'
-                : 'text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip-hover)]'
-            }`}
-          >
-            <Cpu className="w-3.5 h-3.5" />
-            <span>AI Model & Directives</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('preferences')}
-            className={`flex-1 py-2 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'preferences'
-                ? 'bg-[var(--accent-primary)] text-white shadow-md'
-                : 'text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip-hover)]'
-            }`}
-          >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>Themes & Interface</span>
-          </button>
+          {[
+            { id: 'settings', label: 'AI Model & Directives', icon: Cpu },
+            { id: 'preferences', label: 'Themes & Interface', icon: Sliders },
+          ].map((tab) => {
+            const IconComp = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex-1 py-2 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-white'
+                    : 'text-[var(--text-sub)] hover:text-[var(--text-main)]'
+                }`}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="prefTabPill"
+                    transition={SPRING_GENTLE}
+                    className="absolute inset-0 bg-[var(--accent-primary)] rounded-xl shadow-md"
+                  />
+                )}
+                <IconComp className="w-3.5 h-3.5 relative z-10" />
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Tab Contents Scrollable Body */}
@@ -353,17 +368,20 @@ export default function PreferencesModal({ onClose, onSave }) {
 
         {/* Footer Actions */}
         <div className="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-4 mt-6">
-          <button
+          <motion.button
+            whileTap={buttonTap}
             onClick={onClose}
             type="button"
             className="px-4 py-2 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] text-[var(--text-sub)] hover:text-[var(--text-main)] text-xs font-medium transition-colors cursor-pointer"
           >
             Cancel
-          </button>
-          <button
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={buttonTap}
             onClick={handleSave}
             type="button"
-            className="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-violet-600/25 transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+            className="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-violet-600/25 transition-colors cursor-pointer flex items-center gap-1.5"
           >
             {savedSuccess ? (
               <>
@@ -373,10 +391,10 @@ export default function PreferencesModal({ onClose, onSave }) {
             ) : (
               <span>Save Changes</span>
             )}
-          </button>
+          </motion.button>
         </div>
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>,
     document.body
   );
 }
