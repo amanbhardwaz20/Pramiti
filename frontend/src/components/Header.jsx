@@ -1,19 +1,18 @@
 import React, { useState, useRef } from 'react';
+import { motion } from 'motion/react';
 import {
   PanelLeft,
   ChevronDown,
   Check,
-  Sun,
-  Moon,
   SlidersHorizontal,
   Shield,
   LogOut,
   ArrowLeft,
   SquarePen,
+  Command,
 } from 'lucide-react';
-import { PERSONA_META, MODEL_OPTIONS } from '../config/themes';
-import { useThemeContext } from '../context/ThemeContext';
-import { Popover, GlidingList, GlidingItem, TactileButton } from './ui/primitives';
+import { PERSONA_META, MODEL_OPTIONS } from '../config/studio';
+import { Popover, GlidingList, GlidingItem, TactileButton, EASE_ENTER } from './ui/motion';
 
 export default function Header({
   activePersona,
@@ -22,6 +21,7 @@ export default function Header({
   onSelectModel,
   onToggleHistory,
   onNewThread,
+  onOpenCommandPalette,
   onOpenPreferences,
   onOpenAdmin,
   onBackToChat,
@@ -29,7 +29,6 @@ export default function Header({
   onLogout,
   currentView = 'chat',
 }) {
-  const { activeTheme, toggleTheme } = useThemeContext();
   const [personaOpen, setPersonaOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -49,7 +48,12 @@ export default function Header({
   const isSuperAdmin = userEmail === 'amankumarmishra341@gmail.com' || user?.role === 'super_admin';
 
   return (
-    <header className="h-13 sm:h-14 safe-top px-3 sm:px-5 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md flex items-center justify-between gap-2 shrink-0 z-30">
+    <motion.header
+      initial={{ y: -10, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.35, ease: EASE_ENTER }}
+      className="h-13 sm:h-14 safe-top px-3 sm:px-5 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md flex items-center justify-between gap-2 shrink-0 z-30"
+    >
       {/* Left: History / New Chat */}
       <div className="flex items-center gap-1 min-w-0">
         {currentView === 'admin' ? (
@@ -67,7 +71,7 @@ export default function Header({
               type="button"
               onClick={onToggleHistory}
               aria-label="Open chat history"
-              title="History (⌘K)"
+              title="History"
               className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
             >
               <PanelLeft className="w-4 h-4" />
@@ -107,7 +111,7 @@ export default function Header({
                 setProfileOpen(false);
               }}
               aria-expanded={personaOpen}
-              className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
@@ -151,7 +155,7 @@ export default function Header({
                         />
                         <div className="min-w-0">
                           <div className="text-xs font-medium text-[var(--fg)]">{p.name}</div>
-                          <div className="text-[11px] text-[var(--fg-muted)] truncate">{p.role}</div>
+                          <div className="text-[11px] text-[var(--fg-muted)] truncate">{p.tag}</div>
                         </div>
                       </div>
                       {isSelected && <Check className="w-3.5 h-3.5 text-[var(--fg)] shrink-0" />}
@@ -173,7 +177,7 @@ export default function Header({
                 setProfileOpen(false);
               }}
               aria-expanded={modelOpen}
-              className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] text-xs font-mono-ui text-[var(--fg-secondary)] hover:text-[var(--fg)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-mono-ui text-[var(--fg-secondary)] hover:text-[var(--fg)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <span className="hidden sm:inline">{currentModel.label}</span>
               <span className="sm:hidden">{currentModel.short}</span>
@@ -223,15 +227,16 @@ export default function Header({
         </div>
       )}
 
-      {/* Right: Theme + Profile */}
-      <div className="flex items-center gap-1">
+      {/* Right: Command Palette & Account */}
+      <div className="flex items-center gap-1.5">
         <TactileButton
           type="button"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-          className="w-8 h-8 rounded-lg hidden sm:flex items-center justify-center text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
+          onClick={onOpenCommandPalette}
+          title="Command Palette (⌘K)"
+          className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[11px] font-mono-ui text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer transition-colors"
         >
-          {activeTheme === 'carbon' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          <Command className="w-3 h-3" />
+          <span>K</span>
         </TactileButton>
 
         <div className="relative">
@@ -293,22 +298,6 @@ export default function Header({
               </GlidingItem>
 
               <GlidingItem
-                key="theme"
-                onClick={() => {
-                  toggleTheme();
-                  setProfileOpen(false);
-                }}
-                className="px-2.5 py-2 flex sm:hidden items-center gap-2 text-xs text-[var(--fg)]"
-              >
-                {activeTheme === 'carbon' ? (
-                  <Sun className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
-                ) : (
-                  <Moon className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
-                )}
-                <span>Switch to {activeTheme === 'carbon' ? 'Paper' : 'Carbon'}</span>
-              </GlidingItem>
-
-              <GlidingItem
                 key="logout"
                 onClick={() => {
                   setProfileOpen(false);
@@ -323,6 +312,6 @@ export default function Header({
           </Popover>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

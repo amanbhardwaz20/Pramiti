@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { supabase } from '../config/supabaseClient';
-import { AnimatedTabs, TactileButton, EASE_OUT } from './ui/primitives';
+import { AnimatedTabs, TactileButton, EASE_ENTER } from './ui/motion';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
@@ -86,7 +86,6 @@ export default function AdminConsole() {
 
   return (
     <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-8 max-w-5xl w-full mx-auto space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Admin Console</h1>
@@ -107,7 +106,7 @@ export default function AdminConsole() {
           <TactileButton
             type="button"
             onClick={handlePurge}
-            className="h-8 px-3 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] text-xs font-medium cursor-pointer"
+            className="h-8 px-3 rounded-lg bg-[var(--btn-bg)] text-[var(--btn-fg)] text-xs font-medium cursor-pointer"
           >
             Run 7d purge
           </TactileButton>
@@ -134,11 +133,11 @@ export default function AdminConsole() {
         {tab === 'overview' ? (
           <motion.div
             key="overview"
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: EASE_OUT }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-3"
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: EASE_ENTER }}
+            className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] grid grid-cols-2 sm:grid-cols-4"
           >
             {[
               { label: 'Users', value: metrics.totalUsers ?? '—' },
@@ -146,23 +145,20 @@ export default function AdminConsole() {
               { label: 'Messages', value: metrics.totalMessages ?? '—' },
               { label: 'Retention', value: '7 days' },
             ].map((stat) => (
-              <div
-                key={stat.label}
-                className="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]"
-              >
+              <div key={stat.label} className="p-5">
                 <div className="text-[11px] font-mono-ui text-[var(--fg-muted)]">{stat.label}</div>
-                <div className="text-2xl font-semibold font-mono-ui mt-1">{stat.value}</div>
+                <div className="text-2xl font-semibold font-mono-ui mt-1.5">{stat.value}</div>
               </div>
             ))}
           </motion.div>
         ) : (
           <motion.div
             key="users"
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: EASE_OUT }}
-            className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto"
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: EASE_ENTER }}
+            className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] overflow-x-auto"
           >
             <table className="w-full text-left text-xs border-collapse">
               <thead>

@@ -11,21 +11,21 @@ mindmap
   root((Pramiti AI Engine))
     Architecture
       Frontend [Vite + React 18 + TailwindCSS + Motion]
-        UI Components [Animate UI-Style Primitives]
-          ui/primitives.jsx Motion Primitives (AnimatedTabs, GlidingList, Popover, Sheet, Dialog, CopyButton)
-          LandingPage Split Editorial Hero & Live Persona Preview
+        UI Components [Dark-Only Studio + 3-Layer Motion]
+          ui/motion.jsx SpotlightFrame, CornerCrosshairs, ClipReveal, MagneticButton, AnimatedTabs, GlidingList, Popover, Sheet, Dialog
+          CommandPalette Raycast-Style ⌘K Launcher
+          LandingPage Product-as-Hero Live Console + Interactive Failover & Sandbox
           WorkspaceShell 100dvh Chat & Admin Shell
-          Header Persona/Model Pickers & Account Menu
+          Header Persona/Model Pickers & ⌘K Trigger
           HistorySheet Slide-Over 7-Day Thread Drawer
           MessageFeed Borderless Markdown & Code Blocks
-          Composer Auto-Expanding Dock & Attachment Chips
-          PreferencesDialog Carbon/Paper Themes & Context Settings
-          AdminConsole Telemetry & User Management
+          Composer Spotlight Input Dock & Attachment Chips
+          PreferencesDialog Dark-Only Context & Cache Settings
+          AdminConsole Hairline Telemetry Strip & User Table
         Hooks & Context
           useChatStream SSE Hook
           AuthContext Supabase Auth
           ChatContext Personas & Models
-          ThemeContext Carbon & Paper Themes
         Utils & Formatters
           fileExtractor Text/Code Extractor
           imageCompressor Canvas Downscaler
@@ -100,23 +100,23 @@ mindmap
 | `backend/middleware/adminOnly.js` | Strict Super Admin role access validator | `adminOnly` middleware |
 | `backend/middleware/rateLimiter.js` | IP-based rate limiting (15 requests/min) | `rateLimiter` middleware |
 | `frontend/src/App.jsx` | Root auth gate wrapped in `MotionConfig reducedMotion="user"` | `App` |
-| `frontend/src/index.css` | Carbon/Paper CSS tokens, hairline grid & minimal scrollbar | `:root`, `[data-theme="paper"]` |
-| `frontend/src/config/themes.js` | Theme definitions, persona metadata & model selector options | `THEMES`, `PERSONA_META`, `MODEL_OPTIONS` |
-| `frontend/src/components/ui/primitives.jsx` | Reusable Animate UI-style `motion` primitives | `AnimatedTabs`, `GlidingList`, `Popover`, `Sheet`, `Dialog`, `TactileButton`, `TextReveal`, `CopyButton` |
-| `frontend/src/components/LandingPage.jsx` | Split editorial hero with interactive live persona preview | `LandingPage` |
-| `frontend/src/components/WorkspaceShell.jsx` | Post-login `100dvh` studio shell, shortcuts (`⌘K`, `⌘N`) & sandbox dialog | `WorkspaceShell` |
-| `frontend/src/components/Header.jsx` | Compact top bar with persona/model popovers & profile menu | `Header` |
-| `frontend/src/components/HistorySheet.jsx` | Slide-over 7-day chat history drawer with gliding hover highlight | `HistorySheet` |
-| `frontend/src/components/MessageFeed.jsx` | Borderless markdown feed, code blocks with copy/preview & typing dots | `MessageFeed` |
-| `frontend/src/components/Composer.jsx` | Auto-expanding prompt input, attachment chips & Send/Stop morph | `Composer` |
-| `frontend/src/components/PreferencesDialog.jsx` | Carbon/Paper theme switcher, context window & cache clear modal | `PreferencesDialog` |
-| `frontend/src/components/AdminConsole.jsx` | Super Admin telemetry, user list & manual 7d purge console | `AdminConsole` |
+| `frontend/src/index.css` | Dark-only `#060607` tokens, studio grid & minimal scrollbar | `:root` |
+| `frontend/src/config/studio.js` | Dark-only persona metadata, demo scripts & model selector options | `PERSONA_META`, `MODEL_OPTIONS` |
+| `frontend/src/components/ui/motion.jsx` | 3-layer `motion-design` & Animate UI primitives | `SpotlightFrame`, `CornerCrosshairs`, `ClipReveal`, `MagneticButton`, `AnimatedTabs`, `GlidingList`, `Popover`, `Sheet`, `Dialog`, `CopyButton` |
+| `frontend/src/components/CommandPalette.jsx` | Keyboard-first `⌘K` command & thread launcher | `CommandPalette` |
+| `frontend/src/components/LandingPage.jsx` | Product-as-Hero streaming console, failover simulator & sandbox showcase | `LandingPage` |
+| `frontend/src/components/WorkspaceShell.jsx` | Post-login `100dvh` studio shell, `⌘K`/`⌘N` shortcuts & sandbox dialog | `WorkspaceShell` |
+| `frontend/src/components/Header.jsx` | Compact dark top bar with persona/model popovers & `⌘K` button | `Header` |
+| `frontend/src/components/HistorySheet.jsx` | Slide-over 7-day chat history drawer with staggered rows & gliding highlight | `HistorySheet` |
+| `frontend/src/components/MessageFeed.jsx` | Borderless markdown feed, code blocks with copy/preview & typing wave | `MessageFeed` |
+| `frontend/src/components/Composer.jsx` | Spotlight-framed prompt input, attachment chips & Send/Stop morph | `Composer` |
+| `frontend/src/components/PreferencesDialog.jsx` | Dark-only context window, custom instructions & cache clear modal | `PreferencesDialog` |
+| `frontend/src/components/AdminConsole.jsx` | Super Admin hairline telemetry strip, user table & manual 7d purge | `AdminConsole` |
 | `frontend/src/hooks/useChatStream.js` | React SSE streaming hook & state manager | `useChatStream()` hook |
 | `frontend/src/config/personas.js` | Frontend persona descriptions & system prompts | `personas` object |
 | `frontend/src/config/supabaseClient.js` | Supabase client initialization | `supabase` |
 | `frontend/src/context/AuthContext.jsx` | Supabase auth state & background token rotation | `AuthProvider`, `useAuth` |
 | `frontend/src/context/ChatContext.jsx` | Active persona, model selection & thread state | `ChatProvider`, `useChatContext` |
-| `frontend/src/context/ThemeContext.jsx` | Carbon & Paper theme provider | `ThemeProvider`, `useThemeContext` |
 | `frontend/src/services/authService.js` | Google OAuth sign-in & sign-out helpers | `signInWithGoogle()`, `signOut()` |
 | `frontend/src/utils/fileExtractor.js` | Multi-format attachment parser & prompt formatter | `processAttachment()`, `formatPromptWithAttachments()` |
 | `frontend/src/utils/imageCompressor.js` | Client-side canvas image downscaler (<150KB) | `compressImage()` |
@@ -219,10 +219,9 @@ User Request
    - Sending the first user message immediately triggers `onAutoTitle()` to seed a quick title and upsert `{ id, user_id, title }` into Supabase `threads` table.
    - `fetchThreads()` merges active local threads with database records so the active chat thread is never wiped out to `"No previous chats"` while typing.
 
-10. **Minimal Editorial UI & Animate UI-Style Motion System**:
-    - Built with `motion` (`motion/react`), TailwindCSS v4, and `lucide-react` — no heavy WebGL/Three.js, no AI-cliché neon gradients or glowing orbs.
-    - Dual neutral themes: **Carbon** (matte `#0B0B0C` dark) and **Paper** (warm `#F7F6F3` daylight), with subtle per-persona dot accents.
-    - Shared-layout `layoutId` tabs, gliding hover highlights (`GlidingList`), spring popovers/sheets/dialogs (`AnimatePresence`), and automatic `<MotionConfig reducedMotion="user">` compliance.
+10. **Dark-Only Studio UI & 3-Layer Motion System**:
+    - Built exclusively in dark obsidian (`#060607` / `#0C0C0E` / `#121216`)—white theme completely removed.
+    - Follows the `motion-design` skill (Primary + Secondary + Ambient layers, deceleration entrances `[0.22, 1, 0.36, 1]`, spring popovers/sheets) + Animate UI primitives (`layoutId` sliding tabs, gliding hover highlights) and Linear/Raycast-style `⌘K` Command Palette, `SpotlightFrame`, and `CornerCrosshairs`—with zero AI-cliché flashcards or neon gradients.
 
 11. **Updating This Mind Map**:
     - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.

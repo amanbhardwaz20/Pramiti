@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUp, Paperclip, X, Square } from 'lucide-react';
-import { PERSONA_META } from '../config/themes';
+import { PERSONA_META } from '../config/studio';
 import { processAttachment } from '../utils/fileExtractor';
-import { EASE_OUT } from './ui/primitives';
+import { SpotlightFrame, SPRING_UI, EASE_ENTER } from './ui/motion';
 
 export default function Composer({
   onSend,
@@ -14,6 +14,7 @@ export default function Composer({
   const [text, setText] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [attachError, setAttachError] = useState(null);
+  const [focused, setFocused] = useState(false);
   const textareaRef = useRef(null);
   const fileRef = useRef(null);
 
@@ -82,7 +83,12 @@ export default function Composer({
         )}
       </AnimatePresence>
 
-      <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] focus-within:border-[var(--fg-muted)] transition-colors">
+      <SpotlightFrame
+        accent={`${meta.accent}12`}
+        className={`rounded-2xl border bg-[var(--bg-surface)] transition-colors duration-200 ${
+          focused ? 'border-[var(--border-strong)]' : 'border-[var(--border)]'
+        }`}
+      >
         <input
           ref={fileRef}
           type="file"
@@ -92,22 +98,22 @@ export default function Composer({
           accept="image/*,.js,.jsx,.ts,.tsx,.py,.html,.css,.json,.md,.txt,.csv,.sql,.pdf"
         />
 
-        {/* Attachment Chips */}
         <AnimatePresence>
           {attachments.length > 0 && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.18, ease: EASE_OUT }}
+              transition={{ duration: 0.2, ease: EASE_ENTER }}
               className="px-3 pt-2.5 flex flex-wrap gap-1.5 overflow-hidden"
             >
               {attachments.map((att) => (
                 <motion.div
                   key={att.id}
-                  initial={{ opacity: 0, scale: 0.92 }}
+                  initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.92 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={SPRING_UI}
                   className="inline-flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border)] text-[11px] max-w-[180px]"
                 >
                   {att.type === 'image' && att.data && (
@@ -132,21 +138,24 @@ export default function Composer({
           )}
         </AnimatePresence>
 
-        {/* Input Row */}
         <div className="flex items-end gap-2 p-2">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
             onClick={() => fileRef.current?.click()}
             aria-label="Attach file"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer shrink-0"
           >
             <Paperclip className="w-4 h-4" />
-          </button>
+          </motion.button>
 
           <textarea
             ref={textareaRef}
             rows={1}
             value={text}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={meta.placeholder}
@@ -158,11 +167,11 @@ export default function Composer({
               <motion.button
                 key="stop"
                 type="button"
-                initial={{ scale: 0.85, opacity: 0 }}
+                initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.85, opacity: 0 }}
-                whileTap={{ scale: 0.92 }}
-                transition={{ duration: 0.14, ease: EASE_OUT }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                whileTap={{ scale: 0.9 }}
+                transition={SPRING_UI}
                 onClick={onStop}
                 aria-label="Stop generating"
                 className="w-8 h-8 rounded-lg bg-[var(--danger-bg)] text-[var(--danger)] flex items-center justify-center cursor-pointer shrink-0"
@@ -173,17 +182,18 @@ export default function Composer({
               <motion.button
                 key="send"
                 type="button"
-                initial={{ scale: 0.85, opacity: 0 }}
+                initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.85, opacity: 0 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                whileHover={canSend ? { scale: 1.06 } : undefined}
                 whileTap={canSend ? { scale: 0.92 } : undefined}
-                transition={{ duration: 0.14, ease: EASE_OUT }}
+                transition={SPRING_UI}
                 onClick={submit}
                 disabled={!canSend}
                 aria-label="Send message"
                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
                   canSend
-                    ? 'bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-fg)] cursor-pointer'
+                    ? 'bg-[var(--btn-bg)] hover:bg-[var(--btn-hover)] text-[var(--btn-fg)] cursor-pointer'
                     : 'bg-[var(--bg-elevated)] text-[var(--fg-muted)] cursor-not-allowed'
                 }`}
               >
@@ -192,11 +202,11 @@ export default function Composer({
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </SpotlightFrame>
 
       <div className="mt-1.5 px-1 flex items-center justify-between text-[11px] text-[var(--fg-muted)]">
         <span className="truncate">Shift + Enter for new line</span>
-        <span className="font-mono-ui shrink-0 hidden sm:inline">⌘K history · ⌘N new</span>
+        <span className="font-mono-ui shrink-0 hidden sm:inline">⌘K commands · ⌘N new</span>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
+import { motion } from 'motion/react';
 import { X, Plus, Search, Trash2, LogOut } from 'lucide-react';
-import { Sheet, GlidingList, GlidingItem, TactileButton } from './ui/primitives';
+import { Sheet, GlidingList, GlidingItem, TactileButton, EASE_ENTER } from './ui/motion';
 
 export default function HistorySheet({
   open,
@@ -30,7 +31,6 @@ export default function HistorySheet({
 
   return (
     <Sheet open={open} onClose={onClose} side="left" className="w-full max-w-[320px]">
-      {/* Header */}
       <div className="h-14 px-4 border-b border-[var(--border)] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold tracking-tight">History</span>
@@ -46,7 +46,6 @@ export default function HistorySheet({
         </TactileButton>
       </div>
 
-      {/* New Chat & Search */}
       <div className="p-3 space-y-2.5 border-b border-[var(--border)] shrink-0">
         <TactileButton
           type="button"
@@ -54,7 +53,7 @@ export default function HistorySheet({
             onNewThread();
             onClose();
           }}
-          className="w-full h-9 px-3 rounded-lg bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-fg)] text-xs font-medium flex items-center justify-between cursor-pointer transition-colors"
+          className="w-full h-9 px-3 rounded-lg bg-[var(--btn-bg)] hover:bg-[var(--btn-hover)] text-[var(--btn-fg)] text-xs font-medium flex items-center justify-between cursor-pointer transition-colors"
         >
           <span className="inline-flex items-center gap-2">
             <Plus className="w-3.5 h-3.5" />
@@ -75,7 +74,6 @@ export default function HistorySheet({
         </div>
       </div>
 
-      {/* Thread List */}
       <div className="flex-1 overflow-y-auto p-2 no-scrollbar">
         {filtered.length === 0 ? (
           <div className="py-10 text-center text-xs text-[var(--fg-muted)]">
@@ -83,7 +81,7 @@ export default function HistorySheet({
           </div>
         ) : (
           <GlidingList layoutId="history-thread-hover" className="space-y-0.5">
-            {filtered.map((thread) => {
+            {filtered.map((thread, idx) => {
               const isActive = thread.id === activeThreadId;
               return (
                 <GlidingItem
@@ -95,11 +93,16 @@ export default function HistorySheet({
                   }}
                   className="group px-2.5 py-2 flex items-center justify-between gap-2"
                 >
-                  <div className="min-w-0 flex-1">
+                  <motion.div
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.22, delay: Math.min(idx * 0.03, 0.24), ease: EASE_ENTER }}
+                    className="min-w-0 flex-1"
+                  >
                     <div className="text-[13px] text-[var(--fg)] truncate font-medium">
                       {thread.title || 'New chat'}
                     </div>
-                  </div>
+                  </motion.div>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -118,7 +121,6 @@ export default function HistorySheet({
         )}
       </div>
 
-      {/* Account Footer */}
       <div className="p-3 border-t border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">
           <div className="text-xs font-medium truncate">

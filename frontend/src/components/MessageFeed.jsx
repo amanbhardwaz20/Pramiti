@@ -3,28 +3,28 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { motion } from 'motion/react';
 import { RotateCcw, Play } from 'lucide-react';
-import { PERSONA_META } from '../config/themes';
-import { CopyButton, TactileButton, EASE_OUT } from './ui/primitives';
+import { PERSONA_META } from '../config/studio';
+import { CopyButton, TactileButton, EASE_ENTER } from './ui/motion';
 
 function CodeBlock({ language, value, onPreview }) {
   const canPreview = ['html', 'svg', 'xml'].includes((language || '').toLowerCase());
 
   return (
-    <div className="my-4 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--code-bg)] text-[var(--code-fg)]">
-      <div className="h-9 px-3.5 bg-[var(--code-bar)] border-b border-white/[0.06] flex items-center justify-between text-[11px] font-mono-ui text-zinc-400">
+    <div className="my-4 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--code-bg)] text-zinc-200">
+      <div className="h-9 px-3.5 bg-[var(--code-bar)] border-b border-[var(--border)] flex items-center justify-between text-[11px] font-mono-ui text-[var(--fg-muted)]">
         <span>{language || 'text'}</span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {canPreview && onPreview && (
             <button
               type="button"
               onClick={() => onPreview(value)}
-              className="inline-flex items-center gap-1 hover:text-zinc-100 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 hover:text-[var(--fg)] transition-colors cursor-pointer"
             >
               <Play className="w-3 h-3" />
               <span>Preview</span>
             </button>
           )}
-          <CopyButton text={value} label className="hover:text-zinc-100" />
+          <CopyButton text={value} label className="hover:text-[var(--fg)]" />
         </div>
       </div>
       <pre className="p-4 text-[13px] leading-relaxed font-mono-ui overflow-x-auto">
@@ -34,14 +34,14 @@ function CodeBlock({ language, value, onPreview }) {
   );
 }
 
-function TypingDots({ color }) {
+function TypingWave({ color }) {
   return (
-    <div className="flex items-center gap-1 py-2">
+    <div className="flex items-center gap-1.5 py-2">
       {[0, 1, 2].map((i) => (
         <motion.span
           key={i}
-          animate={{ opacity: [0.3, 1, 0.3], y: [0, -2, 0] }}
-          transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.14, ease: 'easeInOut' }}
+          animate={{ opacity: [0.25, 1, 0.25], y: [0, -4, 0], scale: [0.9, 1.1, 0.9] }}
+          transition={{ duration: 0.95, repeat: Infinity, delay: i * 0.14, ease: 'easeInOut' }}
           className="w-1.5 h-1.5 rounded-full"
           style={{ backgroundColor: color }}
         />
@@ -70,9 +70,9 @@ export default function MessageFeed({
           return (
             <motion.div
               key={msg.id || idx}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: EASE_OUT }}
+              initial={{ opacity: 0, y: 12, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.28, ease: EASE_ENTER }}
               className="flex justify-end"
             >
               <div className="max-w-[85%] sm:max-w-[78%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-[var(--bg-elevated)] border border-[var(--border)] text-[14px] sm:text-[15px] leading-relaxed text-[var(--fg)] whitespace-pre-wrap break-words">
@@ -82,7 +82,7 @@ export default function MessageFeed({
                     {msg.attachments.map((att, i) => (
                       <div
                         key={i}
-                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border)] text-[11px] font-mono-ui text-[var(--fg-secondary)]"
+                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border)] text-[11px] font-mono-ui text-[var(--fg-secondary)]"
                       >
                         {(att.data || att.dataUrl) && (att.type === 'image' || att.isImage) && (
                           <img
@@ -104,24 +104,24 @@ export default function MessageFeed({
         return (
           <motion.div
             key={msg.id || idx}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.24, ease: EASE_OUT }}
+            transition={{ duration: 0.3, ease: EASE_ENTER }}
             className="space-y-1.5"
           >
-            {/* Speaker label */}
             <div className="flex items-center gap-2 text-xs text-[var(--fg-muted)]">
-              <span
+              <motion.span
+                animate={isStreaming && isLast ? { scale: [1, 1.35, 1] } : { scale: 1 }}
+                transition={{ duration: 1.2, repeat: isStreaming && isLast ? Infinity : 0 }}
                 className="w-1.5 h-1.5 rounded-full"
                 style={{ backgroundColor: meta.accent }}
               />
               <span className="font-medium text-[var(--fg)]">{meta.name}</span>
             </div>
 
-            {/* Body */}
             <div className="pl-3.5 text-[14.5px] sm:text-[15px] leading-[1.72] text-[var(--fg)] break-words">
               {waiting ? (
-                <TypingDots color={meta.accent} />
+                <TypingWave color={meta.accent} />
               ) : (
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
@@ -178,21 +178,25 @@ export default function MessageFeed({
                 </ReactMarkdown>
               )}
 
-              {/* Subtle Message Actions */}
               {!waiting && !(isStreaming && isLast) && msg.content && (
-                <div className="mt-2.5 flex items-center gap-3 text-xs text-[var(--fg-muted)]">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2 }}
+                  className="mt-2.5 flex items-center gap-3 text-xs text-[var(--fg-muted)]"
+                >
                   <CopyButton text={msg.content} label className="hover:text-[var(--fg)]" />
                   {isLast && onRegenerate && (
                     <TactileButton
                       type="button"
                       onClick={onRegenerate}
-                      className="inline-flex items-center gap-1 hover:text-[var(--fg)] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[var(--fg)] transition-colors cursor-pointer group"
                     >
-                      <RotateCcw className="w-3 h-3" />
+                      <RotateCcw className="w-3 h-3 transition-transform duration-300 group-hover:-rotate-90" />
                       <span>Retry</span>
                     </TactileButton>
                   )}
-                </div>
+                </motion.div>
               )}
             </div>
           </motion.div>

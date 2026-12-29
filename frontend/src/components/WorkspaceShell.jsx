@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X } from 'lucide-react';
+import { X, ArrowUpRight } from 'lucide-react';
 import Header from './Header';
 import HistorySheet from './HistorySheet';
+import CommandPalette from './CommandPalette';
 import MessageFeed from './MessageFeed';
 import Composer from './Composer';
 import PreferencesDialog from './PreferencesDialog';
 import AdminConsole from './AdminConsole';
-import { Dialog, EASE_OUT } from './ui/primitives';
-import { PERSONA_META } from '../config/themes';
+import { Dialog, ClipReveal, TactileButton, EASE_ENTER } from './ui/motion';
+import { PERSONA_META, MODEL_OPTIONS } from '../config/studio';
 import { useChatStream } from '../hooks/useChatStream';
 import { useChatContext } from '../context/ChatContext';
 import { supabase } from '../config/supabaseClient';
@@ -28,6 +29,7 @@ export default function WorkspaceShell({ user, onLogout }) {
   const setActiveModel = chatCtx.setActiveModel || (() => {});
 
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [view, setView] = useState(() => (window.location.pathname.includes('/admin') ? 'admin' : 'chat'));
   const [threads, setThreads] = useState([]);
@@ -54,6 +56,7 @@ export default function WorkspaceShell({ user, onLogout }) {
         setView(window.location.pathname.includes('/admin') ? 'admin' : 'chat');
       }
       setHistoryOpen(false);
+      setCmdOpen(false);
       setPrefsOpen(false);
       setPreviewCode(null);
     };
@@ -61,7 +64,6 @@ export default function WorkspaceShell({ user, onLogout }) {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Load cached threads (7-day filter)
   useEffect(() => {
     if (user?.id) {
       try {
@@ -86,7 +88,6 @@ export default function WorkspaceShell({ user, onLogout }) {
     setActiveThreadId(id);
   }, [user?.id]);
 
-  // Auto-titling
   const handleAutoTitle = useCallback(async (threadId, promptOrTitle, isDirect = false) => {
     if (!threadId || !promptOrTitle) return;
 
@@ -145,7 +146,6 @@ export default function WorkspaceShell({ user, onLogout }) {
     onAutoTitle: handleAutoTitle,
   });
 
-  // Sync threads from Supabase
   const fetchThreads = useCallback(async () => {
     if (!user?.id) return;
     try {
@@ -235,12 +235,11 @@ export default function WorkspaceShell({ user, onLogout }) {
     }
   };
 
-  // Global shortcuts
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setHistoryOpen((o) => !o);
+        setCmdOpen((o) => !o);
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
         e.preventDefault();
         handleNewThread();
@@ -250,7 +249,6 @@ export default function WorkspaceShell({ user, onLogout }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [handleNewThread]);
 
-  // Auto-scroll
   useEffect(() => {
     const enabled = localStorage.getItem('pramiti_auto_scroll') !== 'false';
     if (enabled && messages.length > 0) {
@@ -261,8 +259,53 @@ export default function WorkspaceShell({ user, onLogout }) {
   const meta = PERSONA_META[activePersona] || PERSONA_META.female_assistant;
   const hasMessages = messages.length > 0;
 
+  const cmdItems = [
+    {
+      id: 'new-chat',
+      label: 'New chat',
+      hint: '⌘N',
+      onSelect: handleNewThread,
+    },
+    {
+      id: 'open-history',
+      label: 'Toggle chat history',
+      group: 'Navigation',
+      onSelect: () => setHistoryOpen((o) => !o),
+    },
+    {
+      id: 'open-prefs',
+      label: 'Preferences',
+      group: 'Settings',
+      onSelect: () => setPrefsOpen(true),
+    },
+    ...Object.values(PERSONA_META).map((p) => ({
+      id: `persona-${p.id}`,
+      label: `Switch persona to ${p.name}`,
+      group: p.tag,
+      dot: p.accent,
+      onSelect: () => {
+        setActivePersona(p.id);
+        navigate('chat');
+      },
+    })),
+    ...MODEL_OPTIONS.map((m) => ({
+      id: `model-${m.id}`,
+      label: `Use ${m.label}`,
+      group: 'Model',
+      onSelect: () => setActiveModel(m.id, true),
+    })),
+    ...threads.slice(0, 8).map((t) => ({
+      id: `thread-${t.id}`,
+      label: t.title || 'New chat',
+      group: 'Thread',
+      onSelect: () => navigate('chat', t.id),
+    })),
+  ];
+
   return (
     <div className="fixed inset-0 h-[100dvh] w-full flex flex-col bg-[var(--bg)] text-[var(--fg)] overflow-hidden">
+      <div className="fixed inset-0 bg-studio-grid pointer-events-none opacity-45" />
+
       <Header
         activePersona={activePersona}
         onSelectPersona={setActivePersona}
@@ -270,6 +313,7 @@ export default function WorkspaceShell({ user, onLogout }) {
         onSelectModel={setActiveModel}
         onToggleHistory={() => setHistoryOpen((o) => !o)}
         onNewThread={handleNewThread}
+        onOpenCommandPalette={() => setCmdOpen(true)}
         onOpenPreferences={() => setPrefsOpen(true)}
         onOpenAdmin={() => navigate('admin')}
         onBackToChat={() => navigate('chat')}
@@ -290,15 +334,17 @@ export default function WorkspaceShell({ user, onLogout }) {
         onLogout={onLogout}
       />
 
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={cmdItems} />
+
       <AnimatePresence mode="wait" initial={false}>
         {view === 'admin' ? (
           <motion.main
             key="admin"
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: EASE_OUT }}
-            className="flex-1 min-h-0 flex flex-col overflow-hidden"
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: EASE_ENTER }}
+            className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden"
           >
             <AdminConsole />
           </motion.main>
@@ -308,8 +354,8 @@ export default function WorkspaceShell({ user, onLogout }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            className="flex-1 min-h-0 flex flex-col overflow-hidden"
+            transition={{ duration: 0.18 }}
+            className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden"
           >
             {error && (
               <div className="mx-auto mt-2 px-3.5 py-1.5 rounded-lg bg-[var(--danger-bg)] text-[var(--danger)] text-xs font-mono-ui max-w-3xl">
@@ -323,25 +369,54 @@ export default function WorkspaceShell({ user, onLogout }) {
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={activePersona}
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2, ease: EASE_OUT }}
-                      className="space-y-2.5"
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.26, ease: EASE_ENTER }}
+                      className="space-y-3"
                     >
                       <div className="inline-flex items-center gap-2 text-xs font-mono-ui text-[var(--fg-muted)]">
-                        <span
+                        <motion.span
+                          animate={{ scale: [1, 1.35, 1] }}
+                          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
                           className="w-1.5 h-1.5 rounded-full"
                           style={{ backgroundColor: meta.accent }}
                         />
-                        <span>{meta.name}</span>
+                        <span>{meta.name} · {meta.tag}</span>
                       </div>
-                      <h1 className="text-3xl sm:text-4xl font-serif-display tracking-tight text-[var(--fg)]">
-                        {meta.greeting}
-                      </h1>
-                      <p className="text-xs sm:text-sm text-[var(--fg-muted)]">
+
+                      <ClipReveal>
+                        <h1 className="text-3xl sm:text-4xl font-serif-display tracking-tight text-[var(--fg)]">
+                          {meta.greeting}
+                        </h1>
+                      </ClipReveal>
+
+                      <p className="text-xs sm:text-sm text-[var(--fg-secondary)]">
                         {meta.sub}
                       </p>
+
+                      {Array.isArray(meta.starters) && (
+                        <div className="pt-4 flex flex-wrap items-center justify-center gap-2">
+                          {meta.starters.map((starter, idx) => (
+                            <TactileButton
+                              key={starter}
+                              type="button"
+                              onClick={() => sendMessage(starter, [])}
+                              className="group px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                            >
+                              <motion.span
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.24, delay: 0.08 + idx * 0.05, ease: EASE_ENTER }}
+                                className="inline-flex items-center gap-1.5"
+                              >
+                                <span>{starter}</span>
+                                <ArrowUpRight className="w-3 h-3 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                              </motion.span>
+                            </TactileButton>
+                          ))}
+                        </div>
+                      )}
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -371,7 +446,6 @@ export default function WorkspaceShell({ user, onLogout }) {
 
       <PreferencesDialog open={prefsOpen} onClose={() => setPrefsOpen(false)} />
 
-      {/* HTML/SVG Sandbox Preview */}
       <Dialog
         open={Boolean(previewCode)}
         onClose={() => setPreviewCode(null)}

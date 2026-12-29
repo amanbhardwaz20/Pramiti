@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'motion/react';
 import { supabase } from './config/supabaseClient';
 import { signInWithGoogle, signOut } from './services/authService';
-import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ChatProvider } from './context/ChatContext';
 import LandingPage from './components/LandingPage';
@@ -78,51 +77,53 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-[var(--bg)] flex items-center justify-center">
-        <span className="text-sm font-medium text-[var(--fg-muted)] font-mono-ui">
+      <div className="fixed inset-0 bg-[#060607] flex items-center justify-center">
+        <motion.span
+          animate={{ opacity: [0.35, 0.9, 0.35] }}
+          transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+          className="text-xs font-mono-ui text-[#8A8A93]"
+        >
           Pramiti
-        </span>
+        </motion.span>
       </div>
     );
   }
 
   return (
     <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <AuthProvider>
-          <ChatProvider>
-            <AnimatePresence mode="wait" initial={false}>
-              {!isAuthenticated || !user ? (
-                <motion.div
-                  key="landing"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="w-full h-full overflow-y-auto overflow-x-hidden"
-                >
-                  <LandingPage
-                    onGoogleSignIn={handleGoogleSignIn}
-                    authError={authError}
-                    isAuthenticated={isAuthenticated}
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="workspace"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="w-full h-full"
-                >
-                  <WorkspaceShell user={user} onLogout={handleLogout} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </ChatProvider>
-        </AuthProvider>
-      </ThemeProvider>
+      <AuthProvider>
+        <ChatProvider>
+          <AnimatePresence mode="wait" initial={false}>
+            {!isAuthenticated || !user ? (
+              <motion.div
+                key="landing"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                className="w-full h-full overflow-y-auto overflow-x-hidden"
+              >
+                <LandingPage
+                  onGoogleSignIn={handleGoogleSignIn}
+                  authError={authError}
+                  isAuthenticated={isAuthenticated}
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="workspace"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                className="w-full h-full"
+              >
+                <WorkspaceShell user={user} onLogout={handleLogout} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </ChatProvider>
+      </AuthProvider>
     </MotionConfig>
   );
 }
