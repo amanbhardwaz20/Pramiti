@@ -11,7 +11,7 @@ export const PERSONA_DETAILS = {
     label: 'Female Assistant (Pramiti)',
     heading: (
       <>
-        Suno, aaj <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-300 to-violet-300 font-sans not-italic font-bold">kya baat karni hai</span>?
+        Suno, aaj <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">kya baat karni hai</span>?
       </>
     ),
     description: 'Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra.'
@@ -21,7 +21,7 @@ export const PERSONA_DETAILS = {
     label: 'Coding Specialist',
     heading: (
       <>
-        Let's build <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-300 font-sans not-italic font-bold">clean systems</span> together.
+        Let&apos;s build <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">clean systems</span> together.
       </>
     ),
     description: 'Algorithms, modular architecture, and production code. Engineered with Aman.'
@@ -31,7 +31,7 @@ export const PERSONA_DETAILS = {
     label: 'General Assistant',
     heading: (
       <>
-        Where intelligence meets <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-200 font-sans not-italic font-bold">intuition</span>.
+        Where intelligence meets <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">intuition</span>.
       </>
     ),
     description: 'Multilingual reasoning, factual research, and clear explanations powered by Pramiti AI.'
@@ -41,7 +41,7 @@ export const PERSONA_DETAILS = {
     label: 'Nobody',
     heading: (
       <>
-        Smart enough to help. <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-red-300 to-amber-300 font-sans not-italic font-bold">Too bored to care.</span>
+        Smart enough to help. <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">Too bored to care.</span>
       </>
     ),
     description: 'Coded by Aman Mishra. He apologizes for the attitude.'
@@ -51,7 +51,7 @@ export const PERSONA_DETAILS = {
     label: 'Executive Brief',
     heading: (
       <>
-        Actionable clarity for <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 font-sans not-italic font-bold">high-stakes decisions</span>.
+        Actionable clarity for <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">high-stakes decisions</span>.
       </>
     ),
     description: 'C-suite executive synthesis, key metrics, and zero fluff curated for rapid decisions.'

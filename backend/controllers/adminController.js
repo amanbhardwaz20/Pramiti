@@ -13,7 +13,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey || 'placeholder');
 let routerLogHistory = [
   { timestamp: new Date(Date.now() - 3600000).toISOString(), provider: 'Groq (openai/gpt-oss-120b)', status: 'Success', latencyMs: 142 },
   { timestamp: new Date(Date.now() - 1800000).toISOString(), provider: 'Groq (openai/gpt-oss-120b)', status: 'Success', latencyMs: 118 },
-  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-4-helium)', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
+  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-4-helium)', status: 'Success', latencyMs: 184 }
 ];
 
 export async function getAdminTelemetry(req, res) {
@@ -236,24 +236,22 @@ export async function getAdminUsers(req, res) {
 
     if (supabase && supabase.auth && supabase.auth.admin) {
       const { data: authData, error: authErr } = await supabase.auth.admin.listUsers();
-      const { data: dbProfiles } = await supabase.from('profiles').select('id, email, role, updated_at');
+      const { data: dbProfiles } = await supabase.from('profiles').select('id, email, full_name, avatar_url, role, updated_at, created_at');
       const profileMap = new Map((dbProfiles || []).map(p => [p.id, p]));
       const profileEmailMap = new Map((dbProfiles || []).map(p => [p.email, p]));
 
       if (!authErr && authData && authData.users && authData.users.length > 0) {
         usersList = authData.users.map(u => {
           const prof = profileMap.get(u.id) || profileEmailMap.get(u.email);
-          const resolvedRole = u.email === 'amankumarmishra341@gmail.com' 
-            ? 'super_admin' 
-            : (prof?.role || u.user_metadata?.role || u.app_metadata?.role || 'user');
+          const resolvedRole = u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
 
           return {
             id: u.id,
             email: u.email,
-            fullName: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split('@')[0] : 'Platform User'),
-            avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture || null,
+            fullName: u.user_metadata?.full_name || u.user_metadata?.name || prof?.full_name || (u.email ? u.email.split('@')[0] : 'Platform User'),
+            avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture || prof?.avatar_url || null,
             role: resolvedRole,
-            createdAt: u.created_at,
+            createdAt: u.created_at || prof?.created_at,
             updatedAt: prof?.updated_at || u.updated_at || u.created_at,
             lastSignInAt: u.last_sign_in_at || u.created_at
           };
@@ -269,7 +267,7 @@ export async function getAdminUsers(req, res) {
           email: u.email || 'user@example.com',
           fullName: u.full_name || (u.email ? u.email.split('@')[0] : 'Platform User'),
           avatarUrl: u.avatar_url || null,
-          role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : (u.role || 'user'),
+          role: u.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user',
           createdAt: u.created_at || new Date().toISOString(),
           updatedAt: u.updated_at || u.created_at || new Date().toISOString(),
           lastSignInAt: u.updated_at || u.created_at || new Date().toISOString()
@@ -277,25 +275,13 @@ export async function getAdminUsers(req, res) {
       }
     }
 
-    // Sort: 1) Super Admin #1 locked, 2) Admins ordered by most recent promoted/updated date, 3) Users ordered by most recent joined date
+    // Sort: Super Admin #1 locked, remaining users ordered by most recent joined date
     usersList.sort((a, b) => {
-      const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin' || a.role === 'Super Admin';
-      const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin' || b.role === 'Super Admin';
+      const isSuperA = a.email === 'amankumarmishra341@gmail.com' || a.role === 'super_admin';
+      const isSuperB = b.email === 'amankumarmishra341@gmail.com' || b.role === 'super_admin';
 
       if (isSuperA && !isSuperB) return -1;
       if (isSuperB && !isSuperA) return 1;
-
-      const isAdminA = a.role === 'admin' || a.role === 'Admin';
-      const isAdminB = b.role === 'admin' || b.role === 'Admin';
-
-      if (isAdminA && !isAdminB) return -1;
-      if (isAdminB && !isAdminA) return 1;
-
-      if (isAdminA && isAdminB) {
-        const timeA = new Date(a.updatedAt || a.updated_at || a.createdAt || a.created_at || 0).getTime();
-        const timeB = new Date(b.updatedAt || b.updated_at || b.createdAt || b.created_at || 0).getTime();
-        return timeB - timeA;
-      }
 
       const joinA = new Date(a.createdAt || a.created_at || 0).getTime();
       const joinB = new Date(b.createdAt || b.created_at || 0).getTime();
@@ -317,72 +303,6 @@ export async function getAdminLogs(req, res) {
     success: true,
     logs: routerLogHistory
   });
-}
-
-export async function updateRole(req, res) {
-  const { targetUserId, targetEmail, newRole } = req.body || {};
-
-  if (!req.isSuperAdmin) {
-    return res.status(403).json({
-      success: false,
-      error: 'Forbidden: Only Super Admin can modify user roles.'
-    });
-  }
-
-  if (targetEmail === 'amankumarmishra341@gmail.com') {
-    return res.status(403).json({
-      success: false,
-      error: 'Forbidden: Super Admin role is immutable and cannot be modified.'
-    });
-  }
-
-  try {
-    let resolvedId = targetUserId;
-    if (!resolvedId && targetEmail && supabase?.auth?.admin) {
-      try {
-        const { data: authData } = await supabase.auth.admin.listUsers();
-        const found = authData?.users?.find(u => u.email === targetEmail);
-        if (found) resolvedId = found.id;
-      } catch (findErr) {
-        console.warn('[Admin UpdateRole] Auth email lookup notice:', findErr.message);
-      }
-    }
-
-    // 1. Update Supabase Auth user_metadata & app_metadata
-    if (resolvedId && supabase?.auth?.admin) {
-      try {
-        await supabase.auth.admin.updateUserById(resolvedId, {
-          user_metadata: { role: newRole },
-          app_metadata: { role: newRole }
-        });
-      } catch (authErr) {
-        console.warn('[Admin UpdateRole] Auth user_metadata update notice:', authErr.message);
-      }
-    }
-
-    // 2. Update profiles database table with updated_at timestamp
-    if (resolvedId) {
-      await supabase
-        .from('profiles')
-        .update({ role: newRole, updated_at: new Date().toISOString() })
-        .eq('id', resolvedId);
-    } else if (targetEmail) {
-      await supabase
-        .from('profiles')
-        .update({ role: newRole, updated_at: new Date().toISOString() })
-        .eq('email', targetEmail);
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: `User ${targetEmail || resolvedId || targetUserId} role updated to ${newRole}.`
-    });
-  } catch (err) {
-    return res.status(500).json({
-      success: false,
-      error: 'Role update failed: ' + err.message
-    });
-  }
 }
 
 export async function getAdminThreadMessages(req, res) {

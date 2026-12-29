@@ -11,9 +11,8 @@ export default function PreferencesModal({ onClose, onSave }) {
 
   const [defaultModel, setDefaultModel] = useState(() => {
     const saved = localStorage.getItem('pramiti_default_model');
-    if (!saved || saved.includes('gemini-3.6') || saved.includes('gemini-3.8') || saved.includes('gemini-2.0')) return 'google/gemini-4-helium';
-    if (saved.includes('gemini-3.1-pro')) return 'google/gemini-4-carbon';
-    if (saved.includes('llama-3.3') || saved.includes('llama-3.1') || saved.includes('mixtral')) return 'openai/gpt-oss-120b';
+    if (!saved || saved.includes('gemini')) return 'google/gemini-4-helium';
+    if (saved.includes('llama') || saved.includes('mixtral')) return 'openai/gpt-oss-120b';
     if (saved === 'openrouter/auto') return 'openrouter/free';
     return saved;
   });
@@ -167,11 +166,10 @@ export default function PreferencesModal({ onClose, onSave }) {
                   onChange={(e) => setDefaultModel(e.target.value)}
                   className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-main)] text-xs font-mono-code focus:border-[var(--accent-border)] outline-none transition-colors"
                 >
-                  <option value="google/gemini-4-helium">Google Gemini 4 Helium (Primary Vision/Text)</option>
-                  <option value="openai/gpt-oss-120b">Groq: GPT-OSS 120B (Fast Sub-second)</option>
-                  <option value="google/gemini-4-carbon">Google Gemini 4 Carbon (Deep Reasoning)</option>
-                  <option value="qwen/qwen3.8-27b">Groq: Qwen 3.8 27B (Multimodal Vision)</option>
-                  <option value="openrouter/free">OpenRouter Free (Fallback Router)</option>
+                  <option value="google/gemini-4-helium">Gemini 4 Helium</option>
+                  <option value="openai/gpt-oss-120b">Groq: GPT-OSS 120B</option>
+                  <option value="qwen/qwen3.8-27b">Groq: Qwen 3.8 27B</option>
+                  <option value="openrouter/free">OpenRouter Free</option>
                 </select>
               </div>
 
@@ -196,10 +194,10 @@ export default function PreferencesModal({ onClose, onSave }) {
               <div className="bg-[var(--bg-card)] p-4 rounded-2xl border border-[var(--border-subtle)] space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-[var(--text-sub)] font-medium text-xs">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                    <ShieldCheck className="w-4 h-4 text-[var(--accent-primary)]" />
                     <span>Data Retention & Ephemeral Storage</span>
                   </div>
-                  <span className="text-[10px] text-emerald-500 font-mono-code bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                  <span className="text-[10px] text-[var(--accent-primary)] font-mono-code bg-[var(--accent-soft)] px-2 py-0.5 rounded-md border border-[var(--accent-border)]">
                     7-Day Auto-Purge Active
                   </span>
                 </div>
@@ -236,7 +234,7 @@ export default function PreferencesModal({ onClose, onSave }) {
             <div className="space-y-5">
               <div>
                 <label className="block text-[var(--text-sub)] mb-2.5 font-medium flex items-center gap-1.5 text-xs font-mono-code">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                   <span>UI Theme Palette</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

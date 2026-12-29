@@ -5,9 +5,8 @@ const ChatContext = createContext(null);
 
 const normalizeModelId = (id) => {
   if (!id || typeof id !== 'string') return 'google/gemini-4-helium';
-  if (id.includes('gemini-3.6') || id.includes('gemini-3.8') || id.includes('gemini-2.0')) return 'google/gemini-4-helium';
-  if (id.includes('gemini-3.1-pro')) return 'google/gemini-4-carbon';
-  if (id.includes('llama-3.3') || id.includes('llama-3.1') || id.includes('mixtral')) return 'openai/gpt-oss-120b';
+  if (id.includes('gemini')) return 'google/gemini-4-helium';
+  if (id.includes('llama') || id.includes('mixtral')) return 'openai/gpt-oss-120b';
   if (id === 'openrouter/auto') return 'openrouter/free';
   return id;
 };

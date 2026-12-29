@@ -5,7 +5,6 @@ import {
   getAdminActiveSessions,
   getAdminThreadMessages,
   getAdminUsers,
-  updateRole,
   deleteUser,
   getAdminLogs,
   triggerPurge
@@ -26,8 +25,6 @@ router.get('/telemetry', getAdminTelemetry);
 router.get('/active-sessions', getAdminActiveSessions);
 router.get('/thread-messages', getAdminThreadMessages);
 router.get('/users', getAdminUsers);
-router.post('/delegate-role', updateRole);
-router.post('/update-role', updateRole);
 router.post('/delete-user', deleteUser);
 router.delete('/delete-user', deleteUser);
 router.get('/logs', getAdminLogs);

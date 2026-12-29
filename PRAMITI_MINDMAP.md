@@ -184,7 +184,7 @@ User Request
 
 1. **Deprecated Model Prohibition**:
    - NEVER use `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-2.0-flash`, `gemini-2.0-flash-001`, `gemini-1.5-pro`, `llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, or `mixtral-8x7b-32768`. Google and Groq have retired or superseded these model identifiers.
-   - ALWAYS use `gemini-4-helium` / `gemini-4-hydrogen` / `gemini-4-carbon` for Gemini, and `openai/gpt-oss-120b` / `openai/gpt-oss-20b` / `qwen/qwen3.8-27b` for Groq across all UI model dropdown selectors and backend routers.
+   - ALWAYS use `gemini-4-helium` / `gemini-3.6-flash` for Gemini, and `openai/gpt-oss-120b` / `qwen/qwen3.8-27b` / `openai/gpt-oss-20b` for Groq across all UI model dropdown selectors and backend routers.
 
 2. **Role Alternation Enforcement**:
    - Never pass consecutive `user` or consecutive `assistant` messages to `ai.models.generateContentStream()`. Always run messages through `prepareMessages()`.
@@ -211,8 +211,8 @@ User Request
    - **7-Minute Auto-Purge Storage Rule**: Every generated Blob file URL and image memory item is registered with an automated 7-minute timer (`420,000 ms`). After 7 minutes, `URL.revokeObjectURL()` automatically evicts the item from memory to guarantee zero storage bloat and enforce storage constraints.
 
 8. **Exclusive Super Admin Role & Permission Enforcement**:
-   - **Exclusive Super Admin** (`amankumarmishra341@gmail.com` / `isSuperAdmin`): Holds 100% exclusive access to the `Pramiti Super Admin Console` with `Crown` icon and `● Master Controls Active`. Only Super Admin can view system telemetry, inspect active sessions, manage user directory, delete user accounts, and execute manual 7-day data retention purges.
-   - **Complete Removal of Intermediate Admin Roles & 2-Tier Ordering**: User directory orders Super Admin (`amankumarmishra341@gmail.com`) locked #1 on top (`🔒 Protected Super Admin`), and all remaining platform users ordered by most recent joined date (`User`).
+   - **Exclusive Super Admin** (`amankumarmishra341@gmail.com` / `isSuperAdmin`): Holds 100% exclusive access to the `Pramiti Super Admin Console` with `Crown` icon and `● Master Controls Active`. Only Super Admin can view system telemetry, inspect active sessions, view user directory (Name, Email, Role, Joined Date & Time), delete user accounts, and execute manual 7-day data retention purges. Role-toggle/delegation controls are completely removed from both frontend and backend.
+   - **Complete Removal of Intermediate Admin Roles & 2-Tier Ordering**: User directory orders Super Admin (`amankumarmishra341@gmail.com`) locked #1 on top (`Super Admin`), and all remaining platform users ordered by most recent joined date (`User`).
 
 9. **Instant Thread Auto-Titling & Active Sidebar Preservation**:
    - Sending the first user message immediately triggers `onAutoTitle()` to seed a quick title and upsert `{ id, user_id, title }` into Supabase `threads` table.
@@ -221,7 +221,7 @@ User Request
 10. **Awwwards-Inspired "Creative Studio & Atelier" UI/UX Architecture**:
     - **Design System Blueprint**: Master specification documented in [`DESIGN_BLUEPRINT.md`](file:///d:/Pramiti/DESIGN_BLUEPRINT.md).
     - **Living Canvas**: Lightweight GPU HTML5 Canvas & CSS orbital ring ambient background (`LivingCanvas.jsx`) with theme-reactive palettes and generation-state velocity morphing.
-    - **Noir & Solar Theme (70/20/10)**: Default luxury palette combining 70% deep black (`#060607`), 20% crisp architectural white (`#FAFAFA`), and 10% solar yellow (`#FACC15`), unified across CSS variables (`--accent-primary`, `--accent-soft`, `--accent-border`, `--accent-contrast`).
+    - **Noir & Solar Theme (65/25/15)**: Default luxury palette combining 65% deep black (`#060607`), 25% crisp architectural white (`#FFFFFF`), and 15% solar yellow (`#FACC15`), unified across CSS variables (`--accent-primary`, `--accent-soft`, `--accent-border`, `--accent-contrast`).
     - **Motion System (`motion.js`)**: Premium motion identity (`cubic-bezier(0.22, 1, 0.36, 1)`) powering landing choreography, scroll reveals, popover/modal transitions, persona hero cross-fades, and tactile button press feedback with OS `prefers-reduced-motion` support.
     - **Constellation Navigation Drawer (`ConstellationMenu.jsx`)**: Full-screen slide-over session archive with 7-day auto-purge indicators, thread search, and telemetry specs, replacing traditional sidebars.
     - **Spotlight Morphing Input (`SpotlightInput.jsx`)**: Center-stage editorial prompt greeting transitioning into a floating bottom glass bar once dialogue starts.

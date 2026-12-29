@@ -26,9 +26,9 @@ function EditorialCodeBlock({ language, value, onPreview }) {
       <div className="px-4 py-2 bg-black/25 border-b border-white/5 flex items-center justify-between select-none">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-white/25" />
+            <span className="w-2.5 h-2.5 rounded-full bg-white/55" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-primary)]" />
           </div>
           <span className="text-[11px] font-mono-code text-neutral-400 pl-2 font-medium">
             {language || 'code'}
@@ -54,7 +54,7 @@ function EditorialCodeBlock({ language, value, onPreview }) {
             className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
             title="Copy Code"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[var(--accent-primary)]" /> : <Copy className="w-3.5 h-3.5" />}
           </motion.button>
         </div>
       </div>
@@ -280,7 +280,7 @@ export default function EditorialFeed({
                         initial={{ scale: 0.85 }}
                         animate={{ scale: 1 }}
                         transition={{ duration: 0.2, ease: MOTION_EASE.pop }}
-                        className="flex items-center gap-1.5 text-emerald-400"
+                        className="flex items-center gap-1.5 text-[var(--accent-primary)]"
                       >
                         <Check className="w-3 h-3" />
                         <span>Copied</span>

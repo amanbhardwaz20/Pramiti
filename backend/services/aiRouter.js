@@ -302,10 +302,10 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
   const resolveGeminiCandidates = (target) => {
     const clean = typeof target === 'string' ? target.replace(/^google\//, '') : '';
     const primary =
-      (clean === 'gemini-4-carbon' || clean === 'gemini-4-neon' || clean === 'gemini-4-hydrogen' || clean === 'gemini-4-helium' || clean === 'gemini-3.8-flash' || clean === 'gemini-3.6-flash' || clean === 'gemini-3.1-pro-preview')
+      (clean === 'gemini-4-helium' || clean === 'gemini-3.6-flash' || clean === 'gemini-3.8-flash' || clean === 'gemini-4-hydrogen')
         ? clean
         : 'gemini-4-helium';
-    return [...new Set([primary, 'gemini-4-helium', 'gemini-3.6-flash', 'gemini-4-hydrogen'])];
+    return [...new Set([primary, 'gemini-4-helium', 'gemini-3.6-flash'])];
   };
 
   const candidates = resolveGeminiCandidates(options.targetModel);
@@ -448,8 +448,7 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
 
   const normalizeOpenRouterSlug = (slug) => {
     if (!slug || typeof slug !== 'string') return 'openrouter/free';
-    if (slug.includes('2.0-flash') || slug.includes('gemini-2.0') || slug.includes('gemini-3.6') || slug.includes('gemini-3.8')) return 'google/gemini-4-hydrogen';
-    if (slug.includes('gemini-3.1-pro')) return 'google/gemini-4-carbon';
+    if (slug.includes('2.0-flash') || slug.includes('gemini-2.0') || slug.includes('gemini-3.6') || slug.includes('gemini-3.8') || slug.includes('gemini-4-carbon') || slug.includes('gemini-4-hydrogen') || slug.includes('gemini-3.1-pro')) return 'google/gemini-4-helium';
     if (slug === 'llama-3.3-70b-versatile' || slug === 'groq/llama-3.3-70b' || slug === 'meta-llama/llama-3.3-70b-instruct') return 'openai/gpt-oss-120b';
     if (slug === 'llama-3.1-8b-instant' || slug === 'meta-llama/llama-3.1-8b-instruct:free') return 'openrouter/free';
     return slug;

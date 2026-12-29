@@ -6,7 +6,7 @@ import {
   LogOut, Shield, Settings, ArrowLeft
 } from 'lucide-react';
 import { useChatContext } from '../context/ChatContext';
-import { dropdownPopover, buttonTap } from '../config/motion';
+import { MOTION_EASE, dropdownPopover, buttonTap } from '../config/motion';
 import PramitiLogo from './PramitiLogo';
 
 export default function Header({
@@ -134,18 +134,23 @@ export default function Header({
   ];
 
   const models = [
-    { id: 'google/gemini-4-helium', label: 'Gemini 4 Helium', badgeLabel: 'Gemini 4 Helium', shortLabel: 'Gemini', tag: 'Primary Vision/Text' },
-    { id: 'openai/gpt-oss-120b', label: 'Groq: GPT-OSS 120B', badgeLabel: 'GPT-OSS 120B', shortLabel: 'GPT-OSS', tag: 'Fast Sub-second' },
-    { id: 'google/gemini-4-carbon', label: 'Gemini 4 Carbon', badgeLabel: 'Gemini 4 Carbon', shortLabel: 'Carbon', tag: 'Deep Reasoning' },
-    { id: 'qwen/qwen3.8-27b', label: 'Groq: Qwen 3.8 27B', badgeLabel: 'Qwen 3.8 27B', shortLabel: 'Qwen', tag: 'Multimodal Vision' },
-    { id: 'openrouter/free', label: 'OpenRouter Free', badgeLabel: 'OpenRouter', shortLabel: 'Auto', tag: 'Failover' }
+    { id: 'google/gemini-4-helium', label: 'Gemini 4 Helium', badgeLabel: 'Gemini 4 Helium', shortLabel: 'Gemini' },
+    { id: 'openai/gpt-oss-120b', label: 'Groq: GPT-OSS 120B', badgeLabel: 'GPT-OSS 120B', shortLabel: 'GPT-OSS' },
+    { id: 'qwen/qwen3.8-27b', label: 'Groq: Qwen 3.8 27B', badgeLabel: 'Qwen 3.8 27B', shortLabel: 'Qwen' },
+    { id: 'openrouter/free', label: 'OpenRouter Free', badgeLabel: 'OpenRouter', shortLabel: 'Auto' }
   ];
 
   const currentPersona = personas.find(p => p.id === activePersona || (p.id.startsWith('female') && (activePersona || '').startsWith('female'))) || personas[0];
-  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-4-helium') && (activeModel || '').includes('gemini-4-h')) || (m.id.includes('gpt-oss') && (activeModel || '').includes('gpt-oss'))) || models[0];
+  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-4-helium') && (activeModel || '').includes('gemini')) || (m.id.includes('gpt-oss') && (activeModel || '').includes('gpt-oss')) || (m.id.includes('qwen') && (activeModel || '').includes('qwen'))) || models[0];
 
   return (
-    <header className="h-14 sm:h-16 safe-top bg-[var(--bg-root)]/90 backdrop-blur-2xl border-b border-[var(--border-subtle)] text-[var(--text-main)] w-full flex items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-6 shrink-0 z-30 select-none relative transition-colors duration-200" role="banner">
+    <motion.header
+      initial={{ y: -12, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.28, ease: MOTION_EASE.premium }}
+      className="h-14 sm:h-16 safe-top bg-[var(--bg-root)]/90 backdrop-blur-2xl border-b border-[var(--border-subtle)] text-[var(--text-main)] w-full flex items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-6 shrink-0 z-30 select-none relative transition-colors duration-200"
+      role="banner"
+    >
       {/* Left: Gemini-style Menu Toggle + Pramiti Logo */}
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         {currentView === 'admin' ? (
@@ -192,8 +197,8 @@ export default function Header({
 
       {!showChatSelectors ? (
         <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-main)]">
-          <span className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center gap-1.5 font-mono-code text-[11px] sm:text-xs">
-            <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+          <span className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-primary)] flex items-center gap-1.5 font-mono-code text-[11px] sm:text-xs">
+            <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>Super Admin</span>
           </span>
         </div>
@@ -234,15 +239,12 @@ export default function Header({
                         type="button"
                         whileTap={buttonTap}
                         onClick={() => handleSelectPersona(p.id)}
-                        className={`w-full text-left p-2.5 rounded-xl flex items-center gap-3 transition-colors cursor-pointer ${
+                        className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition-colors cursor-pointer ${
                           isSelected ? 'theme-pill-active border font-semibold' : 'hover:bg-[var(--bg-chip-hover)] text-[var(--text-sub)]'
                         }`}
                       >
                         <span className="text-base shrink-0">{p.avatar}</span>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-[var(--text-main)]">{p.label}</div>
-                          <div className="text-[10px] text-[var(--text-muted)] truncate">{p.desc}</div>
-                        </div>
+                        <span className="min-w-0 flex-1 text-xs font-semibold text-[var(--text-main)] truncate">{p.label}</span>
                         {isSelected && <Check className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />}
                       </motion.button>
                     );
@@ -287,15 +289,12 @@ export default function Header({
                         type="button"
                         whileTap={buttonTap}
                         onClick={() => handleSelectModel(m.id)}
-                        className={`w-full text-left p-2.5 rounded-xl flex items-center justify-between transition-colors cursor-pointer ${
+                        className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between transition-colors cursor-pointer ${
                           isSelected ? 'theme-pill-active border font-semibold' : 'hover:bg-[var(--bg-chip-hover)] text-[var(--text-sub)]'
                         }`}
                       >
-                        <div>
-                          <div className="text-xs font-semibold font-mono-code text-[var(--text-main)]">{m.label}</div>
-                          <div className="text-[10px] text-[var(--text-muted)]">{m.tag}</div>
-                        </div>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-[var(--accent-primary)]" />}
+                        <span className="text-xs font-semibold font-mono-code text-[var(--text-main)]">{m.label}</span>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />}
                       </motion.button>
                     );
                   })}
@@ -405,6 +404,6 @@ export default function Header({
           </AnimatePresence>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }
