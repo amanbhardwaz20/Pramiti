@@ -1,60 +1,65 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowUp, Paperclip, X, Square
+  ArrowUp, Paperclip, X, Square, Sparkles, Code2, Bot, Terminal, FileText
 } from 'lucide-react';
 import { MOTION_EASE, buttonTap } from '../config/motion';
 
 export const PERSONA_DETAILS = {
   female_assistant: {
-    avatar: '🌸',
+    icon: Sparkles,
     label: 'Female Assistant (Pramiti)',
-    heading: (
-      <>
-        Suno, aaj <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">kya baat karni hai</span>?
-      </>
-    ),
-    description: 'Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra.'
+    heading: 'Suno, aaj kya baat karni hai?',
+    description: 'Conversational Hinglish companion.',
+    starters: [
+      'Aaj ka din thoda boring tha, kuch interesting sunao',
+      'Ek short chai-break Shayari likho',
+      'Explain API rate limiting in casual Hinglish'
+    ]
   },
   coding_specialist: {
-    avatar: '💻',
+    icon: Code2,
     label: 'Coding Specialist',
-    heading: (
-      <>
-        Let&apos;s build <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">clean systems</span> together.
-      </>
-    ),
-    description: 'Algorithms, modular architecture, and production code. Engineered with Aman.'
+    heading: 'Review, refactor, and ship clean code.',
+    description: 'Systems architecture, algorithms, and debugging.',
+    starters: [
+      'Design a Redis-backed rate limiter in Node.js',
+      'Debug a React useEffect infinite re-render loop',
+      'Write a clean SQL pagination query with indexes'
+    ]
   },
   general_assistant: {
-    avatar: '🤖',
+    icon: Bot,
     label: 'General Assistant',
-    heading: (
-      <>
-        Where intelligence meets <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">intuition</span>.
-      </>
-    ),
-    description: 'Multilingual reasoning, factual research, and clear explanations powered by Pramiti AI.'
+    heading: 'Clear answers without the filler.',
+    description: 'Structured reasoning across languages and topics.',
+    starters: [
+      'Compare PostgreSQL vs MongoDB for chat logs',
+      'Summarize the trade-offs of microservices',
+      'Create a focused 5-day study plan for DSA'
+    ]
   },
   nobody: {
-    avatar: '😏',
+    icon: Terminal,
     label: 'Nobody',
-    heading: (
-      <>
-        Smart enough to help. <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">Too bored to care.</span>
-      </>
-    ),
-    description: 'Coded by Aman Mishra. He apologizes for the attitude.'
+    heading: 'Smart enough to help. Too bored to care.',
+    description: 'Dry, sarcastic, practical responses.',
+    starters: [
+      'Main kaafi productive lag raha hoon aaj',
+      'Suno ek deep technical lecture sunoge?',
+      'Tujhe kisne code kiya hai?'
+    ]
   },
   executive_brief: {
-    avatar: '📊',
+    icon: FileText,
     label: 'Executive Brief',
-    heading: (
-      <>
-        Actionable clarity for <span className="text-[var(--accent-primary)] font-sans not-italic font-bold">high-stakes decisions</span>.
-      </>
-    ),
-    description: 'C-suite executive synthesis, key metrics, and zero fluff curated for rapid decisions.'
+    heading: 'Key facts and decisions, nothing else.',
+    description: 'High-density bulleted briefings.',
+    starters: [
+      'Draft a 3-bullet incident postmortem summary',
+      'Outline launch readiness risks for a web app',
+      'Compare build-vs-buy for auth infrastructure'
+    ]
   }
 };
 
@@ -139,11 +144,11 @@ export default function SpotlightInput({
 
   return (
     <div className="w-full max-w-2xl mx-auto px-1 sm:px-0">
-      {/* Gemini Single-Row Unified Input Bar */}
+      {/* Unified Single-Row Input Dock */}
       <motion.div
         layout
-        transition={{ duration: 0.24, ease: MOTION_EASE.premium }}
-        className="relative rounded-3xl bg-[var(--bg-input)] backdrop-blur-2xl border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] focus-within:border-[var(--accent-border)] focus-within:shadow-[0_0_32px_var(--accent-primary-glow)] transition-all overflow-hidden"
+        transition={{ duration: 0.22, ease: MOTION_EASE.premium }}
+        className="relative rounded-2xl bg-[var(--bg-input)] border border-[var(--border-strong)] focus-within:border-[var(--accent-border)] transition-colors overflow-hidden"
       >
         {/* Hidden File Input */}
         <input

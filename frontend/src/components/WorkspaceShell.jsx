@@ -469,32 +469,47 @@ export default function WorkspaceShell({ user, onLogout }) {
                       className="my-auto flex flex-col items-center justify-center text-center px-3 sm:px-4 py-4 sm:py-8 select-none"
                     >
                       {/* Original Pramiti Logo + Active Persona Badge */}
-                      <motion.div variants={fadeSlideUp} className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
-                        <motion.div
-                          whileHover={{ scale: 1.06, rotate: 2 }}
-                          transition={{ duration: 0.18, ease: MOTION_EASE.premium }}
-                          className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-strong)] bg-[#11141D] shadow-md flex items-center justify-center"
-                        >
+                      <motion.div variants={fadeSlideUp} className="flex items-center justify-center gap-2.5 mb-4">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden border border-[var(--border-strong)] bg-[#11141D] flex items-center justify-center">
                           <PramitiLogo className="w-full h-full" />
-                        </motion.div>
-                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-chip)] border border-[var(--accent-border)] text-[11px] font-mono-code text-[var(--text-main)] backdrop-blur-md shadow-sm">
-                          <span>{PERSONA_DETAILS[activePersona]?.avatar || '🌸'}</span>
+                        </div>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--bg-chip)] border border-[var(--accent-border)] text-[11px] font-mono-code text-[var(--text-main)]">
+                          {PERSONA_DETAILS[activePersona]?.icon && React.createElement(PERSONA_DETAILS[activePersona].icon, { className: 'w-3.5 h-3.5 text-[var(--accent-primary)]', strokeWidth: 1.75 })}
                           <span className="font-semibold">{PERSONA_DETAILS[activePersona]?.label || 'Female Assistant (Pramiti)'}</span>
                         </div>
                       </motion.div>
 
                       <motion.h1
                         variants={fadeSlideUp}
-                        className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-2 sm:mb-3"
+                        className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-2"
                       >
                         {PERSONA_DETAILS[activePersona]?.heading || "Suno, aaj kya baat karni hai?"}
                       </motion.h1>
                       <motion.p
                         variants={fadeSlideUp}
-                        className="text-xs sm:text-sm text-[var(--text-sub)] font-sans max-w-md mx-auto leading-relaxed"
+                        className="text-xs sm:text-sm text-[var(--text-muted)] font-sans max-w-md mx-auto leading-relaxed"
                       >
-                        {PERSONA_DETAILS[activePersona]?.description || "Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra."}
+                        {PERSONA_DETAILS[activePersona]?.description || "Conversational Hinglish companion."}
                       </motion.p>
+
+                      {/* Actionable empty-state prompt starters */}
+                      <motion.div
+                        variants={fadeSlideUp}
+                        className="mt-6 flex flex-wrap items-center justify-center gap-2 max-w-xl"
+                      >
+                        {(PERSONA_DETAILS[activePersona]?.starters || []).map((starter, sIdx) => (
+                          <motion.button
+                            key={sIdx}
+                            type="button"
+                            whileHover={{ y: -1 }}
+                            whileTap={buttonTap}
+                            onClick={() => sendMessage(starter, [])}
+                            className="px-3 py-1.5 rounded-lg bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] text-xs text-[var(--text-sub)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+                          >
+                            {starter}
+                          </motion.button>
+                        ))}
+                      </motion.div>
                     </motion.div>
                   </AnimatePresence>
                 ) : (
@@ -568,11 +583,11 @@ export default function WorkspaceShell({ user, onLogout }) {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="w-full max-w-4xl h-[85vh] bg-[#09090b] border border-white/15 rounded-3xl overflow-hidden flex flex-col shadow-2xl"
+              className="w-full max-w-4xl h-[85vh] bg-[#09090b] border border-white/15 rounded-xl overflow-hidden flex flex-col shadow-2xl"
             >
               <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-[var(--accent-primary)] animate-pulse" />
+                  <div className="w-2 h-2 rounded-full bg-[var(--accent-primary)]" />
                   <span className="text-xs font-mono-code uppercase text-white font-semibold">Live Sandbox Runner</span>
                 </div>
                 <motion.button

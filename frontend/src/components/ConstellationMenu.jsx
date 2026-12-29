@@ -55,7 +55,7 @@ export default function ConstellationMenu({
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 280 }}
-            className="relative w-full max-w-md md:max-w-lg h-full bg-[var(--bg-card)] border-r border-[var(--border-strong)] text-[var(--text-main)] flex flex-col z-10 shadow-2xl backdrop-blur-3xl overflow-hidden"
+            className="relative w-full max-w-md md:max-w-lg h-full bg-[var(--bg-elevated)] border-r border-[var(--border-strong)] text-[var(--text-main)] flex flex-col z-10 shadow-2xl overflow-hidden"
           >
             {/* Menu Header */}
             <div className="p-6 border-b border-[var(--border-subtle)] flex items-center justify-between relative z-10">
@@ -154,7 +154,7 @@ export default function ConstellationMenu({
                       <div className="min-w-0 pr-3">
                         <div className="text-xs font-semibold truncate flex items-center gap-2">
                           {isActive && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0" />
                           )}
                           <span className="truncate">{thread.title || 'New Chat'}</span>
                         </div>

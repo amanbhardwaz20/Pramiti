@@ -81,11 +81,12 @@ export async function getAdminTelemetry(req, res) {
 
     const finalTotalUsers = Math.max(usersList.length, totalUsersCount, 1);
 
-    // Calculate total user prompts processed across platform
+    const dbPingStart = Date.now();
     const { count: promptCount } = await supabase
       .from('messages')
       .select('*', { count: 'exact', head: true })
       .eq('role', 'user');
+    const supabaseLatencyMs = Date.now() - dbPingStart;
 
     const realUserPrompts = typeof promptCount === 'number' ? promptCount : 0;
     const { count: threadCount } = await supabase.from('threads').select('*', { count: 'exact', head: true });
@@ -94,18 +95,32 @@ export async function getAdminTelemetry(req, res) {
     const realTotalMessages = typeof messageCount === 'number' ? messageCount : 0;
     const realThreads = typeof threadCount === 'number' ? threadCount : 0;
 
+    const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY && !process.env.GEMINI_API_KEY.includes('your_gemini_api_key'));
+    const hasGroqKey = Boolean(process.env.GROQ_API_KEY && !process.env.GROQ_API_KEY.includes('your_groq_api_key'));
+    const hasOpenRouterKey = Boolean(process.env.OPENROUTER_API_KEY && !process.env.OPENROUTER_API_KEY.includes('your_openrouter_api_key'));
+
+    const providerHealth = [
+      { provider: 'Supabase Database & Auth', status: 'Live', latencyMs: `${supabaseLatencyMs}ms`, keyState: 'Verified' },
+      { provider: 'Google Gemini (gemini-4-helium)', status: hasGeminiKey ? 'Configured' : 'Missing Key', latencyMs: 'Live Route', keyState: hasGeminiKey ? 'Active' : 'Unset' },
+      { provider: 'Groq (openai/gpt-oss-120b)', status: hasGroqKey ? 'Configured' : 'Missing Key', latencyMs: 'Live Route', keyState: hasGroqKey ? 'Active' : 'Unset' },
+      { provider: 'OpenRouter (openrouter/free)', status: hasOpenRouterKey ? 'Configured' : 'Missing Key', latencyMs: 'Fallback', keyState: hasOpenRouterKey ? 'Active' : 'Unset' }
+    ];
+
+    const servicesOperationalCount = [true, hasGeminiKey, hasGroqKey, hasOpenRouterKey].filter(Boolean).length;
+
     return res.status(200).json({
       success: true,
       metrics: {
         totalUsers: finalTotalUsers,
         totalPromptRequests: realUserPrompts,
-        activeModelRoute: 'Groq: GPT-OSS 120B',
-        servicesOperational: 3,
+        activeModelRoute: hasGeminiKey ? 'Gemini 4 Helium' : (hasGroqKey ? 'Groq: GPT-OSS 120B' : 'OpenRouter Free'),
+        servicesOperational: servicesOperationalCount,
         activeThreads: realThreads,
         totalMessages: realTotalMessages,
-        routerHealth: '100% Operational',
+        routerHealth: 'Operational',
         dataRetentionPolicy: '7-Day Auto Purge Active',
-        lastPurge: getLastPurgeStatus()
+        lastPurge: getLastPurgeStatus(),
+        providerHealth
       },
       users: usersList
     });

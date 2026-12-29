@@ -55,12 +55,7 @@ export default function AdminConsole({ user, onClose }) {
   const [loading, setLoading] = useState(false);
   const [purgeLoading, setPurgeLoading] = useState(false);
 
-  const healthStatus = [
-    { provider: 'Supabase Database & Auth', status: 'Operational', latencyMs: 45, apiKeyStatus: 'Active' },
-    { provider: 'Google Gemini 4 Helium', status: 'Operational', latencyMs: 165, apiKeyStatus: 'Active' },
-    { provider: 'Groq AI (GPT-OSS 120B)', status: 'Operational', latencyMs: 118, apiKeyStatus: 'Active' },
-    { provider: 'OpenRouter Free Failover', status: 'Operational', latencyMs: 220, apiKeyStatus: 'Active' }
-  ];
+  const [providerHealth, setProviderHealth] = useState([]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -95,6 +90,9 @@ export default function AdminConsole({ user, onClose }) {
         const data = await res.json();
         if (data.metrics) {
           setMetrics((prev) => ({ ...prev, ...data.metrics }));
+          if (Array.isArray(data.metrics.providerHealth)) {
+            setProviderHealth(data.metrics.providerHealth);
+          }
         } else {
           setMetrics((prev) => ({ ...prev, ...data }));
         }
@@ -267,7 +265,7 @@ export default function AdminConsole({ user, onClose }) {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="bg-[var(--bg-elevated)] border border-[var(--border-strong)] rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text-main)]"
+              className="bg-[var(--bg-elevated)] border border-[var(--border-strong)] rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text-main)]"
             >
               <div className="flex items-center gap-3 text-[var(--accent-primary)]">
                 <AlertTriangle className="w-5 h-5 flex-shrink-0" />
@@ -410,103 +408,102 @@ export default function AdminConsole({ user, onClose }) {
             transition={{ duration: 0.24, ease: MOTION_EASE.premium }}
             className="space-y-6"
           >
-            {/* Metric Cards Grid */}
+            {/* Flat Editorial Hairline Metric Strip (replaces 4-card KPI grid) */}
             <motion.div
               variants={staggerContainer(0.05, 0.02)}
               initial="hidden"
               animate="visible"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+              className="grid grid-cols-2 lg:grid-cols-4 border-y border-[var(--border-subtle)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-subtle)]"
             >
               {[
                 {
                   title: 'Total Users',
                   value: `${totalUsersDisplay.toLocaleString()}`,
-                  sub: '● Live directory active',
-                  icon: Users
+                  sub: 'Directory count'
                 },
                 {
                   title: 'Prompt Requests',
                   value: `${(metrics.totalPromptRequests || 0).toLocaleString()}`,
-                  sub: 'Processed user queries',
-                  icon: MessageSquare
+                  sub: 'User messages'
                 },
                 {
                   title: 'Primary Route',
                   value: metrics.activeModelRoute || 'Gemini 4 Helium',
-                  sub: 'Auto failover enabled',
-                  icon: Cpu
+                  sub: 'Auto failover'
                 },
                 {
-                  title: 'System Health',
-                  value: `${metrics.servicesOperational || 3} Services`,
-                  sub: 'Supabase, Gemini, Groq',
-                  icon: Database
+                  title: 'Configured Services',
+                  value: `${metrics.servicesOperational || 0} / 4`,
+                  sub: 'Backend verified'
                 }
-              ].map((card, idx) => {
-                const Icon = card.icon;
-                return (
-                  <motion.div
-                    key={idx}
-                    variants={staggerItem}
-                    whileHover={cardHover}
-                    className="bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] rounded-3xl p-5 shadow-sm flex flex-col justify-between transition-colors"
-                  >
-                    <div className="flex items-center justify-between text-[var(--text-muted)] text-xs mb-3">
-                      <span className="font-semibold uppercase tracking-wider font-mono-code text-[10px]">
-                        {card.title}
-                      </span>
-                      <div className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[var(--accent-border)] flex items-center justify-center">
-                        <Icon className="w-4 h-4" />
-                      </div>
-                    </div>
-                    <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight truncate">
-                      {card.value}
-                    </div>
-                    <div className="text-[11px] text-[var(--accent-primary)] mt-2 font-mono-code">
-                      {card.sub}
-                    </div>
-                  </motion.div>
-                );
-              })}
+              ].map((item, idx) => (
+                <motion.div
+                  key={idx}
+                  variants={staggerItem}
+                  className="py-5 px-4 sm:px-6 flex flex-col justify-between"
+                >
+                  <span className="font-mono-code uppercase tracking-wider text-[10px] text-[var(--text-muted)]">
+                    {item.title}
+                  </span>
+                  <div className="text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight tabular-nums mt-2 truncate">
+                    {item.value}
+                  </div>
+                  <span className="text-[11px] text-[var(--accent-primary)] mt-1 font-mono-code">
+                    {item.sub}
+                  </span>
+                </motion.div>
+              ))}
             </motion.div>
 
-            {/* Provider Health Status Table */}
-            <div className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl p-5 shadow-sm">
-              <h3 className="text-sm font-bold text-[var(--text-main)] mb-4 flex items-center gap-2">
-                <Activity className="w-4 h-4 text-[var(--accent-primary)]" />
-                <span>Provider Health & Latency</span>
-              </h3>
+            {/* Provider Health Status Table (live backend telemetry) */}
+            <div className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
+                <h3 className="text-xs font-mono-code uppercase tracking-wider font-semibold text-[var(--text-main)]">
+                  Provider Status
+                </h3>
+                <span className="text-[10px] font-mono-code text-[var(--text-muted)]">
+                  Live backend report
+                </span>
+              </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left text-[var(--text-sub)]">
-                  <thead className="bg-[var(--bg-chip)] text-[var(--text-main)] uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--border-subtle)]">
+                  <thead className="bg-white/[0.02] text-[var(--text-muted)] uppercase font-mono-code text-[10px] tracking-wider border-b border-[var(--border-subtle)]">
                     <tr>
-                      <th className="px-4 py-3 rounded-tl-xl">Provider / Service</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Latency</th>
-                      <th className="px-4 py-3 text-right rounded-tr-xl">Key State</th>
+                      <th className="px-5 py-3 font-medium">Service</th>
+                      <th className="px-5 py-3 font-medium">Status</th>
+                      <th className="px-5 py-3 font-medium">Ping / Mode</th>
+                      <th className="px-5 py-3 font-medium text-right">Key</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
-                    {healthStatus.map((item, i) => (
-                      <tr key={i} className="hover:bg-[var(--bg-chip-hover)] transition-colors">
-                        <td className="px-4 py-3.5 font-semibold text-[var(--text-main)] flex items-center gap-2.5">
-                          <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)] animate-pulse shrink-0" />
-                          <span>{item.provider}</span>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[var(--accent-border)] text-[10px] font-mono-code font-semibold">
-                            {item.status}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3.5 font-mono-code text-[var(--text-sub)]">
-                          {item.latencyMs}ms
-                        </td>
-                        <td className="px-4 py-3.5 text-right font-mono-code text-[var(--text-main)]">
-                          {item.apiKeyStatus}
+                    {providerHealth.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="px-5 py-6 text-center text-[var(--text-muted)] font-mono-code">
+                          {loading ? 'Checking backend providers...' : 'No telemetry data received yet.'}
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      providerHealth.map((item, i) => (
+                        <tr key={i} className="hover:bg-white/[0.02] transition-colors">
+                          <td className="px-5 py-3.5 font-medium text-[var(--text-main)] flex items-center gap-2.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0" />
+                            <span>{item.provider}</span>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span className="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[var(--accent-border)] text-[10px] font-mono-code font-semibold">
+                              {item.status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 font-mono-code tabular-nums text-[var(--text-sub)]">
+                            {item.latencyMs}
+                          </td>
+                          <td className="px-5 py-3.5 text-right font-mono-code text-[var(--text-main)]">
+                            {item.keyState || item.apiKeyStatus}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -522,9 +519,9 @@ export default function AdminConsole({ user, onClose }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.24, ease: MOTION_EASE.premium }}
-            className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl p-5 shadow-sm space-y-4"
+            className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl overflow-hidden space-y-0"
           >
-            <div className="flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
               <h3 className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
                 <Users className="w-4 h-4 text-[var(--accent-primary)]" />
                 <span>Registered Users ({userList.length})</span>
@@ -636,7 +633,7 @@ export default function AdminConsole({ user, onClose }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.24, ease: MOTION_EASE.premium }}
-            className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl p-6 shadow-sm space-y-6 max-w-2xl"
+            className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl p-6 space-y-6 max-w-2xl"
           >
             <div>
               <h3 className="text-base font-bold text-[var(--text-main)] flex items-center gap-2">

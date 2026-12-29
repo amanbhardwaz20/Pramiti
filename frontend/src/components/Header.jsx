@@ -96,41 +96,11 @@ export default function Header({
   };
 
   const personas = [
-    {
-      id: 'female_assistant',
-      label: 'Female Assistant (Pramiti)',
-      icon: Sparkles,
-      avatar: '🌸',
-      desc: 'Warm & witty Hinglish companion. By Aman Mishra.'
-    },
-    {
-      id: 'coding_specialist',
-      label: 'Coding Specialist',
-      icon: Code,
-      avatar: '💻',
-      desc: 'System architecture & clean code. Engineered with Aman.'
-    },
-    {
-      id: 'general_assistant',
-      label: 'General Assistant',
-      icon: Bot,
-      avatar: '🤖',
-      desc: 'Multilingual reasoning & structured facts.'
-    },
-    {
-      id: 'nobody',
-      label: 'Nobody',
-      icon: UserX,
-      avatar: '😏',
-      desc: 'Smart enough to help. Too bored to care.'
-    },
-    {
-      id: 'executive_brief',
-      label: 'Executive Brief',
-      icon: FileText,
-      avatar: '📊',
-      desc: 'Actionable executive insights & zero fluff.'
-    }
+    { id: 'female_assistant', label: 'Female Assistant (Pramiti)', icon: Sparkles },
+    { id: 'coding_specialist', label: 'Coding Specialist', icon: Code },
+    { id: 'general_assistant', label: 'General Assistant', icon: Bot },
+    { id: 'nobody', label: 'Nobody', icon: UserX },
+    { id: 'executive_brief', label: 'Executive Brief', icon: FileText }
   ];
 
   const models = [
@@ -212,9 +182,9 @@ export default function Header({
               whileTap={buttonTap}
               onClick={() => setPersonaOpen(!personaOpen)}
               aria-expanded={personaOpen}
-              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-chip)] hover:border-[var(--accent-border)] rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer text-[var(--text-main)] transition-colors shadow-sm"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-chip)] hover:border-[var(--accent-border)] rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer text-[var(--text-main)] transition-colors"
             >
-              <span className="text-xs">{currentPersona.avatar}</span>
+              {React.createElement(currentPersona.icon, { className: 'w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0', strokeWidth: 1.75 })}
               <span className="hidden md:inline">{currentPersona.label}</span>
               <ChevronDown className={`w-3 h-3 text-[var(--text-muted)] transition-transform duration-150 ${personaOpen ? 'rotate-180' : ''}`} />
             </motion.button>
@@ -226,24 +196,25 @@ export default function Header({
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-full sm:left-1/2 sm:-translate-x-1/2 mt-2 z-50 sm:w-72 bg-[var(--bg-elevated)] backdrop-blur-2xl rounded-2xl p-2 shadow-2xl flex flex-col gap-1 text-xs border border-[var(--border-strong)] text-[var(--text-main)]"
+                  className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-full sm:left-1/2 sm:-translate-x-1/2 mt-2 z-50 sm:w-64 bg-[var(--bg-elevated)] rounded-xl p-1.5 shadow-2xl flex flex-col gap-0.5 text-xs border border-[var(--border-strong)] text-[var(--text-main)]"
                 >
-                  <div className="px-3 py-1.5 text-[10px] uppercase font-mono-code text-[var(--text-muted)] tracking-wider font-semibold">
+                  <div className="px-2.5 py-1.5 text-[10px] uppercase font-mono-code text-[var(--text-muted)] tracking-wider font-semibold">
                     Select Persona
                   </div>
                   {personas.map(p => {
                     const isSelected = p.id === activePersona;
+                    const Icon = p.icon;
                     return (
                       <motion.button
                         key={p.id}
                         type="button"
                         whileTap={buttonTap}
                         onClick={() => handleSelectPersona(p.id)}
-                        className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition-colors cursor-pointer ${
-                          isSelected ? 'theme-pill-active border font-semibold' : 'hover:bg-[var(--bg-chip-hover)] text-[var(--text-sub)]'
+                        className={`w-full text-left px-2.5 py-2 rounded-lg flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          isSelected ? 'theme-pill-active border font-semibold' : 'hover:bg-[var(--bg-chip-hover)] text-[var(--text-sub)] border border-transparent'
                         }`}
                       >
-                        <span className="text-base shrink-0">{p.avatar}</span>
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-[var(--accent-primary)]' : 'text-[var(--text-muted)]'}`} strokeWidth={1.75} />
                         <span className="min-w-0 flex-1 text-xs font-semibold text-[var(--text-main)] truncate">{p.label}</span>
                         {isSelected && <Check className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />}
                       </motion.button>
@@ -261,9 +232,9 @@ export default function Header({
               whileTap={buttonTap}
               onClick={() => setModelOpen(!modelOpen)}
               aria-expanded={modelOpen}
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-chip)] hover:border-[var(--accent-border)] rounded-full text-xs font-semibold text-[var(--text-sub)] hover:text-[var(--text-main)] transition-colors cursor-pointer shadow-sm"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-chip)] hover:border-[var(--accent-border)] rounded-lg text-xs font-semibold text-[var(--text-sub)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0" />
               <span className="font-mono-code text-[11px] hidden sm:inline">{currentModel.badgeLabel}</span>
               <span className="font-mono-code text-[11px] sm:hidden">{currentModel.shortLabel || 'AI'}</span>
               <ChevronDown className={`w-3 h-3 text-[var(--text-muted)] transition-transform duration-150 ${modelOpen ? 'rotate-180' : ''}`} />
@@ -276,7 +247,7 @@ export default function Header({
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-full sm:right-0 mt-2 z-50 sm:w-72 bg-[var(--bg-elevated)] backdrop-blur-2xl rounded-2xl p-2 shadow-2xl flex flex-col gap-1 text-xs border border-[var(--border-strong)] text-[var(--text-main)]"
+                  className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-full sm:right-0 mt-2 z-50 sm:w-64 bg-[var(--bg-elevated)] rounded-xl p-1.5 shadow-2xl flex flex-col gap-0.5 text-xs border border-[var(--border-strong)] text-[var(--text-main)]"
                 >
                   <div className="px-3 py-1.5 text-[10px] uppercase font-mono-code text-[var(--text-muted)] tracking-wider font-semibold">
                     Select Model
@@ -331,7 +302,7 @@ export default function Header({
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-full sm:right-0 mt-2 z-50 sm:w-64 bg-[var(--bg-elevated)] backdrop-blur-2xl rounded-2xl p-2.5 shadow-2xl border border-[var(--border-strong)] text-[var(--text-main)]"
+                className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-full sm:right-0 mt-2 z-50 sm:w-64 bg-[var(--bg-elevated)] rounded-xl p-2 shadow-2xl border border-[var(--border-strong)] text-[var(--text-main)]"
               >
                 {/* User Bio Header */}
                 <div className="p-2.5 border-b border-[var(--border-subtle)] mb-1.5">

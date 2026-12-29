@@ -102,7 +102,7 @@ export default function PreferencesModal({ onClose, onSave }) {
         exit="exit"
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] bg-[var(--bg-elevated)] border border-[var(--border-strong)] rounded-3xl p-6 sm:p-8 shadow-[var(--shadow-elevated)] overflow-y-auto flex flex-col text-[var(--text-main)]"
+        className="w-full max-w-2xl max-h-[90vh] bg-[var(--bg-elevated)] border border-[var(--border-strong)] rounded-xl p-6 sm:p-7 shadow-[var(--shadow-elevated)] overflow-y-auto flex flex-col text-[var(--text-main)]"
       >
         {/* Header & Close Button */}
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4 mb-5">
@@ -214,8 +214,8 @@ export default function PreferencesModal({ onClose, onSave }) {
                   >
                     {cacheClearedSuccess ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-emerald-400">Cleared!</span>
+                        <Check className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                        <span className="text-[var(--accent-primary)]">Cleared!</span>
                       </>
                     ) : (
                       <>
@@ -250,9 +250,9 @@ export default function PreferencesModal({ onClose, onSave }) {
                         role="button"
                         tabIndex={0}
                         aria-selected={isSelected}
-                        className={`p-3.5 rounded-2xl border cursor-pointer transition-colors flex flex-col justify-between select-none ${
+                        className={`p-3 rounded-lg border cursor-pointer transition-colors flex flex-col justify-between select-none ${
                           isSelected
-                            ? 'theme-pill-active ring-1 ring-[var(--accent-primary)] shadow-lg'
+                            ? 'theme-pill-active border-[var(--accent-border)]'
                             : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                         }`}
                       >
@@ -262,7 +262,7 @@ export default function PreferencesModal({ onClose, onSave }) {
                             <span className="text-[10px] text-[var(--text-muted)]">{t.desc}</span>
                           </div>
                           {isSelected && (
-                            <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)] animate-pulse" />
+                            <Check className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />
                           )}
                         </div>
                         <div className="flex items-center gap-1.5 pt-1">

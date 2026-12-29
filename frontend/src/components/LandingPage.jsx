@@ -287,10 +287,10 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
           )}
 
           {/* Hero Stage with Scroll Parallax & Kinetic Typography */}
-          <section className="min-h-[82vh] pt-14 pb-10 px-6 sm:px-12 max-w-6xl mx-auto flex flex-col justify-center relative z-20">
+          <section className="min-h-[58vh] sm:min-h-[64vh] pt-10 pb-8 px-6 sm:px-12 max-w-6xl mx-auto flex flex-col justify-center relative z-20">
             <motion.div
               style={{ y: heroY, scale: heroScale, opacity: heroOpacity }}
-              className="space-y-8"
+              className="space-y-6"
             >
               <div className="space-y-2">
                 <div className="overflow-hidden">
@@ -310,7 +310,7 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
                     transition={{ duration: 0.65, delay: 0.08, ease: MOTION_EASE.premium }}
                     className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.02] font-sans text-white"
                   >
-                    Too bored to <span className="text-[#FACC15]">care.</span>
+                    Too bored to care.
                   </motion.p>
                 </div>
               </div>
@@ -340,7 +340,7 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
           </section>
 
           {/* Dual Scroll-Scrubbed Kinetic Typographic Strip (Non-repeating concepts) */}
-          <section aria-hidden="true" className="py-10 border-y border-white/[0.12] overflow-hidden relative z-20 select-none">
+          <section aria-hidden="true" className="py-6 border-y border-white/[0.12] overflow-hidden relative z-20 select-none">
             <motion.div
               style={{ x: bandPrimaryX }}
               className="whitespace-nowrap font-serif-luxury italic text-3xl sm:text-5xl text-white tracking-tight flex items-center gap-8"
@@ -373,16 +373,16 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
           </section>
 
           {/* 01: Open Editorial Capabilities Ledger (Scroll-linked + Zero Boxes) */}
-          <section ref={archSectionRef} id="capabilities" className="py-24 sm:py-32 px-6 sm:px-12 max-w-6xl mx-auto relative z-20">
+          <section ref={archSectionRef} id="capabilities" className="py-14 sm:py-16 px-6 sm:px-12 max-w-6xl mx-auto relative z-20">
             <motion.div
               style={{ y: archHeaderY }}
-              className="mb-12 space-y-4"
+              className="mb-8 space-y-3"
             >
               <span className="text-xs font-mono-code text-[#FACC15] uppercase tracking-[0.22em] block">
                 01 / Capabilities
               </span>
               <h2 className="text-3xl sm:text-5xl font-light font-serif-luxury italic text-white">
-                Engineered for speed and zero clutter.
+                How requests move through Pramiti.
               </h2>
               <motion.div
                 style={{ scaleX: archRuleScale }}
@@ -398,7 +398,7 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={VIEWPORT_ONCE}
                   transition={{ duration: 0.5, delay: idx * 0.08, ease: MOTION_EASE.premium }}
-                  className="group relative border-t border-white/[0.14] py-9 sm:py-11 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline"
+                  className="group relative border-t border-white/[0.14] py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
                 >
                   <span className="absolute top-0 left-0 h-[1.5px] w-full bg-[#FACC15] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out" />
 
@@ -428,7 +428,7 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
           </section>
 
           {/* 02: Open-Stage Interactive Persona Atelier (Scroll-linked Scale + Zero Boxes) */}
-          <section ref={personaSectionRef} id="personas" className="py-24 sm:py-32 px-6 sm:px-12 max-w-6xl mx-auto relative z-20 border-t border-white/[0.12]">
+          <section ref={personaSectionRef} id="personas" className="py-14 sm:py-16 px-6 sm:px-12 max-w-6xl mx-auto relative z-20 border-t border-white/[0.12]">
             <motion.div
               style={{
                 scale: personaStageScale,
@@ -436,7 +436,7 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
                 opacity: personaStageOpacity
               }}
             >
-              <div className="mb-12">
+              <div className="mb-7">
                 <span className="text-xs font-mono-code text-[#FACC15] uppercase tracking-[0.22em] block mb-2">
                   02 / Personas
                 </span>
@@ -446,7 +446,7 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
               </div>
 
               {/* Typographic Tab Strip with Animated Yellow Underline */}
-              <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-white/[0.14] pb-4 mb-12">
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-white/[0.14] pb-4 mb-8">
                 {personas.map((p, idx) => {
                   const isSelected = activePersonaTab === idx;
                   return (
@@ -524,7 +524,7 @@ export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated
           </section>
 
           {/* Clean Editorial Footer */}
-          <footer className="py-10 px-6 sm:px-12 border-t border-white/[0.12] bg-[#060607]/95 relative z-20">
+          <footer className="py-7 px-6 sm:px-12 border-t border-white/[0.12] bg-[#060607]/95 relative z-20">
             <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-6 h-6 rounded-lg overflow-hidden border border-white/20 bg-[#11141D] flex items-center justify-center">
