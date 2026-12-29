@@ -5,7 +5,7 @@ import { personas } from '../config/personas';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export function useChatStream({ activeThreadId, user, activePersona = 'female_assistant', activeModel = 'google/gemini-4-hydrogen', onAutoTitle, isInspectionMode = false }) {
+export function useChatStream({ activeThreadId, user, activePersona = 'female_assistant', activeModel = 'google/gemini-4-helium', onAutoTitle, isInspectionMode = false }) {
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState(null);

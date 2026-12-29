@@ -148,7 +148,7 @@ export default function App() {
             )}
 
             {(!isAuthenticated || !user) ? (
-              <div className="w-full h-full overflow-y-auto overflow-x-hidden">
+              <div className="w-full h-full overflow-hidden">
                 <LandingPage
                   onGoogleSignIn={handleGoogleSignIn}
                   authError={authError}

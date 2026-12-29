@@ -150,14 +150,14 @@ NEVER mention you are an AI. NEVER output formal dictionary Hindi. Embody the sa
 };
 
 export const CALL_VISION_MODELS = [
-  "google/gemini-4-hydrogen",
-  "openrouter/free",
+  "google/gemini-4-helium",
+  "qwen/qwen3.8-27b",
   "nvidia/nemotron-3.5-super-vl:free",
-  "google/gemma-4-26b-a4b-it:free"
+  "openrouter/free"
 ];
 
 export const CALL_TEXT_MODELS = [
-  "google/gemini-4-hydrogen",
+  "google/gemini-4-helium",
   "openai/gpt-oss-120b",
   "google/gemma-4-31b-it:free",
   "openrouter/free"
@@ -299,40 +299,62 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
     config.topP = options.top_p ?? options.topP;
   }
 
-  const responseStream = await ai.models.generateContentStream({
-    model: (options.targetModel && options.targetModel.includes('carbon')) ? 'gemini-4-carbon' : (options.targetModel && options.targetModel.includes('neon')) ? 'gemini-4-neon' : 'gemini-4-hydrogen',
-    contents: contents,
-    config: config
-  });
+  const resolveGeminiCandidates = (target) => {
+    const clean = typeof target === 'string' ? target.replace(/^google\//, '') : '';
+    const primary =
+      (clean === 'gemini-4-carbon' || clean === 'gemini-4-neon' || clean === 'gemini-4-hydrogen' || clean === 'gemini-4-helium' || clean === 'gemini-3.8-flash' || clean === 'gemini-3.6-flash' || clean === 'gemini-3.1-pro-preview')
+        ? clean
+        : 'gemini-4-helium';
+    return [...new Set([primary, 'gemini-4-helium', 'gemini-3.6-flash', 'gemini-4-hydrogen'])];
+  };
 
-  let yieldedAny = false;
-  for await (const chunk of responseStream) {
-    // Check if Gemini blocked the response due to safety
-    const finishReason = chunk.candidates?.[0]?.finishReason;
-    if (finishReason === 'SAFETY' || finishReason === 'RECITATION') {
-      if (!yieldedAny) {
-        throw new Error(`Gemini blocked response (finishReason: ${finishReason}). Routing to fallback.`);
-      }
-      break;
-    }
+  const candidates = resolveGeminiCandidates(options.targetModel);
+  let lastGeminiErr = null;
 
-    const text = chunk.text;
-    if (text && typeof text === 'string') {
-      // Filter out Gemini safety metadata strings that occasionally leak as text chunks
-      const lowerText = text.trim().toLowerCase();
-      if (
-        lowerText.startsWith('user safety') ||
-        lowerText.startsWith('safety:') ||
-        lowerText.startsWith('block_') ||
-        lowerText === 'safe' ||
-        lowerText === 'unsafe'
-      ) {
-        continue; // Skip safety metadata, not real reply content
+  for (const geminiModel of candidates) {
+    try {
+      const responseStream = await ai.models.generateContentStream({
+        model: geminiModel,
+        contents: contents,
+        config: config
+      });
+
+      let yieldedAny = false;
+      for await (const chunk of responseStream) {
+        // Check if Gemini blocked the response due to safety
+        const finishReason = chunk.candidates?.[0]?.finishReason;
+        if (finishReason === 'SAFETY' || finishReason === 'RECITATION') {
+          if (!yieldedAny) {
+            throw new Error(`Gemini blocked response (finishReason: ${finishReason}). Routing to fallback.`);
+          }
+          break;
+        }
+
+        const text = chunk.text;
+        if (text && typeof text === 'string') {
+          // Filter out Gemini safety metadata strings that occasionally leak as text chunks
+          const lowerText = text.trim().toLowerCase();
+          if (
+            lowerText.startsWith('user safety') ||
+            lowerText.startsWith('safety:') ||
+            lowerText.startsWith('block_') ||
+            lowerText === 'safe' ||
+            lowerText === 'unsafe'
+          ) {
+            continue; // Skip safety metadata, not real reply content
+          }
+          yieldedAny = true;
+          yield text;
+        }
       }
-      yieldedAny = true;
-      yield text;
+      return;
+    } catch (err) {
+      lastGeminiErr = err;
+      console.warn(`[Gemini] ${geminiModel} failed (${err.message}). Trying next Gemini fallback...`);
     }
   }
+
+  throw lastGeminiErr || new Error('All Gemini model candidates failed.');
 }
 
 /**
@@ -472,7 +494,7 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
  * Priority Stream Routing Engine
  * Automatically filters provider candidates based on whether images are attached
  */
-export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-4-hydrogen', options = {}) {
+export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-4-helium', options = {}) {
   const { history: compressedHistory, processedAttachments } = compressAttachmentsAndContext(messages, attachments);
   const slicedMessages = prepareMessages(prompt, compressedHistory, tokenWindowLimit);
   const systemInstruction = getSystemInstruction(persona);
@@ -485,7 +507,7 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
   let providers;
   if (hasAttachments) {
     providers = [
-      { name: 'Gemini 4 Hydrogen (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, streamOptions), timeoutMs: 6000 },
+      { name: 'Gemini 4 Helium (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, streamOptions), timeoutMs: 6000 },
       { name: 'Groq GPT-OSS 120B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, streamOptions), timeoutMs: 5000 },
       { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, streamOptions), timeoutMs: 8000 }
     ];
@@ -498,7 +520,7 @@ export async function* streamChatCompletion(prompt, messages = [], attachments =
   } else {
     providers = [
       { name: 'Groq GPT-OSS 120B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, streamOptions), timeoutMs: 5000 },
-      { name: 'Gemini 4 Hydrogen (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, streamOptions), timeoutMs: 6000 },
+      { name: 'Gemini 4 Helium (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, streamOptions), timeoutMs: 6000 },
       { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, streamOptions), timeoutMs: 8000 }
     ];
   }

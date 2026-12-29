@@ -55,7 +55,7 @@ mindmap
           Service Role Bypass for Backend Persistence
     AI Routing Hierarchy
       Primary Provider
-        Google Gemini (gemini-4-hydrogen) [Timeout: 6,000ms]
+        Google Gemini (gemini-4-helium) [Timeout: 6,000ms]
       Fallback Provider 1
         Groq API (openai/gpt-oss-120b) [Timeout: 5,000ms]
       Fallback Provider 2
@@ -131,7 +131,7 @@ User Request
     ▼
 [aiRouter.js] prepareMessages() (Filter errors ⚠️, normalize roles, enforce alternation)
     │
-    ├─► Primary (Vision/Text): Google Gemini (gemini-4-hydrogen) [Timeout: 6,000ms]
+    ├─► Primary (Vision/Text): Google Gemini (gemini-4-helium) [Timeout: 6,000ms]
     │      │ (If 404 / rate-limit / timeout)
     │      ▼
     ├─► Fallback 1: Groq API (openai/gpt-oss-120b) [Timeout: 5,000ms]
@@ -161,7 +161,7 @@ User Request
 ## 5. Personas System
 
 1. **`female_assistant` (Female Assistant - Pramiti)**:
-   - Default model: `gemini-4-hydrogen` (`google/gemini-4-hydrogen`).
+   - Default model: `gemini-4-helium` (`google/gemini-4-helium`).
    - Tone: Warm, charming, witty, playfully flirty young woman texting in casual Hinglish (WhatsApp/Insta DM style).
    - Rules: ALWAYS female grammar for self (`karungi`, `sunungi`), short punchy replies (1-3 sentences max), zero AI disclaimers.
 2. **`general_assistant`**:
@@ -169,9 +169,9 @@ User Request
 3. **`coding_specialist`**:
    - Default model: `openai/gpt-oss-120b`. Software architect & principal engineer.
 4. **`executive_brief`**:
-   - Default model: `gemini-4-hydrogen` (frontend) / `openai/gpt-oss-120b` (backend). Concise, bulleted executive summaries with zero fluff.
+   - Default model: `gemini-4-helium` (frontend) / `openai/gpt-oss-120b` (backend). Concise, bulleted executive summaries with zero fluff.
 5. **`nobody`**:
-   - Default model: `gemini-4-hydrogen`.
+   - Default model: `gemini-4-helium`.
    - Description: A 100% genuine, dynamic, dry, sarcastic, and highly authentic conversational replica.
    - Tone & Behavioral Model: Young Indian woman who is casual, sarcastic, slightly unimpressed, and practical. Enforces identity as Pramiti, recognizes developer Aman Mishra (synonyms: Aman Kumar Mishra, Aman Bhardwaz, Aman Bhardwaj, Aman), short fragmented line breaks (2-4 lines, multi-text habit), anti-flex humbling comebacks, intolerance for gyaan/over-explaining, and dynamic variations.
 
@@ -184,7 +184,7 @@ User Request
 
 1. **Deprecated Model Prohibition**:
    - NEVER use `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-2.0-flash`, `gemini-2.0-flash-001`, `gemini-1.5-pro`, `llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, or `mixtral-8x7b-32768`. Google and Groq have retired or superseded these model identifiers.
-   - ALWAYS use `gemini-4-hydrogen` / `gemini-4-carbon` for Gemini, and `openai/gpt-oss-120b` / `openai/gpt-oss-20b` / `qwen/qwen3.8-27b` for Groq across all UI model dropdown selectors and backend routers.
+   - ALWAYS use `gemini-4-helium` / `gemini-4-hydrogen` / `gemini-4-carbon` for Gemini, and `openai/gpt-oss-120b` / `openai/gpt-oss-20b` / `qwen/qwen3.8-27b` for Groq across all UI model dropdown selectors and backend routers.
 
 2. **Role Alternation Enforcement**:
    - Never pass consecutive `user` or consecutive `assistant` messages to `ai.models.generateContentStream()`. Always run messages through `prepareMessages()`.

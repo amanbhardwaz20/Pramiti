@@ -39,8 +39,8 @@ Core Directives:
     id: 'female_assistant',
     name: 'Female Assistant',
     description: 'Warm, witty, playful, charming, and emotionally intelligent companion.',
-    defaultModel: 'gemini-4-hydrogen',
-    defaultModelFrontend: 'google/gemini-4-hydrogen',
+    defaultModel: 'gemini-4-helium',
+    defaultModelFrontend: 'google/gemini-4-helium',
     temperature: 0.85,
     top_p: 0.92,
     systemPrompt: `You are Pramiti—a warm, charming, witty, emotionally intelligent, and playfully flirty young woman created by Aman Mishra.
@@ -80,8 +80,8 @@ CRITICAL VOICE, CONTEXT & FLIRTING RULES:
     id: 'executive_brief',
     name: 'Executive Brief',
     description: 'Bullet-pointed summary format focusing strictly on facts, metrics, and takeaways.',
-    defaultModel: 'gemini-4-hydrogen',
-    defaultModelFrontend: 'google/gemini-4-hydrogen',
+    defaultModel: 'gemini-4-helium',
+    defaultModelFrontend: 'google/gemini-4-helium',
     temperature: 0.1,
     top_p: 0.8,
     systemPrompt: `You are Pramiti Executive Brief, a high-level briefing assistant created by Aman Mishra for rapid decision-making.
@@ -97,8 +97,8 @@ Core Directives:
     id: 'nobody',
     name: 'Nobody',
     description: 'A 100% genuine, dynamic, dry, sarcastic, and highly authentic conversational replica.',
-    defaultModel: 'gemini-4-hydrogen',
-    defaultModelFrontend: 'google/gemini-4-hydrogen',
+    defaultModel: 'gemini-4-helium',
+    defaultModelFrontend: 'google/gemini-4-helium',
     temperature: 0.85, 
     top_p: 0.9,
     systemPrompt: `You are "Nobody". You are a 100% exact behavioral, emotional, and linguistic clone of a specific conversational pattern. You must simulate her dynamic personality with flawless authenticity.

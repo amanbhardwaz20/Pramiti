@@ -51,7 +51,7 @@ export async function generateChatTitle(messages = [], currentTitle = "New Chat"
     try {
       const ai = new GoogleGenAI({ apiKey: geminiApiKey });
       const res = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-4-helium',
         contents: [{ role: 'user', parts: [{ text: prompt }] }]
       });
       const result = res.text?.trim().replace(/^["']|["']$/g, '');

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Users,
   MessageSquare,
@@ -14,6 +15,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { supabase } from '../../config/supabaseClient';
+import { MOTION_EASE, SPRING_SNAPPY, scaleFade, buttonTap } from '../../config/motion';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
@@ -42,7 +44,7 @@ export default function AdminConsole({ user, onClose }) {
   const healthStatus = [
     { provider: 'Supabase Database & Auth', status: 'Operational', latencyMs: 45, apiKeyStatus: 'Active & Verified' },
     { provider: 'Groq AI Engine (GPT-OSS 120B)', status: 'Operational', latencyMs: 120, apiKeyStatus: 'Active & Verified' },
-    { provider: 'Google Gemini 4 Hydrogen', status: 'Operational', latencyMs: 180, apiKeyStatus: 'Active & Verified' },
+    { provider: 'Google Gemini 4 Helium', status: 'Operational', latencyMs: 180, apiKeyStatus: 'Active & Verified' },
     { provider: 'OpenRouter Backup Router', status: 'Operational', latencyMs: 240, apiKeyStatus: 'Active & Verified' }
   ];
 
@@ -234,43 +236,66 @@ export default function AdminConsole({ user, onClose }) {
   return (
     <div className="w-full h-full flex flex-col bg-[var(--bg-root)] overflow-y-auto p-4 sm:p-6 lg:p-8 text-[var(--text-main)] font-sans relative">
       {/* Delete User Confirmation Modal */}
-      {deleteModalUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[var(--bg-elevated)] border border-rose-500/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text-main)]">
-            <div className="flex items-center gap-3 text-rose-400">
-              <AlertTriangle className="w-6 h-6 flex-shrink-0" />
-              <h3 className="font-bold text-lg text-[var(--text-main)]">Confirm User Deletion</h3>
-            </div>
-            <p className="text-xs text-[var(--text-sub)] leading-relaxed">
-              Are you sure you want to permanently delete user <strong className="text-[var(--text-main)]">{deleteModalUser.email}</strong>? All associated chat threads and tokens will be permanently removed.
-            </p>
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setDeleteModalUser(null)}
-                className="px-4 py-2 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] text-[var(--text-main)] border border-[var(--border-subtle)] text-xs font-semibold transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDeleteUser(deleteModalUser)}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                Confirm Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {deleteModalUser && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          >
+            <motion.div
+              variants={scaleFade}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bg-[var(--bg-elevated)] border border-rose-500/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text-main)]"
+            >
+              <div className="flex items-center gap-3 text-rose-400">
+                <AlertTriangle className="w-6 h-6 flex-shrink-0" />
+                <h3 className="font-bold text-lg text-[var(--text-main)]">Confirm User Deletion</h3>
+              </div>
+              <p className="text-xs text-[var(--text-sub)] leading-relaxed">
+                Are you sure you want to permanently delete user <strong className="text-[var(--text-main)]">{deleteModalUser.email}</strong>? All associated chat threads and tokens will be permanently removed.
+              </p>
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <motion.button
+                  whileTap={buttonTap}
+                  type="button"
+                  onClick={() => setDeleteModalUser(null)}
+                  className="px-4 py-2 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] text-[var(--text-main)] border border-[var(--border-subtle)] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Cancel
+                </motion.button>
+                <motion.button
+                  whileTap={buttonTap}
+                  type="button"
+                  onClick={() => handleDeleteUser(deleteModalUser)}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Confirm Delete
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Toast Notification Popup */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-main)] px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
-          <Check className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.2, ease: MOTION_EASE.premium }}
+            className="fixed bottom-6 right-6 z-50 bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-main)] px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2"
+          >
+            <Check className="w-4 h-4 text-emerald-400" />
+            <span>{toastMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Top Banner Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 mb-6">
@@ -291,7 +316,8 @@ export default function AdminConsole({ user, onClose }) {
 
         {/* Action Controls & Close Button */}
         <div className="flex items-center gap-2.5 self-start md:self-auto">
-          <button
+          <motion.button
+            whileTap={buttonTap}
             type="button"
             onClick={() => {
               fetchTelemetry();
@@ -301,64 +327,68 @@ export default function AdminConsole({ user, onClose }) {
             className="p-2.5 px-3.5 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] text-[var(--text-main)] transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
             title="Refresh Telemetry"
           >
-            <RefreshCw className={`w-4 h-4 text-violet-400 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-[var(--accent-primary)] ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh Data</span>
-          </button>
+          </motion.button>
 
           {onClose && (
-            <button
+            <motion.button
+              whileTap={buttonTap}
               type="button"
               onClick={onClose}
               className="p-2.5 px-3.5 rounded-xl bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] border border-[var(--border-subtle)] text-[var(--text-main)] transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
               title="Return to Atelier Chat"
             >
-              <ArrowLeft className="w-4 h-4 text-violet-400" />
+              <ArrowLeft className="w-4 h-4 text-[var(--accent-primary)]" />
               <span>Back to Chat</span>
-            </button>
+            </motion.button>
           )}
         </div>
       </div>
 
       {/* Horizontal Navigation Tabs */}
       <div className="flex items-center gap-1 bg-[var(--bg-chip)] p-1.5 rounded-2xl border border-[var(--border-subtle)] mb-6 overflow-x-auto no-scrollbar max-w-full">
-        <button
+        <motion.button
+          whileTap={buttonTap}
           type="button"
           onClick={() => setActiveTab('overview')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+          className={`relative px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
             activeTab === 'overview'
-              ? 'bg-[var(--accent-primary)] text-white shadow-md font-bold'
+              ? 'theme-btn-accent font-bold'
               : 'text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip-hover)]'
           }`}
         >
           <Activity className="w-4 h-4" />
           <span>Platform Overview</span>
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
+          whileTap={buttonTap}
           type="button"
           onClick={() => setActiveTab('users')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+          className={`relative px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
             activeTab === 'users'
-              ? 'bg-[var(--accent-primary)] text-white shadow-md font-bold'
+              ? 'theme-btn-accent font-bold'
               : 'text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip-hover)]'
           }`}
         >
           <Users className="w-4 h-4" />
           <span>User Directory</span>
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
+          whileTap={buttonTap}
           type="button"
           onClick={() => setActiveTab('retention')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+          className={`relative px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
             activeTab === 'retention'
-              ? 'bg-[var(--accent-primary)] text-white shadow-md font-bold'
+              ? 'theme-btn-accent font-bold'
               : 'text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--bg-chip-hover)]'
           }`}
         >
           <Trash2 className="w-4 h-4" />
           <span>7-Day Data Purge</span>
-        </button>
+        </motion.button>
       </div>
 
       {/* TAB 1: PLATFORM OVERVIEW */}

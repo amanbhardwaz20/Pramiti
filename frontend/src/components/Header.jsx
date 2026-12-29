@@ -37,7 +37,7 @@ export default function Header({
   const showChatSelectors = currentView === 'chat' && !isModalOpen;
 
   const activePersona = propPersona || chatCtx.activePersona || 'female_assistant';
-  const activeModel = propModel || chatCtx.activeModel || 'google/gemini-4-hydrogen';
+  const activeModel = propModel || chatCtx.activeModel || 'google/gemini-4-helium';
 
   const userEmail = user?.email || 'User';
   const userName = user?.user_metadata?.full_name || userEmail.split('@')[0] || 'Explorer';
@@ -134,14 +134,15 @@ export default function Header({
   ];
 
   const models = [
-    { id: 'google/gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', badgeLabel: 'Gemini 4 Hydrogen', shortLabel: 'Gemini', tag: 'Primary Vision/Text' },
+    { id: 'google/gemini-4-helium', label: 'Gemini 4 Helium', badgeLabel: 'Gemini 4 Helium', shortLabel: 'Gemini', tag: 'Primary Vision/Text' },
     { id: 'openai/gpt-oss-120b', label: 'Groq: GPT-OSS 120B', badgeLabel: 'GPT-OSS 120B', shortLabel: 'GPT-OSS', tag: 'Fast Sub-second' },
     { id: 'google/gemini-4-carbon', label: 'Gemini 4 Carbon', badgeLabel: 'Gemini 4 Carbon', shortLabel: 'Carbon', tag: 'Deep Reasoning' },
+    { id: 'qwen/qwen3.8-27b', label: 'Groq: Qwen 3.8 27B', badgeLabel: 'Qwen 3.8 27B', shortLabel: 'Qwen', tag: 'Multimodal Vision' },
     { id: 'openrouter/free', label: 'OpenRouter Free', badgeLabel: 'OpenRouter', shortLabel: 'Auto', tag: 'Failover' }
   ];
 
   const currentPersona = personas.find(p => p.id === activePersona || (p.id.startsWith('female') && (activePersona || '').startsWith('female'))) || personas[0];
-  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-4-hydrogen') && (activeModel || '').includes('gemini-4-hydrogen')) || (m.id.includes('gpt-oss') && (activeModel || '').includes('gpt-oss'))) || models[0];
+  const currentModel = models.find(m => m.id === activeModel || (m.id.includes('gemini-4-helium') && (activeModel || '').includes('gemini-4-h')) || (m.id.includes('gpt-oss') && (activeModel || '').includes('gpt-oss'))) || models[0];
 
   return (
     <header className="h-14 sm:h-16 safe-top bg-[var(--bg-root)]/90 backdrop-blur-2xl border-b border-[var(--border-subtle)] text-[var(--text-main)] w-full flex items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-6 shrink-0 z-30 select-none relative transition-colors duration-200" role="banner">

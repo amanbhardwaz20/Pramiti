@@ -5,7 +5,7 @@ import {
   Copy, Check, Terminal, Play, RotateCcw
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { MOTION_EASE, buttonTap } from '../config/motion';
+import { MOTION_EASE, SPRING_GENTLE, buttonTap } from '../config/motion';
 import PramitiLogo from './PramitiLogo';
 
 // Code Block with macOS Window Bar & 1-Click Copy / Sandbox Runner
@@ -108,9 +108,9 @@ export default function EditorialFeed({
           return (
             <motion.div
               key={msg.id || `msg-${index}`}
-              initial={{ opacity: 0, y: 10, scale: 0.985 }}
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.28, ease: MOTION_EASE.premium }}
+              transition={SPRING_GENTLE}
               className="flex justify-end w-full"
             >
               {/* Gemini User Bubble Box */}
@@ -167,13 +167,17 @@ export default function EditorialFeed({
         return (
           <motion.div
             key={msg.id || `msg-${index}`}
-            initial={{ opacity: 0, y: 10, scale: 0.985 }}
+            initial={{ opacity: 0, y: 12, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.3, ease: MOTION_EASE.premium }}
+            transition={SPRING_GENTLE}
             className="flex items-start gap-3 w-full"
           >
-            {/* Pramiti Logo Avatar */}
-            <div className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[#11141D] shadow-sm flex items-center justify-center shrink-0 mt-1">
+            {/* Pramiti Logo Avatar with active streaming aura */}
+            <div className={`w-8 h-8 rounded-xl overflow-hidden border bg-[#11141D] shadow-sm flex items-center justify-center shrink-0 mt-1 transition-all ${
+              isStreaming && isLast
+                ? 'border-[var(--accent-primary)] shadow-[0_0_14px_var(--accent-primary-glow)]'
+                : 'border-[var(--border-subtle)]'
+            }`}>
               <PramitiLogo className="w-full h-full" ariaLabel="Pramiti Avatar" />
             </div>
 

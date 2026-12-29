@@ -50,7 +50,7 @@
         ▼                                ▼                                ▼
 ┌──────────────┐                 ┌──────────────┐                 ┌──────────────┐
 │ Gemini 4     │                 │ Groq GPT-OSS │                 │ OpenRouter   │
-│ Hydrogen     │                 │ 120B         │                 │ Resilient    │
+│ Helium       │                 │ 120B         │                 │ Resilient    │
 │ (Primary)    │                 │ (Text Only)  │                 │ Fallback     │
 └──────────────┘                 └──────────────┘                 └──────────────┘
 ```
@@ -60,8 +60,8 @@
 ## ✨ Key Features
 
 - **⚡ Multi-Model Failover Routing**:
-  - **Vision Queries**: Routes exclusively through multimodal models (`Google Gemini 4 Hydrogen` ➔ `OpenRouter Vision Fallback`).
-  - **Text Queries**: Routes through ultra-fast text engines (`Groq GPT-OSS 120B` ➔ `Gemini 4 Hydrogen` ➔ `OpenRouter`).
+  - **Vision Queries**: Routes exclusively through multimodal models (`Google Gemini 4 Helium` ➔ `Groq Qwen 3.8 27B` ➔ `OpenRouter Vision Fallback`).
+  - **Text Queries**: Routes through ultra-fast text engines (`Groq GPT-OSS 120B` ➔ `Gemini 4 Helium` ➔ `OpenRouter`).
 - **🖼️ Client-Side Image Downscaling**:
   - Automatically downscales uploaded screenshots to max 800px width/height and compresses to JPEG at 0.7 quality (`<150KB`), reducing payload sizes by over 95%.
 - **📷 ChatGPT-Style Attachment Previews**:
@@ -201,7 +201,7 @@ npm run dev
     "messages": [],
     "attachments": [],
     "persona": "general_assistant",
-    "model": "google/gemini-4-hydrogen"
+    "model": "google/gemini-4-helium"
   }
   ```
 - **Response**: `text/event-stream` yielding real-time text tokens.

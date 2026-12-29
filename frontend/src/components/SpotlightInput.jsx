@@ -222,34 +222,46 @@ export default function SpotlightInput({
             className="flex-1 min-w-0 bg-transparent text-base text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none resize-none no-scrollbar font-sans leading-relaxed tracking-normal max-h-[180px] py-1.5 sm:py-2 px-1"
           />
 
-          {/* Right: Circular Send / Stop Action Button */}
+          {/* Right: Circular Send / Stop Action Button with Smooth Morph */}
           <div className="shrink-0 mb-0.5">
-            {isStreaming ? (
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={buttonTap}
-                onClick={onStop}
-                className="p-2 sm:p-2.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 transition-colors cursor-pointer shadow-md flex items-center justify-center"
-                title="Stop Generating"
-              >
-                <Square className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-rose-400" />
-              </motion.button>
-            ) : (
-              <motion.button
-                whileHover={(prompt.trim() || attachments.length > 0) ? { scale: 1.06 } : undefined}
-                whileTap={(prompt.trim() || attachments.length > 0) ? buttonTap : undefined}
-                onClick={handleSubmit}
-                disabled={!prompt.trim() && attachments.length === 0}
-                className={`p-2 sm:p-2.5 rounded-full flex items-center justify-center transition-all cursor-pointer group ${
-                  prompt.trim() || attachments.length > 0
-                    ? 'theme-btn-accent'
-                    : 'bg-[var(--bg-chip)] text-[var(--text-muted)] opacity-50 cursor-not-allowed'
-                }`}
-                title="Send"
-              >
-                <ArrowUp className="w-4 h-4 sm:w-4 sm:h-4 transition-transform duration-150 group-hover:-translate-y-0.5" />
-              </motion.button>
-            )}
+            <AnimatePresence mode="wait">
+              {isStreaming ? (
+                <motion.button
+                  key="stop-btn"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.14, ease: MOTION_EASE.premium }}
+                  whileHover={{ scale: 1.06 }}
+                  whileTap={buttonTap}
+                  onClick={onStop}
+                  className="p-2 sm:p-2.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 transition-colors cursor-pointer shadow-md flex items-center justify-center"
+                  title="Stop Generating"
+                >
+                  <Square className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-rose-400" />
+                </motion.button>
+              ) : (
+                <motion.button
+                  key="send-btn"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.14, ease: MOTION_EASE.premium }}
+                  whileHover={(prompt.trim() || attachments.length > 0) ? { scale: 1.06 } : undefined}
+                  whileTap={(prompt.trim() || attachments.length > 0) ? buttonTap : undefined}
+                  onClick={handleSubmit}
+                  disabled={!prompt.trim() && attachments.length === 0}
+                  className={`p-2 sm:p-2.5 rounded-full flex items-center justify-center transition-all cursor-pointer group ${
+                    prompt.trim() || attachments.length > 0
+                      ? 'theme-btn-accent'
+                      : 'bg-[var(--bg-chip)] text-[var(--text-muted)] opacity-50 cursor-not-allowed'
+                  }`}
+                  title="Send"
+                >
+                  <ArrowUp className="w-4 h-4 sm:w-4 sm:h-4 transition-transform duration-150 group-hover:-translate-y-0.5" />
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </motion.div>

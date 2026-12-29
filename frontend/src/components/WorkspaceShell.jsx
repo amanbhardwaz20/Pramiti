@@ -11,7 +11,8 @@ import PramitiLogo from './PramitiLogo';
 import { useChatStream } from '../hooks/useChatStream';
 import { supabase } from '../config/supabaseClient';
 import { useChatContext } from '../context/ChatContext';
-import { MOTION_EASE, MOTION_DURATION, scaleFade, buttonTap } from '../config/motion';
+import { ArrowDown } from 'lucide-react';
+import { MOTION_EASE, MOTION_DURATION, scaleFade, staggerContainer, fadeSlideUp, buttonTap } from '../config/motion';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
@@ -19,7 +20,7 @@ export default function WorkspaceShell({ user, onLogout }) {
   const chatCtx = useChatContext();
   const activePersona = chatCtx.activePersona || 'general_assistant';
   const setActivePersona = chatCtx.setActivePersona || (() => {});
-  const activeModel = chatCtx.activeModel || 'google/gemini-4-hydrogen';
+  const activeModel = chatCtx.activeModel || 'google/gemini-4-helium';
   const setActiveModel = chatCtx.setActiveModel || (() => {});
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -335,6 +336,19 @@ export default function WorkspaceShell({ user, onLogout }) {
   };
 
   const messagesEndRef = useRef(null);
+  const feedScrollRef = useRef(null);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
+
+  const handleFeedScroll = () => {
+    const el = feedScrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollBottom(distanceFromBottom > 140);
+  };
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  };
 
   // Auto-scroll to the bottom of the feed on new messages or during streaming
   useEffect(() => {
@@ -349,7 +363,12 @@ export default function WorkspaceShell({ user, onLogout }) {
   const hasMessages = Array.isArray(messages) && messages.length > 0;
 
   return (
-    <div className="fixed inset-0 h-[100dvh] w-full bg-[var(--bg-root)] text-[var(--text-primary)] selection:bg-[var(--accent-soft)] overflow-hidden font-sans transition-colors duration-300 flex flex-col">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35, ease: MOTION_EASE.premium }}
+      className="fixed inset-0 h-[100dvh] w-full bg-[var(--bg-root)] text-[var(--text-primary)] selection:bg-[var(--accent-soft)] overflow-hidden font-sans transition-colors duration-300 flex flex-col"
+    >
       {/* Ambient Living Canvas in Background */}
       <LivingCanvas isGenerating={isStreaming} className="opacity-75" />
 
@@ -394,81 +413,135 @@ export default function WorkspaceShell({ user, onLogout }) {
           currentView={currentView}
         />
 
-        {currentView === 'admin' ? (
-          <AdminConsole
-            user={user}
-            onClose={() => navigateToView('chat')}
-          />
-        ) : (
-          <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-2 sm:px-6 lg:px-8 relative overflow-hidden">
-            {/* Error Notification Bar */}
-            {error && (
-              <div className="my-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center justify-between">
-                <span>⚠️ {error}</span>
-              </div>
-            )}
-
-            {/* Scrollable Conversation Matrix or Centered Welcome Hero */}
-            <div className="flex-1 min-h-0 w-full overflow-y-auto pt-2 sm:pt-6 px-1 no-scrollbar scroll-smooth flex flex-col">
-              {!hasMessages ? (
-                /* Centered Persona Welcome Hero with Smooth Persona Morph */
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activePersona}
-                    initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.985 }}
-                    transition={{ duration: MOTION_DURATION.standard, ease: MOTION_EASE.premium }}
-                    className="my-auto flex flex-col items-center justify-center text-center px-3 sm:px-4 py-4 sm:py-8 select-none"
-                  >
-                    {/* Original Pramiti Logo + Active Persona Badge */}
-                    <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
-                      <motion.div
-                        whileHover={{ scale: 1.06 }}
-                        transition={{ duration: 0.16, ease: MOTION_EASE.premium }}
-                        className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-strong)] bg-[#11141D] shadow-md flex items-center justify-center"
-                      >
-                        <PramitiLogo className="w-full h-full" />
-                      </motion.div>
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-chip)] border border-[var(--accent-border)] text-[11px] font-mono-code text-[var(--text-main)] backdrop-blur-md shadow-sm">
-                        <span>{PERSONA_DETAILS[activePersona]?.avatar || '🌸'}</span>
-                        <span className="font-semibold">{PERSONA_DETAILS[activePersona]?.label || 'Female Assistant (Pramiti)'}</span>
-                      </div>
-                    </div>
-
-                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-2 sm:mb-3">
-                      {PERSONA_DETAILS[activePersona]?.heading || "Suno, aaj kya baat karni hai?"}
-                    </h1>
-                    <p className="text-xs sm:text-sm text-[var(--text-sub)] font-sans max-w-md mx-auto leading-relaxed">
-                      {PERSONA_DETAILS[activePersona]?.description || "Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra."}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              ) : (
-                <>
-                  <EditorialFeed
-                    messages={messages}
-                    isStreaming={isStreaming}
-                    user={user}
-                    onRegenerate={regenerateResponse}
-                    onPreviewCode={(code) => setPreviewCodeModal(code)}
-                  />
-                  <div ref={messagesEndRef} className="h-4 shrink-0" />
-                </>
-              )}
-            </div>
-
-            {/* Bottom Pinned Prompt Input Dock (Always at bottom on Mobile & Desktop like Gemini) */}
-            <div className="w-full shrink-0 safe-bottom pt-1">
-              <SpotlightInput
-                onSend={sendMessage}
-                isStreaming={isStreaming}
-                onStop={stopStreaming}
-                hasMessages={hasMessages}
+        <AnimatePresence mode="wait">
+          {currentView === 'admin' ? (
+            <motion.div
+              key="admin-view"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: MOTION_EASE.premium }}
+              className="flex-1 min-h-0 overflow-y-auto"
+            >
+              <AdminConsole
+                user={user}
+                onClose={() => navigateToView('chat')}
               />
-            </div>
-          </div>
-        )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="chat-view"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: MOTION_EASE.premium }}
+              className="flex-1 min-h-0 w-full max-w-4xl mx-auto flex flex-col h-full px-2 sm:px-6 lg:px-8 relative overflow-hidden"
+            >
+              {/* Error Notification Bar */}
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    className="my-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center justify-between"
+                  >
+                    <span>⚠️ {error}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Scrollable Conversation Matrix or Centered Welcome Hero */}
+              <div
+                ref={feedScrollRef}
+                onScroll={handleFeedScroll}
+                className="flex-1 min-h-0 w-full overflow-y-auto pt-2 sm:pt-6 px-1 no-scrollbar scroll-smooth flex flex-col"
+              >
+                {!hasMessages ? (
+                  /* Centered Persona Welcome Hero with Staggered Persona Morph */
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activePersona}
+                      variants={staggerContainer(0.07, 0.02)}
+                      initial="hidden"
+                      animate="visible"
+                      exit={{ opacity: 0, y: -8, transition: { duration: 0.16 } }}
+                      className="my-auto flex flex-col items-center justify-center text-center px-3 sm:px-4 py-4 sm:py-8 select-none"
+                    >
+                      {/* Original Pramiti Logo + Active Persona Badge */}
+                      <motion.div variants={fadeSlideUp} className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
+                        <motion.div
+                          whileHover={{ scale: 1.06, rotate: 2 }}
+                          transition={{ duration: 0.18, ease: MOTION_EASE.premium }}
+                          className="w-8 h-8 rounded-xl overflow-hidden border border-[var(--border-strong)] bg-[#11141D] shadow-md flex items-center justify-center"
+                        >
+                          <PramitiLogo className="w-full h-full" />
+                        </motion.div>
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-chip)] border border-[var(--accent-border)] text-[11px] font-mono-code text-[var(--text-main)] backdrop-blur-md shadow-sm">
+                          <span>{PERSONA_DETAILS[activePersona]?.avatar || '🌸'}</span>
+                          <span className="font-semibold">{PERSONA_DETAILS[activePersona]?.label || 'Female Assistant (Pramiti)'}</span>
+                        </div>
+                      </motion.div>
+
+                      <motion.h1
+                        variants={fadeSlideUp}
+                        className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-[var(--text-main)] font-serif-luxury italic leading-tight mb-2 sm:mb-3"
+                      >
+                        {PERSONA_DETAILS[activePersona]?.heading || "Suno, aaj kya baat karni hai?"}
+                      </motion.h1>
+                      <motion.p
+                        variants={fadeSlideUp}
+                        className="text-xs sm:text-sm text-[var(--text-sub)] font-sans max-w-md mx-auto leading-relaxed"
+                      >
+                        {PERSONA_DETAILS[activePersona]?.description || "Warm, playful, and emotionally intelligent Hinglish companion. Coded by Aman Mishra."}
+                      </motion.p>
+                    </motion.div>
+                  </AnimatePresence>
+                ) : (
+                  <>
+                    <EditorialFeed
+                      messages={messages}
+                      isStreaming={isStreaming}
+                      user={user}
+                      onRegenerate={regenerateResponse}
+                      onPreviewCode={(code) => setPreviewCodeModal(code)}
+                    />
+                    <div ref={messagesEndRef} className="h-4 shrink-0" />
+                  </>
+                )}
+              </div>
+
+              {/* Floating Scroll-to-Bottom Pill when scrolled up */}
+              <AnimatePresence>
+                {hasMessages && showScrollBottom && (
+                  <motion.button
+                    initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.9 }}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={buttonTap}
+                    onClick={scrollToBottom}
+                    className="absolute bottom-24 right-4 sm:right-8 z-20 p-2.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--accent-border)] text-[var(--accent-primary)] shadow-xl backdrop-blur-xl cursor-pointer"
+                    title="Scroll to latest message"
+                    aria-label="Scroll to latest message"
+                  >
+                    <ArrowDown className="w-4 h-4" />
+                  </motion.button>
+                )}
+              </AnimatePresence>
+
+              {/* Bottom Pinned Prompt Input Dock */}
+              <div className="w-full shrink-0 safe-bottom pt-1">
+                <SpotlightInput
+                  onSend={sendMessage}
+                  isStreaming={isStreaming}
+                  onStop={stopStreaming}
+                  hasMessages={hasMessages}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Preferences Modal */}
@@ -520,6 +593,6 @@ export default function WorkspaceShell({ user, onLogout }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

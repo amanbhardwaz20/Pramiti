@@ -13,7 +13,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey || 'placeholder');
 let routerLogHistory = [
   { timestamp: new Date(Date.now() - 3600000).toISOString(), provider: 'Groq (openai/gpt-oss-120b)', status: 'Success', latencyMs: 142 },
   { timestamp: new Date(Date.now() - 1800000).toISOString(), provider: 'Groq (openai/gpt-oss-120b)', status: 'Success', latencyMs: 118 },
-  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-4-hydrogen)', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
+  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-4-helium)', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
 ];
 
 export async function getAdminTelemetry(req, res) {

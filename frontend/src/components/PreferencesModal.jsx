@@ -11,7 +11,7 @@ export default function PreferencesModal({ onClose, onSave }) {
 
   const [defaultModel, setDefaultModel] = useState(() => {
     const saved = localStorage.getItem('pramiti_default_model');
-    if (!saved || saved.includes('gemini-3.6') || saved.includes('gemini-3.8') || saved.includes('gemini-2.0')) return 'google/gemini-4-hydrogen';
+    if (!saved || saved.includes('gemini-3.6') || saved.includes('gemini-3.8') || saved.includes('gemini-2.0')) return 'google/gemini-4-helium';
     if (saved.includes('gemini-3.1-pro')) return 'google/gemini-4-carbon';
     if (saved.includes('llama-3.3') || saved.includes('llama-3.1') || saved.includes('mixtral')) return 'openai/gpt-oss-120b';
     if (saved === 'openrouter/auto') return 'openrouter/free';
@@ -167,9 +167,10 @@ export default function PreferencesModal({ onClose, onSave }) {
                   onChange={(e) => setDefaultModel(e.target.value)}
                   className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-main)] text-xs font-mono-code focus:border-[var(--accent-border)] outline-none transition-colors"
                 >
-                  <option value="google/gemini-4-hydrogen">Google Gemini 4 Hydrogen (Primary Vision/Text)</option>
+                  <option value="google/gemini-4-helium">Google Gemini 4 Helium (Primary Vision/Text)</option>
                   <option value="openai/gpt-oss-120b">Groq: GPT-OSS 120B (Fast Sub-second)</option>
                   <option value="google/gemini-4-carbon">Google Gemini 4 Carbon (Deep Reasoning)</option>
+                  <option value="qwen/qwen3.8-27b">Groq: Qwen 3.8 27B (Multimodal Vision)</option>
                   <option value="openrouter/free">OpenRouter Free (Fallback Router)</option>
                 </select>
               </div>
