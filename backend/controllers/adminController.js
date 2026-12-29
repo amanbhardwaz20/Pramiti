@@ -11,9 +11,9 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey || 'placeholder');
 
 // Memory store for router logs
 let routerLogHistory = [
-  { timestamp: new Date(Date.now() - 3600000).toISOString(), provider: 'Groq (llama-3.3-70b-versatile)', status: 'Success', latencyMs: 142 },
-  { timestamp: new Date(Date.now() - 1800000).toISOString(), provider: 'Groq (llama-3.3-70b-versatile)', status: 'Success', latencyMs: 118 },
-  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-3.8-flash)', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
+  { timestamp: new Date(Date.now() - 3600000).toISOString(), provider: 'Groq (openai/gpt-oss-120b)', status: 'Success', latencyMs: 142 },
+  { timestamp: new Date(Date.now() - 1800000).toISOString(), provider: 'Groq (openai/gpt-oss-120b)', status: 'Success', latencyMs: 118 },
+  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-4-hydrogen)', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
 ];
 
 export async function getAdminTelemetry(req, res) {
@@ -99,7 +99,7 @@ export async function getAdminTelemetry(req, res) {
       metrics: {
         totalUsers: finalTotalUsers,
         totalPromptRequests: realUserPrompts,
-        activeModelRoute: 'Groq: Llama 3.3 70B',
+        activeModelRoute: 'Groq: GPT-OSS 120B',
         servicesOperational: 3,
         activeThreads: realThreads,
         totalMessages: realTotalMessages,
@@ -116,7 +116,7 @@ export async function getAdminTelemetry(req, res) {
       metrics: {
         totalUsers: 0,
         totalPromptRequests: 0,
-        activeModelRoute: 'Groq: Llama 3.3 70B',
+        activeModelRoute: 'Groq: GPT-OSS 120B',
         servicesOperational: 3,
         activeThreads: 0,
         totalMessages: 0,
@@ -393,7 +393,7 @@ export async function getAdminThreadMessages(req, res) {
 
   try {
     // First verify thread exists
-    const { data: thread } = await supabase
+    const { data: thread, error: threadErr } = await supabase
       .from('threads')
       .select('id, user_id, title')
       .eq('id', threadId)

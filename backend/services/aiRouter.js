@@ -150,16 +150,15 @@ NEVER mention you are an AI. NEVER output formal dictionary Hindi. Embody the sa
 };
 
 export const CALL_VISION_MODELS = [
-  "google/gemini-3.8-flash",
+  "google/gemini-4-hydrogen",
   "openrouter/free",
-  "google/gemma-4-26b-a4b-it:free",
-  "nvidia/nemotron-3.5-super-vl:free"
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-26b-a4b-it:free"
 ];
 
 export const CALL_TEXT_MODELS = [
-  "google/gemini-3.8-flash",
-  "google/gemma-4-26b-a4b-it:free",
-  "meta-llama/llama-3.3-70b-instruct",
+  "google/gemini-4-hydrogen",
+  "openai/gpt-oss-120b",
   "google/gemma-4-31b-it:free",
   "openrouter/free"
 ];
@@ -231,7 +230,7 @@ function prepareMessages(prompt, messages = [], tokenWindowLimit = 6) {
 }
 
 /**
- * Stream provider 1: Google Gemini 3.8 Flash (Fast Primary Multimodal Vision Engine)
+ * Stream provider 1: Google Gemini 4 Hydrogen / Carbon (Primary Multimodal Vision Engine)
  */
 async function* streamGemini(slicedMessages, systemInstruction, attachments = [], options = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -259,7 +258,7 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
     contents.push({ role: 'user', parts: [{ text: 'Hello' }] });
   }
 
-  // Multimodal Vision inlineData Construction for Gemini 3.8 Flash
+  // Multimodal Vision inlineData Construction for Gemini 4
   if (attachments && attachments.length > 0) {
     const lastUserContent = contents[contents.length - 1];
     if (lastUserContent && lastUserContent.role === 'user') {
@@ -300,16 +299,8 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
     config.topP = options.top_p ?? options.topP;
   }
 
-  const resolveGeminiModel = (slug) => {
-    if (!slug || typeof slug !== 'string') return 'gemini-3.8-flash';
-    const clean = slug.replace(/^google\//, '').trim();
-    if (clean === 'gemini-4-hydrogen' || clean === 'gemini-4-neon' || clean === 'gemini-4-carbon' || clean === 'gemini-3.8-flash') {
-      return clean;
-    }
-    return 'gemini-3.8-flash';
-  };
   const responseStream = await ai.models.generateContentStream({
-    model: resolveGeminiModel(options.model),
+    model: (options.targetModel && options.targetModel.includes('carbon')) ? 'gemini-4-carbon' : (options.targetModel && options.targetModel.includes('neon')) ? 'gemini-4-neon' : 'gemini-4-hydrogen',
     contents: contents,
     config: config
   });
@@ -345,7 +336,7 @@ async function* streamGemini(slicedMessages, systemInstruction, attachments = []
 }
 
 /**
- * Stream provider 2: Groq API (llama-3.3-70b-versatile - Text Only)
+ * Stream provider 2: Groq API (openai/gpt-oss-120b - Text Only)
  */
 async function* streamGroq(slicedMessages, systemInstruction, options = {}) {
   const apiKey = process.env.GROQ_API_KEY;
@@ -368,7 +359,7 @@ async function* streamGroq(slicedMessages, systemInstruction, options = {}) {
   ];
 
   const groqParams = {
-    model: 'llama-3.3-70b-versatile',
+    model: (options.targetModel === 'openai/gpt-oss-20b' || options.targetModel === 'qwen/qwen3.8-27b') ? options.targetModel : 'openai/gpt-oss-120b',
     messages: payload,
     stream: true,
   };
@@ -435,9 +426,10 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
 
   const normalizeOpenRouterSlug = (slug) => {
     if (!slug || typeof slug !== 'string') return 'openrouter/free';
-    if (slug.includes('2.0-flash') || slug.includes('gemini-2.0') || slug.includes('gemini-3.6-flash')) return 'google/gemini-3.8-flash';
-    if (slug === 'llama-3.3-70b-versatile' || slug === 'groq/llama-3.3-70b') return 'meta-llama/llama-3.3-70b-instruct';
-    if (slug === 'llama-3.1-8b-instant') return 'google/gemma-4-31b-it:free';
+    if (slug.includes('2.0-flash') || slug.includes('gemini-2.0') || slug.includes('gemini-3.6') || slug.includes('gemini-3.8')) return 'google/gemini-4-hydrogen';
+    if (slug.includes('gemini-3.1-pro')) return 'google/gemini-4-carbon';
+    if (slug === 'llama-3.3-70b-versatile' || slug === 'groq/llama-3.3-70b' || slug === 'meta-llama/llama-3.3-70b-instruct') return 'openai/gpt-oss-120b';
+    if (slug === 'llama-3.1-8b-instant' || slug === 'meta-llama/llama-3.1-8b-instruct:free') return 'openrouter/free';
     return slug;
   };
 
@@ -480,34 +472,34 @@ async function* streamOpenRouter(slicedMessages, systemInstruction, attachments 
  * Priority Stream Routing Engine
  * Automatically filters provider candidates based on whether images are attached
  */
-export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-3.8-flash', options = {}) {
+export async function* streamChatCompletion(prompt, messages = [], attachments = [], tokenWindowLimit = 6, persona = 'general_assistant', targetModel = 'google/gemini-4-hydrogen', options = {}) {
   const { history: compressedHistory, processedAttachments } = compressAttachmentsAndContext(messages, attachments);
   const slicedMessages = prepareMessages(prompt, compressedHistory, tokenWindowLimit);
   const systemInstruction = getSystemInstruction(persona);
 
   const activeAttachments = (attachments && attachments.length > 0) ? attachments : (processedAttachments || []);
   const hasAttachments = activeAttachments.length > 0;
-  const geminiOptions = { ...options, model: targetModel };
+  const streamOptions = { ...options, targetModel };
 
   // ROUTING LOGIC: Dynamically prioritize providers based on targetModel and attachments
   let providers;
   if (hasAttachments) {
     providers = [
-      { name: 'Gemini 3.8 Flash (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, geminiOptions), timeoutMs: 6000 },
-      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
-      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 8000 }
+      { name: 'Gemini 4 Hydrogen (Primary Vision)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, streamOptions), timeoutMs: 6000 },
+      { name: 'Groq GPT-OSS 120B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, streamOptions), timeoutMs: 5000 },
+      { name: 'OpenRouter Vision (Multimodal Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, streamOptions), timeoutMs: 8000 }
     ];
   } else if (targetModel && (targetModel.includes('gemini') || targetModel.includes('google'))) {
     providers = [
-      { name: 'Gemini 3.8 Flash (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, geminiOptions), timeoutMs: 6000 },
-      { name: 'Groq Llama-3.3 70B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 8000 }
+      { name: 'Gemini 4 (Primary)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, streamOptions), timeoutMs: 6000 },
+      { name: 'Groq GPT-OSS 120B (Fast Fallback)', fn: () => streamGroq(slicedMessages, systemInstruction, streamOptions), timeoutMs: 5000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, streamOptions), timeoutMs: 8000 }
     ];
   } else {
     providers = [
-      { name: 'Groq Llama-3.3 70B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, options), timeoutMs: 5000 },
-      { name: 'Gemini 3.8 Flash (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, geminiOptions), timeoutMs: 6000 },
-      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, options), timeoutMs: 8000 }
+      { name: 'Groq GPT-OSS 120B (Fast Primary)', fn: () => streamGroq(slicedMessages, systemInstruction, streamOptions), timeoutMs: 5000 },
+      { name: 'Gemini 4 Hydrogen (Fallback)', fn: () => streamGemini(slicedMessages, systemInstruction, activeAttachments, streamOptions), timeoutMs: 6000 },
+      { name: 'OpenRouter Text (Fallback)', fn: () => streamOpenRouter(slicedMessages, systemInstruction, activeAttachments, targetModel, streamOptions), timeoutMs: 8000 }
     ];
   }
 

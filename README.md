@@ -49,8 +49,8 @@
         ┌────────────────────────────────┼────────────────────────────────┐
         ▼                                ▼                                ▼
 ┌──────────────┐                 ┌──────────────┐                 ┌──────────────┐
-│ Gemini 2.0   │                 │ Groq Llama   │                 │ OpenRouter   │
-│ Flash Vision │                 │ 3.3 70B      │                 │ Resilient    │
+│ Gemini 4     │                 │ Groq GPT-OSS │                 │ OpenRouter   │
+│ Hydrogen     │                 │ 120B         │                 │ Resilient    │
 │ (Primary)    │                 │ (Text Only)  │                 │ Fallback     │
 └──────────────┘                 └──────────────┘                 └──────────────┘
 ```
@@ -60,8 +60,8 @@
 ## ✨ Key Features
 
 - **⚡ Multi-Model Failover Routing**:
-  - **Vision Queries**: Routes exclusively through multimodal models (`Google Gemini 2.0 Flash` ➔ `OpenRouter Vision Fallback`).
-  - **Text Queries**: Routes through ultra-fast text engines (`Groq Llama 3.3 70B` ➔ `Gemini 2.0 Flash` ➔ `OpenRouter`).
+  - **Vision Queries**: Routes exclusively through multimodal models (`Google Gemini 4 Hydrogen` ➔ `OpenRouter Vision Fallback`).
+  - **Text Queries**: Routes through ultra-fast text engines (`Groq GPT-OSS 120B` ➔ `Gemini 4 Hydrogen` ➔ `OpenRouter`).
 - **🖼️ Client-Side Image Downscaling**:
   - Automatically downscales uploaded screenshots to max 800px width/height and compresses to JPEG at 0.7 quality (`<150KB`), reducing payload sizes by over 95%.
 - **📷 ChatGPT-Style Attachment Previews**:
@@ -201,7 +201,7 @@ npm run dev
     "messages": [],
     "attachments": [],
     "persona": "general_assistant",
-    "model": "google/gemini-2.0-flash-001"
+    "model": "google/gemini-4-hydrogen"
   }
   ```
 - **Response**: `text/event-stream` yielding real-time text tokens.

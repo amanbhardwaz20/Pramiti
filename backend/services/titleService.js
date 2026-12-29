@@ -29,7 +29,7 @@ export async function generateChatTitle(messages = [], currentTitle = "New Chat"
     try {
       const groq = new Groq({ apiKey: groqApiKey });
       const response = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-20b",
         messages: [{ role: "user", content: prompt }],
         max_tokens: 15,
         temperature: 0.3
@@ -51,7 +51,7 @@ export async function generateChatTitle(messages = [], currentTitle = "New Chat"
     try {
       const ai = new GoogleGenAI({ apiKey: geminiApiKey });
       const res = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: [{ role: 'user', parts: [{ text: prompt }] }]
       });
       const result = res.text?.trim().replace(/^["']|["']$/g, '');

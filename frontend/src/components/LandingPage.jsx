@@ -1,570 +1,575 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
-import { ArrowRight, Command, Play, RotateCcw } from 'lucide-react';
-import { PERSONA_META } from '../config/studio';
-import { useChatContext } from '../context/ChatContext';
-import CommandPalette from './CommandPalette';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  SpotlightFrame,
-  CornerCrosshairs,
-  ClipReveal,
-  ScrollReveal,
-  MagneticButton,
-  TactileButton,
-  AnimatedTabs,
-  EASE_ENTER,
-  SPRING_UI,
-} from './ui/motion';
-
-const PERSONA_KEYS = [
-  'female_assistant',
-  'nobody',
-  'coding_specialist',
-  'general_assistant',
-  'executive_brief',
-];
-
-/**
- * Live streaming typewriter console embedded directly in the Hero.
- * Demonstrates 3-layer motion: typing stream (primary), status pulse (secondary), cursor glow (ambient).
- */
-function LivePersonaConsole({ personaKey, onLaunch }) {
-  const persona = PERSONA_META[personaKey];
-  const fullText = useMemo(() => persona.demoReplies.join('\n'), [persona]);
-  const [charCount, setCharCount] = useState(0);
-  const [showUser, setShowUser] = useState(false);
-
-  useEffect(() => {
-    setCharCount(0);
-    setShowUser(false);
-    const t0 = setTimeout(() => setShowUser(true), 120);
-    let interval;
-    const t1 = setTimeout(() => {
-      interval = setInterval(() => {
-        setCharCount((c) => {
-          if (c >= fullText.length) {
-            clearInterval(interval);
-            return c;
-          }
-          return c + 2;
-        });
-      }, 22);
-    }, 420);
-
-    return () => {
-      clearTimeout(t0);
-      clearTimeout(t1);
-      if (interval) clearInterval(interval);
-    };
-  }, [personaKey, fullText]);
-
-  const streamed = fullText.slice(0, charCount);
-  const isDone = charCount >= fullText.length;
-
-  return (
-    <SpotlightFrame
-      accent={`${persona.accent}18`}
-      className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]"
-    >
-      <CornerCrosshairs />
-
-      {/* Console Top Chrome */}
-      <div className="h-10 px-4 border-b border-[var(--border)] flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <motion.span
-            animate={{ scale: isDone ? 1 : [1, 1.35, 1], opacity: isDone ? 1 : [0.6, 1, 0.6] }}
-            transition={{ duration: 1.1, repeat: isDone ? 0 : Infinity, ease: 'easeInOut' }}
-            className="w-2 h-2 rounded-full"
-            style={{ backgroundColor: persona.accent }}
-          />
-          <span className="text-xs font-medium text-[var(--fg)]">{persona.name}</span>
-          <span className="text-[11px] font-mono-ui text-[var(--fg-muted)]">/ {persona.tag}</span>
-        </div>
-
-        <span className="text-[10px] font-mono-ui text-[var(--fg-muted)]">
-          {isDone ? 'idle · 3.8-flash' : 'streaming...'}
-        </span>
-      </div>
-
-      {/* Live Stream Area */}
-      <div className="p-5 sm:p-6 min-h-[250px] flex flex-col justify-between gap-6">
-        <div className="space-y-5">
-          {/* User Prompt */}
-          <AnimatePresence mode="wait">
-            {showUser && (
-              <motion.div
-                key={`u-${personaKey}`}
-                initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.28, ease: EASE_ENTER }}
-                className="flex justify-end"
-              >
-                <div className="max-w-[85%] px-3.5 py-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[13px] text-[var(--fg)]">
-                  {persona.demoUser}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Assistant Streamed Reply */}
-          <div className="space-y-3">
-            <div className="flex items-start gap-3">
-              <span
-                className="mt-2 w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: persona.accent }}
-              />
-              <div className="text-[13.5px] sm:text-[14px] leading-[1.7] text-[var(--fg-secondary)] whitespace-pre-line font-sans">
-                {streamed}
-                {!isDone && (
-                  <motion.span
-                    animate={{ opacity: [1, 0, 1] }}
-                    transition={{ duration: 0.65, repeat: Infinity }}
-                    className="inline-block w-[6px] h-[14px] ml-0.5 align-middle bg-[var(--fg)]"
-                  />
-                )}
-              </div>
-            </div>
-
-            {persona.demoCode && isDone && (
-              <motion.pre
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, ease: EASE_ENTER }}
-                className="ml-4 p-3 rounded-lg bg-[var(--code-bg)] border border-[var(--border)] text-[11.5px] font-mono-ui text-zinc-300 overflow-x-auto"
-              >
-                <code>{persona.demoCode}</code>
-              </motion.pre>
-            )}
-          </div>
-        </div>
-
-        {/* Console Footer */}
-        <div className="pt-3.5 border-t border-[var(--border)] flex items-center justify-between gap-3">
-          <span className="text-xs text-[var(--fg-muted)] truncate">{persona.sub}</span>
-          <TactileButton
-            type="button"
-            onClick={() => onLaunch(personaKey)}
-            className="text-xs font-medium text-[var(--fg)] hover:opacity-80 inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            <span>Open with {persona.shortName}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </TactileButton>
-        </div>
-      </div>
-    </SpotlightFrame>
-  );
-}
-
-/**
- * Interactive Failover Waterfall Demonstration (No static flashcard).
- */
-function FailoverSimulator() {
-  const [simState, setSimState] = useState('normal'); // 'normal' | 'failover'
-
-  const routes = [
-    {
-      name: 'Gemini 3.8 Flash',
-      role: 'Primary · Vision & text',
-      latency: simState === 'normal' ? '190ms' : '429 rate-limit',
-      status: simState === 'normal' ? 'active' : 'tripped',
-    },
-    {
-      name: 'Groq Llama 3.3 70B',
-      role: 'Fallback 1 · Sub-second text',
-      latency: simState === 'normal' ? 'standby' : '145ms · active',
-      status: simState === 'normal' ? 'standby' : 'active',
-    },
-    {
-      name: 'OpenRouter Free',
-      role: 'Fallback 2 · Resilient backup',
-      latency: 'standby',
-      status: 'standby',
-    },
-  ];
-
-  return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-5 space-y-4">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-mono-ui text-[var(--fg-muted)]">ROUTER WATERFALL</span>
-        <TactileButton
-          type="button"
-          onClick={() => setSimState((s) => (s === 'normal' ? 'failover' : 'normal'))}
-          className="px-2.5 py-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[11px] font-mono-ui text-[var(--fg)] inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          {simState === 'normal' ? (
-            <>
-              <Play className="w-3 h-3" />
-              <span>Simulate 429</span>
-            </>
-          ) : (
-            <>
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset route</span>
-            </>
-          )}
-        </TactileButton>
-      </div>
-
-      <div className="space-y-2">
-        {routes.map((r, i) => {
-          const isActive = r.status === 'active';
-          const isTripped = r.status === 'tripped';
-          return (
-            <motion.div
-              key={r.name}
-              layout
-              transition={SPRING_UI}
-              className={`relative px-3.5 py-2.5 rounded-lg border flex items-center justify-between ${
-                isActive
-                  ? 'border-emerald-500/40 bg-emerald-500/[0.06]'
-                  : isTripped
-                  ? 'border-amber-500/35 bg-amber-500/[0.05]'
-                  : 'border-[var(--border)] bg-[var(--bg-elevated)]/60'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <motion.span
-                  animate={isActive ? { scale: [1, 1.35, 1] } : { scale: 1 }}
-                  transition={{ duration: 1.6, repeat: isActive ? Infinity : 0 }}
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isActive ? 'bg-emerald-400' : isTripped ? 'bg-amber-400' : 'bg-[var(--fg-muted)]'
-                  }`}
-                />
-                <div>
-                  <div className="text-xs font-medium text-[var(--fg)]">{r.name}</div>
-                  <div className="text-[11px] text-[var(--fg-muted)]">{r.role}</div>
-                </div>
-              </div>
-              <motion.span
-                key={`${r.name}-${r.latency}`}
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: i * 0.04 }}
-                className={`text-[11px] font-mono-ui ${
-                  isActive ? 'text-emerald-400' : isTripped ? 'text-amber-400' : 'text-[var(--fg-muted)]'
-                }`}
-              >
-                {r.latency}
-              </motion.span>
-            </motion.div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/**
- * Interactive Code vs Preview Toggle Showcase.
- */
-function SandboxShowcase() {
-  const [mode, setMode] = useState('preview');
-
-  return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] overflow-hidden">
-      <div className="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
-        <span className="text-xs font-mono-ui text-[var(--fg-muted)]">SANDBOX · clock.svg</span>
-        <AnimatedTabs
-          layoutId="landing-sandbox-mode"
-          value={mode}
-          onChange={setMode}
-          items={[
-            { value: 'preview', label: 'Preview' },
-            { value: 'code', label: 'Code' },
-          ]}
-        />
-      </div>
-
-      <div className="p-5 min-h-[175px] flex items-center justify-center">
-        <AnimatePresence mode="wait">
-          {mode === 'preview' ? (
-            <motion.div
-              key="preview"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.22, ease: EASE_ENTER }}
-              className="flex items-center gap-6"
-            >
-              <div className="relative w-24 h-24 rounded-full border border-[var(--border-strong)] flex items-center justify-center">
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-2 rounded-full border border-dashed border-white/20"
-                />
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-                  className="w-0.5 h-8 bg-[var(--fg)] origin-bottom -translate-y-4 rounded-full"
-                />
-                <span className="w-2 h-2 rounded-full bg-[var(--fg)] relative z-10" />
-              </div>
-              <div className="space-y-1 text-left">
-                <div className="text-xs font-medium text-[var(--fg)]">Isolated iframe runtime</div>
-                <div className="text-[11px] font-mono-ui text-[var(--fg-muted)]">
-                  HTML · SVG · 1-click inspect
-                </div>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.pre
-              key="code"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: EASE_ENTER }}
-              className="w-full p-3 rounded-lg bg-[var(--code-bg)] border border-[var(--border)] text-[11.5px] font-mono-ui text-zinc-300 overflow-x-auto"
-            >
-              <code>{`<svg viewBox="0 0 100 100">\n  <circle cx="50" cy="50" r="44" stroke="#fff" />\n  <line x1="50" y1="50" x2="50" y2="18" />\n</svg>`}</code>
-            </motion.pre>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
-  );
-}
+  ArrowUpRight, Zap, Code2, Cpu, Clock, LogIn, Pause, Play
+} from 'lucide-react';
+import LivingCanvas from './LivingCanvas';
+import PramitiLogo from './PramitiLogo';
+import { useChatContext } from '../context/ChatContext';
+import {
+  MOTION_EASE,
+  MOTION_DURATION,
+  SPRING_SNAPPY,
+  VIEWPORT_ONCE,
+  fadeSlideUp,
+  staggerContainer,
+  staggerItem,
+  buttonTap,
+  cardHover
+} from '../config/motion';
 
 export default function LandingPage({ onGoogleSignIn, authError, isAuthenticated }) {
   const chatCtx = useChatContext();
-  const [selectedPersona, setSelectedPersona] = useState('female_assistant');
+  const [loadingPercent, setLoadingPercent] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [activePersonaTab, setActivePersonaTab] = useState(0);
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const [cmdOpen, setCmdOpen] = useState(false);
+  const [marqueePaused, setMarqueePaused] = useState(false);
 
-  const { scrollYProgress } = useScroll();
-  const progressX = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
-
+  // Precision Stroke Preloader
   useEffect(() => {
-    const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCmdOpen((o) => !o);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const interval = setInterval(() => {
+      setLoadingPercent((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setTimeout(() => setIsLoaded(true), 220);
+          return 100;
+        }
+        return prev + 5;
+      });
+    }, 22);
+    return () => clearInterval(interval);
   }, []);
 
-  const handleStart = (personaId) => {
-    const target = personaId || selectedPersona;
-    if (chatCtx?.setActivePersona) {
-      chatCtx.setActivePersona(target);
+  const personas = [
+    {
+      id: 'female_assistant',
+      name: 'Female Assistant (Pramiti)',
+      role: 'Empathetic Companion & Thinker',
+      avatar: '🌸',
+      accent: 'from-[#FACC15]/10 via-white/[0.03] to-transparent',
+      border: 'border-[#FACC15]/30',
+      quote: '"Dost, let us create something extraordinary today. What is on your mind?"',
+      traits: ['Witty Hinglish Tone', 'Empathetic Reasoning', 'Multimodal Vision Analysis']
+    },
+    {
+      id: 'coding_specialist',
+      name: 'Coding Specialist',
+      role: 'Principal Engineer',
+      avatar: '💻',
+      accent: 'from-white/[0.08] via-[#FACC15]/[0.05] to-transparent',
+      border: 'border-white/20',
+      quote: '"Clean, modular, production-grade distributed architecture with zero boilerplate."',
+      traits: ['Algorithm Optimization', 'Memory Profiling', 'Live Sandbox Execution']
+    },
+    {
+      id: 'general_assistant',
+      name: 'General Assistant',
+      role: 'Everyday Intelligence',
+      avatar: '🤖',
+      accent: 'from-[#FACC15]/12 via-white/[0.03] to-transparent',
+      border: 'border-[#FACC15]/35',
+      quote: '"Objective, structured insights synthesized across multi-domain knowledge."',
+      traits: ['Fact Density', 'Unbiased Logic', 'Instant Retrieval']
+    },
+    {
+      id: 'nobody',
+      name: 'Nobody',
+      role: 'Sarcastic Intellect',
+      avatar: '😏',
+      accent: 'from-white/[0.07] via-[#FACC15]/[0.04] to-transparent',
+      border: 'border-white/20',
+      quote: '"Sure, let me fix that for you before you manage to break it again."',
+      traits: ['Dry Sarcasm', 'Sharp Humor', 'Unfiltered Reality']
+    },
+    {
+      id: 'executive_brief',
+      name: 'Executive Brief',
+      role: 'Decision Strategist',
+      avatar: '📊',
+      accent: 'from-[#FACC15]/10 via-white/[0.04] to-transparent',
+      border: 'border-[#FACC15]/30',
+      quote: '"Key Takeaways: 3 actionable strategic levers with zero superfluous prose."',
+      traits: ['C-Suite Bullet Points', 'Risk Matrices', 'Actionable Summaries']
+    }
+  ];
+
+  const handleLaunchWithPersona = (personaId) => {
+    const targetPersona = personaId || personas[activePersonaTab].id;
+    if (chatCtx && chatCtx.setActivePersona) {
+      chatCtx.setActivePersona(targetPersona);
     } else {
       try {
-        localStorage.setItem('pramiti_active_persona', target);
-      } catch {}
+        localStorage.setItem('pramiti_active_persona', targetPersona);
+      } catch (_) {}
     }
+
     if (onGoogleSignIn) {
       setIsSigningIn(true);
       onGoogleSignIn();
     }
   };
 
-  const tabItems = PERSONA_KEYS.map((id) => ({
-    value: id,
-    label: PERSONA_META[id].shortName,
-    dot: PERSONA_META[id].accent,
-  }));
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
-  const cmdItems = [
-    ...PERSONA_KEYS.map((id) => ({
-      id: `p-${id}`,
-      label: `Preview ${PERSONA_META[id].name}`,
-      group: PERSONA_META[id].tag,
-      dot: PERSONA_META[id].accent,
-      onSelect: () => setSelectedPersona(id),
-    })),
+  const chapters = [
     {
-      id: 'signin',
-      label: isAuthenticated ? 'Open Workspace' : 'Continue with Google',
-      hint: 'Enter',
-      onSelect: () => handleStart(selectedPersona),
+      num: '01',
+      title: 'Google Gemini 4 Hydrogen',
+      category: 'Primary Engine',
+      desc: 'High-speed multimodal reasoning and vision analysis for complex textual and visual processing.',
+      specs: 'Primary Router • Multimodal Vision'
     },
     {
-      id: 'arch',
-      label: 'Jump to Routing & Sandbox',
-      group: 'Section',
-      onSelect: () => document.getElementById('architecture')?.scrollIntoView({ behavior: 'smooth' }),
+      num: '02',
+      title: 'Groq GPT-OSS 120B Failover',
+      category: 'Redundancy',
+      desc: 'Automatic sub-second failover execution when primary providers encounter rate limits or transient latency.',
+      specs: '280ms TTFT • Instant Fallback'
     },
+    {
+      num: '03',
+      title: '7-Minute Ephemeral Vault',
+      category: 'Privacy',
+      desc: 'Client-side ephemeral memory safety. Generated media payloads are wiped automatically with URL.revokeObjectURL().',
+      specs: 'Zero Persistent Logs • Automatic Cleanup'
+    },
+    {
+      num: '04',
+      title: 'Live Code Sandbox Runner',
+      category: 'Developer',
+      desc: 'Isolated iframe runtime allowing immediate preview and interactive testing of generated HTML, React, and SVG artifacts.',
+      specs: '1-Click Preview • Instant Copy'
+    }
   ];
 
   return (
-    <div className="min-h-screen w-full bg-[var(--bg)] text-[var(--fg)] relative flex flex-col selection:bg-white/20">
-      {/* Scroll Progress Hairline */}
-      <motion.div
-        style={{ scaleX: progressX, transformOrigin: '0%' }}
-        className="fixed top-0 left-0 right-0 h-[1.5px] bg-white/70 z-50 pointer-events-none"
-      />
+    <AnimatePresence mode="wait">
+      {!isLoaded ? (
+        <motion.div
+          key="preloader"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0, scale: 0.98 }}
+          transition={{ duration: 0.35, ease: MOTION_EASE.premium }}
+          className="fixed inset-0 bg-[#060607] text-white flex flex-col items-center justify-center z-50 select-none"
+        >
+          <div className="relative w-24 h-24 flex items-center justify-center">
+            <svg className="w-full h-full transform -rotate-90">
+              <circle
+                cx="48"
+                cy="48"
+                r="40"
+                stroke="rgba(255, 255, 255, 0.08)"
+                strokeWidth="2"
+                fill="transparent"
+              />
+              <circle
+                cx="48"
+                cy="48"
+                r="40"
+                stroke="url(#preloaderGradient)"
+                strokeWidth="2.5"
+                fill="transparent"
+                strokeDasharray={251.3}
+                strokeDashoffset={251.3 - (251.3 * loadingPercent) / 100}
+                strokeLinecap="round"
+                className="transition-all duration-75 ease-out"
+              />
+              <defs>
+                <linearGradient id="preloaderGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#FACC15" />
+                  <stop offset="55%" stopColor="#FFFFFF" />
+                  <stop offset="100%" stopColor="#EAB308" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center font-mono-code">
+              <span className="text-lg font-bold text-white tracking-tighter">{loadingPercent}%</span>
+            </div>
+          </div>
+          <p className="text-[11px] font-mono-code uppercase tracking-widest text-[#FACC15]/80 mt-4 animate-pulse">
+            Initializing Pramiti
+          </p>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="landing"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, ease: MOTION_EASE.premium }}
+          className="min-h-screen w-full bg-[#060607] text-[#FAFAFA] selection:bg-[#FACC15]/30 selection:text-white relative overflow-x-hidden"
+        >
+          {/* Ambient Living Canvas Background */}
+          <LivingCanvas className="opacity-85" />
 
-      {/* Ambient Architectural Grid */}
-      <div className="fixed inset-0 bg-studio-grid pointer-events-none" />
-
-      {/* Top Bar */}
-      <motion.header
-        initial={{ y: -16, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.45, ease: EASE_ENTER }}
-        className="sticky top-0 z-30 h-14 px-5 sm:px-8 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md flex items-center justify-between"
-      >
-        <div className="flex items-center gap-2.5">
-          <img
-            src="/logo.png"
-            alt="Pramiti"
-            className="w-6 h-6 rounded-md object-cover border border-[var(--border-strong)]"
-          />
-          <span className="text-sm font-semibold tracking-tight">Pramiti</span>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <TactileButton
-            type="button"
-            onClick={() => setCmdOpen(true)}
-            className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-mono-ui text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer transition-colors"
+          {/* Floating Header (70% Black Glass + 20% White + 10% Yellow Accent) */}
+          <motion.header
+            initial={{ y: -16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: MOTION_DURATION.standard, ease: MOTION_EASE.premium }}
+            className="fixed top-0 left-0 right-0 h-16 px-6 sm:px-12 flex items-center justify-between z-40 bg-[#060607]/75 backdrop-blur-xl border-b border-white/[0.08]"
           >
-            <Command className="w-3 h-3" />
-            <span>K</span>
-          </TactileButton>
-
-          <TactileButton
-            type="button"
-            onClick={() => handleStart()}
-            disabled={isSigningIn}
-            className="px-3.5 py-1.5 rounded-lg bg-[var(--btn-bg)] hover:bg-[var(--btn-hover)] text-[var(--btn-fg)] text-xs font-medium cursor-pointer transition-colors"
-          >
-            {isSigningIn ? 'Signing in...' : isAuthenticated ? 'Open workspace' : 'Sign in'}
-          </TactileButton>
-        </div>
-      </motion.header>
-
-      {/* Auth Error */}
-      <AnimatePresence>
-        {authError && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="mx-auto mt-4 px-4 py-2 rounded-lg bg-[var(--danger-bg)] text-[var(--danger)] text-xs font-mono-ui border border-[var(--danger)]/20 z-20"
-          >
-            {authError}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Hero Stage */}
-      <main className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-24 space-y-28">
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-          {/* Left: Choreographed Type */}
-          <div className="lg:col-span-5 space-y-6">
-            <ClipReveal delay={0.05}>
-              <h1 className="text-4xl sm:text-5xl lg:text-[54px] leading-[1.04] tracking-[-0.035em] font-semibold">
-                Built to talk back.
-              </h1>
-            </ClipReveal>
-            <ClipReveal delay={0.14}>
-              <div className="text-3xl sm:text-4xl lg:text-[46px] leading-[1.08] font-serif-display italic text-[var(--fg-secondary)]">
-                Not another polite bot.
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl overflow-hidden shadow-lg border border-white/15 bg-[#11141D] flex items-center justify-center">
+                <PramitiLogo className="w-full h-full" />
               </div>
-            </ClipReveal>
+              <span className="font-mono-code text-xs uppercase tracking-wider font-semibold text-white">
+                Pramiti AI
+              </span>
+            </div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24, ease: EASE_ENTER }}
-              className="text-sm sm:text-[15px] leading-relaxed text-[var(--fg-secondary)] max-w-md"
+            <nav className="hidden md:flex items-center gap-8 text-xs font-mono-code text-[#A1A1AA]">
+              <button onClick={() => scrollToSection('matrix')} className="hover:text-[#FACC15] transition-colors cursor-pointer btn-tactile">
+                01. ARCHITECTURE
+              </button>
+              <button onClick={() => scrollToSection('personas')} className="hover:text-[#FACC15] transition-colors cursor-pointer btn-tactile">
+                02. PERSONAS
+              </button>
+              <button onClick={() => scrollToSection('privacy')} className="hover:text-[#FACC15] transition-colors cursor-pointer btn-tactile">
+                03. PRIVACY
+              </button>
+            </nav>
+
+            <motion.button
+              whileHover={{ scale: 1.025 }}
+              whileTap={buttonTap}
+              onClick={() => handleLaunchWithPersona()}
+              disabled={isSigningIn}
+              className="px-4 py-2 rounded-full bg-white/[0.08] hover:bg-[#FACC15] border border-white/20 hover:border-[#FACC15] text-xs font-semibold text-white hover:text-[#060607] transition-colors backdrop-blur-md cursor-pointer flex items-center gap-2 group"
             >
-              Switch between Hinglish banter with Pramiti, dry comebacks from Nobody, or
-              straight technical answers in Coder. Coded by Aman Mishra.
-            </motion.p>
+              <span>{isSigningIn ? 'Connecting...' : (isAuthenticated ? 'Enter Workspace' : 'Sign In with Google')}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </motion.button>
+          </motion.header>
 
+          {/* Auth Error Toast if any */}
+          {authError && (
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.34, ease: EASE_ENTER }}
-              className="pt-2 flex flex-wrap items-center gap-3.5"
+              className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-rose-500/20 border border-rose-500 text-rose-200 rounded-xl text-xs font-mono-code shadow-2xl backdrop-blur-md"
             >
-              <MagneticButton
-                type="button"
-                onClick={() => handleStart()}
-                disabled={isSigningIn}
-                className="group px-5 py-2.5 rounded-lg bg-[var(--btn-bg)] hover:bg-[var(--btn-hover)] text-[var(--btn-fg)] text-sm font-medium inline-flex items-center gap-2 cursor-pointer transition-colors"
+              ⚠️ {authError}
+            </motion.div>
+          )}
+
+          {/* Monumental Hero Stage */}
+          <section className="min-h-screen pt-28 pb-16 px-6 sm:px-12 flex flex-col justify-center items-center text-center relative z-20 max-w-5xl mx-auto">
+            <motion.div
+              variants={staggerContainer(0.08, 0.05)}
+              initial="hidden"
+              animate="visible"
+              className="space-y-6"
+            >
+              <motion.div variants={fadeSlideUp} className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-mono-code text-[#D4D4D8] backdrop-blur-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FACC15] animate-pulse" />
+                <span>NOIR ATELIER · MULTI-MODEL INTELLIGENCE</span>
+              </motion.div>
+
+              <motion.h1
+                variants={fadeSlideUp}
+                className="text-4xl sm:text-6xl md:text-7xl font-light text-white tracking-tight leading-[1.08] font-serif-luxury italic"
               >
-                <span>{isSigningIn ? 'Connecting...' : 'Continue with Google'}</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" />
-              </MagneticButton>
+                Smart enough to <span className="font-sans not-italic font-bold text-white">help</span>. Too bored to <span className="text-[#FACC15] not-italic font-sans font-bold">care</span>.
+              </motion.h1>
+
+              <motion.p
+                variants={fadeSlideUp}
+                className="text-sm sm:text-base md:text-lg text-[#D4D4D8]/80 max-w-xl mx-auto font-sans leading-relaxed"
+              >
+                Coded by Aman Mishra. He apologizes for the attitude.
+              </motion.p>
+
+              <motion.div
+                variants={fadeSlideUp}
+                className="pt-6 flex flex-col sm:flex-row items-center justify-center gap-4"
+              >
+                <motion.button
+                  whileHover={{ scale: 1.03, y: -1 }}
+                  whileTap={buttonTap}
+                  onClick={() => handleLaunchWithPersona()}
+                  disabled={isSigningIn}
+                  className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#FACC15] hover:bg-[#FDE047] text-[#060607] font-semibold text-sm flex items-center justify-center gap-2.5 shadow-[0_14px_36px_-6px_rgba(250,204,21,0.38)] hover:shadow-[0_18px_42px_-4px_rgba(250,204,21,0.5)] transition-all cursor-pointer group"
+                >
+                  <span>{isSigningIn ? 'Authenticating...' : 'Launch Workspace'}</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </motion.button>
+
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={buttonTap}
+                  onClick={() => scrollToSection('personas')}
+                  className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 hover:border-white/30 text-white font-mono-code text-xs transition-all cursor-pointer"
+                >
+                  Explore Personas ↓
+                </motion.button>
+              </motion.div>
+            </motion.div>
+
+            {/* Live Status Ribbon with Accessible Pause Control */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35, duration: MOTION_DURATION.standard, ease: MOTION_EASE.premium }}
+              className="mt-20 w-full py-3.5 border-y border-white/[0.08] bg-[#0B0B0D]/80 backdrop-blur-xl overflow-hidden relative flex items-center"
+            >
+              <div
+                data-paused={marqueePaused}
+                className="flex items-center gap-10 whitespace-nowrap animate-marquee font-mono-code text-xs text-[#A1A1AA] pr-12"
+              >
+                <span className="flex items-center gap-2 text-[#FACC15]">
+                  <Zap className="w-3.5 h-3.5" /> GEMINI 4 HYDROGEN // PRIMARY
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-2 text-white">
+                  <Cpu className="w-3.5 h-3.5 text-[#FACC15]" /> GROQ GPT-OSS 120B // FAILOVER
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-2 text-[#D4D4D8]">
+                  <Clock className="w-3.5 h-3.5 text-[#FACC15]" /> 7-MINUTE EPHEMERAL AUTO PURGE
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-2 text-white">
+                  <Code2 className="w-3.5 h-3.5 text-[#FACC15]" /> LIVE CODE SANDBOX
+                </span>
+              </div>
 
               <button
                 type="button"
-                onClick={() => setCmdOpen(true)}
-                className="text-xs font-mono-ui text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+                onClick={() => setMarqueePaused((p) => !p)}
+                aria-label={marqueePaused ? 'Play status ticker' : 'Pause status ticker'}
+                title={marqueePaused ? 'Play ticker' : 'Pause ticker'}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-[#060607]/90 border border-white/15 text-[#D4D4D8] hover:text-[#FACC15] hover:border-[#FACC15]/40 transition-colors cursor-pointer z-10 btn-tactile"
               >
-                Press ⌘K
+                {marqueePaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
               </button>
             </motion.div>
-          </div>
+          </section>
 
-          {/* Right: Live Interactive Streaming Console */}
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.22, ease: EASE_ENTER }}
-            className="lg:col-span-7 space-y-3"
-          >
-            <div className="overflow-x-auto no-scrollbar">
-              <AnimatedTabs
-                items={tabItems}
-                value={selectedPersona}
-                onChange={setSelectedPersona}
-                layoutId="hero-persona-tabs"
-              />
+          {/* Numbered Capabilities Matrix */}
+          <section id="matrix" className="py-24 px-6 sm:px-12 max-w-5xl mx-auto relative z-20 border-t border-white/[0.08]">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              variants={fadeSlideUp}
+              className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4"
+            >
+              <div>
+                <div className="text-xs font-mono-code text-[#FACC15] uppercase tracking-widest mb-1">
+                  [ 01 // CAPABILITIES ]
+                </div>
+                <h2 className="text-2xl sm:text-4xl font-light font-serif-luxury italic text-white">
+                  System Architecture
+                </h2>
+              </div>
+              <p className="text-[#A1A1AA] text-xs sm:text-sm font-sans max-w-sm">
+                High performance, multi-model redundancy, and strict ephemeral data safety.
+              </p>
+            </motion.div>
+
+            <motion.div
+              variants={staggerContainer(0.07, 0.04)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className="grid grid-cols-1 md:grid-cols-2 gap-5"
+            >
+              {chapters.map((ch, idx) => (
+                <motion.div
+                  key={idx}
+                  variants={staggerItem}
+                  whileHover={cardHover}
+                  className="p-6 rounded-3xl bg-[#0D0D10]/90 border border-white/10 hover:border-[#FACC15]/45 backdrop-blur-2xl transition-colors relative overflow-hidden group shadow-xl"
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <span className="text-2xl font-serif-luxury italic text-[#FACC15]/90">
+                      {ch.num}
+                    </span>
+                    <span className="text-[10px] font-mono-code uppercase px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-white group-hover:border-[#FACC15]/35 group-hover:text-[#FACC15] transition-colors">
+                      {ch.category}
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg sm:text-xl font-medium text-white mb-2 tracking-tight">
+                    {ch.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed font-sans mb-4">
+                    {ch.desc}
+                  </p>
+
+                  <div className="pt-3 border-t border-white/[0.07] text-[10px] font-mono-code text-[#8E8E98]">
+                    {ch.specs}
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </section>
+
+          {/* Interactive Persona Section */}
+          <section id="personas" className="py-24 px-6 sm:px-12 max-w-5xl mx-auto relative z-20 border-t border-white/[0.08]">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              variants={fadeSlideUp}
+              className="text-center max-w-xl mx-auto mb-12 space-y-2"
+            >
+              <div className="text-xs font-mono-code text-[#FACC15] uppercase tracking-widest">
+                [ 02 // PERSONAS ]
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-light font-serif-luxury italic text-white">
+                Conversational Personas
+              </h2>
+              <p className="text-[#A1A1AA] text-xs sm:text-sm font-sans">
+                Tailor the AI tone to your task. Featuring Female Assistant (Pramiti), Coding Specialist, and more.
+              </p>
+            </motion.div>
+
+            {/* Persona Selectors Tabs */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6">
+              {personas.map((p, idx) => {
+                const isSelected = activePersonaTab === idx;
+                return (
+                  <motion.button
+                    key={p.id}
+                    whileHover={{ y: -2 }}
+                    whileTap={buttonTap}
+                    onClick={() => {
+                      setActivePersonaTab(idx);
+                      if (chatCtx && chatCtx.setActivePersona) {
+                        chatCtx.setActivePersona(p.id);
+                      }
+                    }}
+                    className={`relative p-3 rounded-2xl border text-left transition-colors cursor-pointer overflow-hidden ${
+                      isSelected
+                        ? 'border-[#FACC15]/50 text-white shadow-[0_10px_28px_-8px_rgba(250,204,21,0.28)]'
+                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/[0.08] text-[#A1A1AA] hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layoutId="landingPersonaActive"
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-0 bg-[#FACC15]/[0.11] -z-10"
+                      />
+                    )}
+                    <div className="text-xl mb-1.5">{p.avatar}</div>
+                    <div className="text-xs font-bold truncate">{p.name}</div>
+                    <div className={`text-[10px] truncate ${isSelected ? 'text-[#FACC15]' : 'text-[#8E8E98]'}`}>
+                      {p.role}
+                    </div>
+                  </motion.button>
+                );
+              })}
             </div>
 
-            <LivePersonaConsole personaKey={selectedPersona} onLaunch={handleStart} />
-          </motion.div>
-        </section>
+            {/* Highlighted Persona Card */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePersonaTab}
+                initial={{ opacity: 0, y: 10, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.985 }}
+                transition={{ duration: 0.28, ease: MOTION_EASE.premium }}
+                className={`p-6 sm:p-10 rounded-3xl bg-gradient-to-br ${personas[activePersonaTab].accent} bg-[#0B0B0E]/95 border ${personas[activePersonaTab].border} backdrop-blur-2xl shadow-2xl relative overflow-hidden`}
+              >
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                  <div className="space-y-3 max-w-lg">
+                    <div className="flex items-center gap-3">
+                      <span className="text-3xl">{personas[activePersonaTab].avatar}</span>
+                      <div>
+                        <h3 className="text-xl font-bold text-white tracking-tight">
+                          {personas[activePersonaTab].name}
+                        </h3>
+                        <p className="text-xs font-mono-code text-[#FACC15]">
+                          {personas[activePersonaTab].role}
+                        </p>
+                      </div>
+                    </div>
 
-        {/* Scroll-Choreographed Split Showcase (NO flashcards) */}
-        <section
-          id="architecture"
-          className="pt-16 border-t border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-12 items-start"
-        >
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-            <ScrollReveal>
-              <div className="text-[11px] font-mono-ui text-[var(--fg-muted)] uppercase tracking-widest">
-                Under the hood
+                    <blockquote className="text-base sm:text-lg font-serif-luxury italic text-white/95 leading-snug">
+                      {personas[activePersonaTab].quote}
+                    </blockquote>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {personas[activePersonaTab].traits.map((trait, tIdx) => (
+                        <span
+                          key={tIdx}
+                          className="px-2.5 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-[11px] text-[#E4E4E7] font-mono-code"
+                        >
+                          {trait}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="w-full md:w-auto shrink-0">
+                    <motion.button
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={buttonTap}
+                      onClick={() => handleLaunchWithPersona(personas[activePersonaTab].id)}
+                      disabled={isSigningIn}
+                      className="w-full md:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-[#FACC15] text-[#060607] font-semibold text-xs uppercase tracking-wider transition-colors shadow-xl cursor-pointer flex items-center justify-center gap-2 group"
+                    >
+                      <LogIn className="w-3.5 h-3.5 text-[#060607] transition-transform duration-150 group-hover:translate-x-0.5" />
+                      <span>Start with this Persona</span>
+                    </motion.button>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </section>
+
+          {/* Privacy Section */}
+          <section id="privacy" className="py-20 px-6 sm:px-12 max-w-5xl mx-auto relative z-20 border-t border-white/[0.08]">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              variants={fadeSlideUp}
+              whileHover={cardHover}
+              className="p-8 rounded-3xl bg-[#0D0D10]/90 border border-white/10 hover:border-[#FACC15]/35 backdrop-blur-2xl transition-colors"
+            >
+              <div className="space-y-2 max-w-2xl">
+                <div className="text-xs font-mono-code text-[#FACC15] uppercase tracking-widest">
+                  [ 03 // PRIVACY & EPHEMERAL MEMORY ]
+                </div>
+                <h3 className="text-xl sm:text-2xl font-serif-luxury italic text-white">
+                  7-Minute In-Memory Auto-Purge
+                </h3>
+                <p className="text-xs sm:text-sm text-[#A1A1AA] font-sans leading-relaxed">
+                  Generated images and media payloads are held strictly in temporary client-side memory. After 7 minutes or upon closing the session, memory blobs are automatically purged via <code className="text-[#FACC15] font-mono-code">URL.revokeObjectURL()</code>.
+                </p>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mt-2">
-                Fast failover, zero stale history.
-              </h2>
-              <p className="text-sm leading-relaxed text-[var(--fg-secondary)] mt-3">
-                Requests stream on Gemini 3.8 Flash first and automatically switch to Groq
-                Llama 3.3 70B or OpenRouter if latency spikes. Inactive threads expire after
-                seven days.
-              </p>
-            </ScrollReveal>
-          </div>
+            </motion.div>
+          </section>
 
-          <div className="lg:col-span-7 space-y-6">
-            <ScrollReveal delay={0.05}>
-              <FailoverSimulator />
-            </ScrollReveal>
-            <ScrollReveal delay={0.1}>
-              <SandboxShowcase />
-            </ScrollReveal>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="relative z-10 mt-auto border-t border-[var(--border)] px-5 sm:px-8 py-5">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
-          <span>Pramiti · Coded by Aman Mishra</span>
-          <span className="font-mono-ui text-[11px]">
-            Gemini 3.8 Flash · Groq Llama 3.3 · OpenRouter
-          </span>
-        </div>
-      </footer>
-
-      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={cmdItems} />
-    </div>
+          {/* Clean Studio Footer */}
+          <footer className="py-12 px-6 sm:px-12 border-t border-white/10 bg-[#060607]/85 backdrop-blur-2xl relative z-20">
+            <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+              <div className="flex items-center gap-3">
+                <div className="w-6 h-6 rounded-lg overflow-hidden border border-white/15 bg-[#11141D] flex items-center justify-center">
+                  <PramitiLogo className="w-full h-full" />
+                </div>
+                <div>
+                  <div className="font-mono-code text-xs uppercase tracking-widest text-white">
+                    PRAMITI AI
+                  </div>
+                  <p className="text-xs text-[#A1A1AA] font-serif-luxury italic">
+                    Autonomous intelligence with an attitude. Designed with precision.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </footer>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

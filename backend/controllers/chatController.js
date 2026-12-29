@@ -14,13 +14,14 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey || 'placeholder');
 export const CALL_VISION_MODELS = [
   "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
-  "nvidia/nemotron-3.5-super-vl:free"
+  "nvidia/nemotron-3.5-super-vl:free",
+  "qwen/qwen3.8-27b"
 ];
 
 export const CALL_TEXT_MODELS = [
   "openrouter/free",
-  "meta-llama/llama-3.3-70b-instruct",
-  "google/gemma-4-31b-it:free"
+  "google/gemma-4-31b-it:free",
+  "openai/gpt-oss-120b"
 ];
 
 /**

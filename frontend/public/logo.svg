@@ -1,0 +1,96 @@
+<svg viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg-purple" cx="50%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.48" />
+      <stop offset="48%" stop-color="#5B21B6" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#11141D" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bg-gold" cx="50%" cy="29%" r="22%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#D97706" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#11141D" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="p-grad" x1="512" y1="220" x2="430" y2="705" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE998" />
+      <stop offset="24%" stop-color="#F4C776" />
+      <stop offset="48%" stop-color="#D285A2" />
+      <stop offset="72%" stop-color="#8F43DE" />
+      <stop offset="100%" stop-color="#5B21B6" />
+    </linearGradient>
+    <linearGradient id="bowl-grad" x1="512" y1="378" x2="512" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3C77A" />
+      <stop offset="45%" stop-color="#B86BD6" />
+      <stop offset="78%" stop-color="#D9A87E" />
+      <stop offset="100%" stop-color="#FFE8A3" />
+    </linearGradient>
+    <radialGradient id="basin-glow" cx="50%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.72" />
+      <stop offset="42%" stop-color="#6D28D9" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="orb-grad" cx="42%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#FFF7C2" />
+      <stop offset="45%" stop-color="#FCD34D" />
+      <stop offset="82%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#B45309" />
+    </radialGradient>
+    <linearGradient id="outer-flame" x1="512" y1="162" x2="512" y2="379" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE998" />
+      <stop offset="38%" stop-color="#F5C474" />
+      <stop offset="70%" stop-color="#D07FA4" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <linearGradient id="inner-flame" x1="512" y1="274" x2="512" y2="364" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE89C" />
+      <stop offset="45%" stop-color="#E49689" />
+      <stop offset="100%" stop-color="#6D28D9" />
+    </linearGradient>
+    <radialGradient id="rim-flare" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBEB" stop-opacity="1" />
+      <stop offset="38%" stop-color="#FDE68A" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="word-grad" x1="230" y1="760" x2="794" y2="850" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DFBA6E" />
+      <stop offset="50%" stop-color="#E7C67E" />
+      <stop offset="100%" stop-color="#CFA456" />
+    </linearGradient>
+    <filter id="soft-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" rx="192" fill="#11141D" />
+  <circle cx="512" cy="465" r="380" fill="url(#bg-purple)" />
+  <circle cx="512" cy="295" r="240" fill="url(#bg-gold)" />
+
+  <path d="M 350 424 A 162 152 0 0 0 674 424 Q 512 486 350 424 Z" fill="url(#basin-glow)" />
+
+  <path d="M 452 251 H 335 V 698 H 352 C 384 698 396 666 396 626 V 586" stroke="url(#p-grad)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="miter" filter="url(#soft-glow)" />
+  <path d="M 452 251 H 335 V 698 H 352 C 384 698 396 666 396 626 V 586" stroke="url(#p-grad)" stroke-width="14" stroke-linecap="butt" stroke-linejoin="miter" />
+
+  <path d="M 572 251 H 592 C 665 251 709 328 709 426 C 709 536 622 622 514 622 C 424 622 348 548 336 452" stroke="url(#p-grad)" stroke-width="16" stroke-linecap="butt" filter="url(#soft-glow)" />
+  <path d="M 572 251 H 592 C 665 251 709 328 709 426 C 709 536 622 622 514 622 C 424 622 348 548 336 452" stroke="url(#p-grad)" stroke-width="14" stroke-linecap="butt" />
+
+  <path d="M 472 384 C 396 390 344 406 344 424" stroke="url(#bowl-grad)" stroke-width="12" stroke-linecap="butt" />
+  <path d="M 552 384 C 628 390 680 406 680 424" stroke="url(#bowl-grad)" stroke-width="12" stroke-linecap="butt" />
+
+  <path d="M 344 424 C 344 450 420 468 512 468 C 604 468 680 450 680 424" stroke="url(#bowl-grad)" stroke-width="13" stroke-linecap="round" filter="url(#soft-glow)" />
+  <path d="M 344 424 C 344 450 420 468 512 468 C 604 468 680 450 680 424" stroke="url(#bowl-grad)" stroke-width="11" stroke-linecap="round" />
+
+  <ellipse cx="512" cy="467" rx="46" ry="18" fill="url(#rim-flare)" />
+
+  <circle cx="512" cy="414" r="24" fill="url(#orb-grad)" filter="url(#soft-glow)" />
+  <circle cx="512" cy="414" r="24" fill="url(#orb-grad)" />
+
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M 512 162 C 506 206 462 238 462 292 C 462 332 486 358 512 379 C 538 358 562 332 562 292 C 562 238 518 206 512 162 Z M 512 214 C 524 242 544 264 544 298 C 544 328 528 348 512 365 C 496 348 480 328 480 298 C 480 264 500 242 512 214 Z" fill="url(#outer-flame)" filter="url(#soft-glow)" />
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M 512 162 C 506 206 462 238 462 292 C 462 332 486 358 512 379 C 538 358 562 332 562 292 C 562 238 518 206 512 162 Z M 512 214 C 524 242 544 264 544 298 C 544 328 528 348 512 365 C 496 348 480 328 480 298 C 480 264 500 242 512 214 Z" fill="url(#outer-flame)" />
+
+  <path d="M 512 272 C 504 296 491 312 491 331 C 491 347 501 359 512 368 C 523 359 533 347 533 331 C 533 312 520 296 512 272 Z" fill="url(#inner-flame)" />
+
+  <text x="512" y="836" text-anchor="middle" fill="url(#word-grad)" font-family="'Plus Jakarta Sans', 'Montserrat', 'Inter', system-ui, sans-serif" font-weight="700" font-size="106" letter-spacing="20">PRAMITI</text>
+</svg>

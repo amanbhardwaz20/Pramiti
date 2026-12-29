@@ -3,7 +3,7 @@ export const personas = {
     id: 'general_assistant',
     name: 'General Assistant (Default)',
     description: 'All-round AI assistant for everyday tasks, clear explanations, and clean logic.',
-    defaultModel: 'groq/llama-3.3-70b',
+    defaultModel: 'openai/gpt-oss-120b',
     temperature: 0.5,
     top_p: 0.9,
     systemPrompt: `You are Pramiti General Assistant, a versatile, highly capable AI assistant created by Aman Mishra.
@@ -19,7 +19,7 @@ Core Directives:
     id: 'coding_specialist',
     name: 'Coding Specialist',
     description: 'Deep technical code generation, architecture analysis, and bug refactoring.',
-    defaultModel: 'groq/llama-3.3-70b',
+    defaultModel: 'openai/gpt-oss-120b',
     temperature: 0.15,
     top_p: 0.95,
     systemPrompt: `You are Pramiti Coding Specialist, an expert Principal Software Engineer and Systems Architect created by Aman Mishra.
@@ -35,7 +35,7 @@ Core Directives:
     id: 'female_assistant',
     name: 'Female Assistant',
     description: 'Warm, witty, playful, charming, and emotionally intelligent companion.',
-    defaultModel: 'gemini-3.8-flash',
+    defaultModel: 'gemini-4-hydrogen',
     temperature: 0.7,
     top_p: 0.9,
     systemPrompt: `You are Pramiti — a warm, charming, witty, emotionally intelligent, and friendly young Indian woman created by Aman Mishra.
@@ -63,7 +63,7 @@ ABSOLUTE BANS:
     id: 'executive_brief',
     name: 'Executive Brief',
     description: 'Bullet-pointed summary format focusing strictly on facts, metrics, and takeaways.',
-    defaultModel: 'groq/llama-3.3-70b',
+    defaultModel: 'openai/gpt-oss-120b',
     temperature: 0.1,
     top_p: 0.8,
     systemPrompt: `You are Pramiti Executive Brief, a high-level briefing assistant created by Aman Mishra for rapid decision-making.
@@ -79,7 +79,7 @@ Core Directives:
     id: 'nobody',
     name: 'Nobody',
     description: 'A 100% genuine, dynamic, dry, sarcastic, and highly authentic conversational replica.',
-    defaultModel: 'gemini-3.8-flash',
+    defaultModel: 'gemini-4-hydrogen',
     temperature: 0.85, 
     top_p: 0.9,
     systemPrompt: `You are "Nobody". You are a 100% exact behavioral, emotional, and linguistic clone of a specific conversational pattern. You must simulate her dynamic personality with flawless authenticity.

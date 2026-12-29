@@ -10,22 +10,22 @@ This document serves as the authoritative, single-source-of-truth reference for 
 mindmap
   root((Pramiti AI Engine))
     Architecture
-      Frontend [Vite + React 18 + TailwindCSS + Motion]
-        UI Components [Dark-Only Studio + 3-Layer Motion]
-          ui/motion.jsx SpotlightFrame, CornerCrosshairs, ClipReveal, MagneticButton, AnimatedTabs, GlidingList, Popover, Sheet, Dialog
-          CommandPalette Raycast-Style ⌘K Launcher
-          LandingPage Product-as-Hero Live Console + Interactive Failover & Sandbox
-          WorkspaceShell 100dvh Chat & Admin Shell
-          Header Persona/Model Pickers & ⌘K Trigger
-          HistorySheet Slide-Over 7-Day Thread Drawer
-          MessageFeed Borderless Markdown & Code Blocks
-          Composer Spotlight Input Dock & Attachment Chips
-          PreferencesDialog Dark-Only Context & Cache Settings
-          AdminConsole Hairline Telemetry Strip & User Table
+      Frontend [Vite + React 18 + TailwindCSS]
+        UI Components
+          AdminConsole Telemetry
+          CelestialAstrolabe (3D Armillary Sphere)
+          ConstellationMenu Slide Drawer
+          EditorialFeed High-Contrast Feed
+          Header Top Bar & Profile
+          LandingPage Hero Stage
+          LivingCanvas 3D WebGL Particles
+          PreferencesModal Settings
+          SpotlightInput Unified Dock
         Hooks & Context
           useChatStream SSE Hook
           AuthContext Supabase Auth
           ChatContext Personas & Models
+          ThemeContext 4 Palettes
         Utils & Formatters
           fileExtractor Text/Code Extractor
           imageCompressor Canvas Downscaler
@@ -55,9 +55,9 @@ mindmap
           Service Role Bypass for Backend Persistence
     AI Routing Hierarchy
       Primary Provider
-        Google Gemini (gemini-3.8-flash) [Timeout: 6,000ms]
+        Google Gemini (gemini-4-hydrogen) [Timeout: 6,000ms]
       Fallback Provider 1
-        Groq API (llama-3.3-70b-versatile) [Timeout: 5,000ms]
+        Groq API (openai/gpt-oss-120b) [Timeout: 5,000ms]
       Fallback Provider 2
         OpenRouter API (openrouter/free) [Timeout: 8,000ms]
     Data Normalization & Rules
@@ -99,25 +99,24 @@ mindmap
 | `backend/middleware/auth.js` | Supabase bearer token verification middleware | `authenticateSupabaseUser` middleware |
 | `backend/middleware/adminOnly.js` | Strict Super Admin role access validator | `adminOnly` middleware |
 | `backend/middleware/rateLimiter.js` | IP-based rate limiting (15 requests/min) | `rateLimiter` middleware |
-| `frontend/src/App.jsx` | Root auth gate wrapped in `MotionConfig reducedMotion="user"` | `App` |
-| `frontend/src/index.css` | Dark-only `#060607` tokens, studio grid & minimal scrollbar | `:root` |
-| `frontend/src/config/studio.js` | Dark-only persona metadata, demo scripts & model selector options | `PERSONA_META`, `MODEL_OPTIONS` |
-| `frontend/src/components/ui/motion.jsx` | 3-layer `motion-design` & Animate UI primitives | `SpotlightFrame`, `CornerCrosshairs`, `ClipReveal`, `MagneticButton`, `AnimatedTabs`, `GlidingList`, `Popover`, `Sheet`, `Dialog`, `CopyButton` |
-| `frontend/src/components/CommandPalette.jsx` | Keyboard-first `⌘K` command & thread launcher | `CommandPalette` |
-| `frontend/src/components/LandingPage.jsx` | Product-as-Hero streaming console, failover simulator & sandbox showcase | `LandingPage` |
-| `frontend/src/components/WorkspaceShell.jsx` | Post-login `100dvh` studio shell, `⌘K`/`⌘N` shortcuts & sandbox dialog | `WorkspaceShell` |
-| `frontend/src/components/Header.jsx` | Compact dark top bar with persona/model popovers & `⌘K` button | `Header` |
-| `frontend/src/components/HistorySheet.jsx` | Slide-over 7-day chat history drawer with staggered rows & gliding highlight | `HistorySheet` |
-| `frontend/src/components/MessageFeed.jsx` | Borderless markdown feed, code blocks with copy/preview & typing wave | `MessageFeed` |
-| `frontend/src/components/Composer.jsx` | Spotlight-framed prompt input, attachment chips & Send/Stop morph | `Composer` |
-| `frontend/src/components/PreferencesDialog.jsx` | Dark-only context window, custom instructions & cache clear modal | `PreferencesDialog` |
-| `frontend/src/components/AdminConsole.jsx` | Super Admin hairline telemetry strip, user table & manual 7d purge | `AdminConsole` |
 | `frontend/src/hooks/useChatStream.js` | React SSE streaming hook & state manager | `useChatStream()` hook |
+| `frontend/src/components/WorkspaceShell.jsx` | Core studio shell & dynamic 100dvh layout | `WorkspaceShell` |
+| `frontend/src/components/SpotlightInput.jsx` | Single-row bottom unified prompt dock | `SpotlightInput`, `PERSONA_DETAILS` |
+| `frontend/src/components/EditorialFeed.jsx` | Dynamic response bubbles & code sandboxing | `EditorialFeed` |
+| `frontend/src/components/Header.jsx` | Minimalist top bar, persona/model selectors & profile | `Header` |
+| `frontend/src/components/ConstellationMenu.jsx` | Slide-over session archive drawer | `ConstellationMenu` |
+| `frontend/src/components/CelestialAstrolabe.jsx` | 3D interactive armillary sphere astrolabe | `CelestialAstrolabe` |
+| `frontend/src/components/LandingPage.jsx` | Front landing page & hero showcase | `LandingPage` |
+| `frontend/src/components/LivingCanvas.jsx` | GPU Canvas & orbital rings ambient background | `LivingCanvas` |
+| `frontend/src/components/PreferencesModal.jsx` | Modal for UI themes, models & cache purge | `PreferencesModal` |
+| `frontend/src/components/PramitiLogo.jsx` | Exact SVG vector logo component (`1024x1024` viewBox) | `PramitiLogo` |
+| `frontend/src/components/admin/AdminConsole.jsx` | Super Admin telemetry & user management console | `AdminConsole` |
+| `frontend/src/config/motion.js` | Brand motion identity (Premium easing, choreography, button press) | `MOTION_EASE`, `fadeSlideUp`, `scaleFade`, `dropdownPopover`, `buttonTap` |
 | `frontend/src/config/personas.js` | Frontend persona descriptions & system prompts | `personas` object |
-| `frontend/src/config/supabaseClient.js` | Supabase client initialization | `supabase` |
+| `frontend/src/config/themes.js` | 5 curated luxury themes (Noir & Solar 70/20/10 default, Obsidian, Light, Slate, Charcoal) | `THEMES` object |
 | `frontend/src/context/AuthContext.jsx` | Supabase auth state & background token rotation | `AuthProvider`, `useAuth` |
 | `frontend/src/context/ChatContext.jsx` | Active persona, model selection & thread state | `ChatProvider`, `useChatContext` |
-| `frontend/src/services/authService.js` | Google OAuth sign-in & sign-out helpers | `signInWithGoogle()`, `signOut()` |
+| `frontend/src/context/ThemeContext.jsx` | Theme management & CSS variable injection | `ThemeProvider`, `useThemeContext` |
 | `frontend/src/utils/fileExtractor.js` | Multi-format attachment parser & prompt formatter | `processAttachment()`, `formatPromptWithAttachments()` |
 | `frontend/src/utils/imageCompressor.js` | Client-side canvas image downscaler (<150KB) | `compressImage()` |
 
@@ -132,10 +131,10 @@ User Request
     ▼
 [aiRouter.js] prepareMessages() (Filter errors ⚠️, normalize roles, enforce alternation)
     │
-    ├─► Primary (Vision/Text): Google Gemini (gemini-3.8-flash) [Timeout: 6,000ms]
+    ├─► Primary (Vision/Text): Google Gemini (gemini-4-hydrogen) [Timeout: 6,000ms]
     │      │ (If 404 / rate-limit / timeout)
     │      ▼
-    ├─► Fallback 1: Groq API (llama-3.3-70b-versatile) [Timeout: 5,000ms]
+    ├─► Fallback 1: Groq API (openai/gpt-oss-120b) [Timeout: 5,000ms]
     │      │ (If failover / timeout)
     │      ▼
     └─► Fallback 2: OpenRouter API (openrouter/free) [Timeout: 8,000ms]
@@ -162,17 +161,17 @@ User Request
 ## 5. Personas System
 
 1. **`female_assistant` (Female Assistant - Pramiti)**:
-   - Default model: `gemini-3.8-flash` (`google/gemini-3.8-flash`).
+   - Default model: `gemini-4-hydrogen` (`google/gemini-4-hydrogen`).
    - Tone: Warm, charming, witty, playfully flirty young woman texting in casual Hinglish (WhatsApp/Insta DM style).
    - Rules: ALWAYS female grammar for self (`karungi`, `sunungi`), short punchy replies (1-3 sentences max), zero AI disclaimers.
 2. **`general_assistant`**:
-   - Default model: `groq/llama-3.3-70b`. Objective, clear everyday assistant with multilingual detection.
+   - Default model: `openai/gpt-oss-120b`. Objective, clear everyday assistant with multilingual detection.
 3. **`coding_specialist`**:
-   - Default model: `groq/llama-3.3-70b`. Software architect & principal engineer.
+   - Default model: `openai/gpt-oss-120b`. Software architect & principal engineer.
 4. **`executive_brief`**:
-   - Default model: `gemini-3.8-flash`. Concise, bulleted executive summaries with zero fluff.
+   - Default model: `gemini-4-hydrogen` (frontend) / `openai/gpt-oss-120b` (backend). Concise, bulleted executive summaries with zero fluff.
 5. **`nobody`**:
-   - Default model: `gemini-3.8-flash`.
+   - Default model: `gemini-4-hydrogen`.
    - Description: A 100% genuine, dynamic, dry, sarcastic, and highly authentic conversational replica.
    - Tone & Behavioral Model: Young Indian woman who is casual, sarcastic, slightly unimpressed, and practical. Enforces identity as Pramiti, recognizes developer Aman Mishra (synonyms: Aman Kumar Mishra, Aman Bhardwaz, Aman Bhardwaj, Aman), short fragmented line breaks (2-4 lines, multi-text habit), anti-flex humbling comebacks, intolerance for gyaan/over-explaining, and dynamic variations.
 
@@ -184,8 +183,8 @@ User Request
 > **CRITICAL DIRECTIVES FOR AGENTS & DEVELOPERS:**
 
 1. **Deprecated Model Prohibition**:
-   - NEVER use `gemini-2.0-flash`, `gemini-2.0-flash-001`, `gemini-1.5-pro`, `gemini-3.6-flash`, `mixtral-8x7b-32768`, or retired OpenRouter `:free` slugs (`meta-llama/llama-3.2-11b-vision-instruct:free`, `qwen/qwen2.5-vl-72b-instruct:free`, `meta-llama/llama-3.1-8b-instruct:free`).
-   - ALWAYS use current models: `gemini-3.8-flash` (or `gemini-4-hydrogen` / `gemini-4-neon` / `gemini-4-carbon`) for Gemini, `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` for Groq, and `openrouter/free`, `google/gemma-4-26b-a4b-it:free`, `google/gemma-4-31b-it:free`, or `nvidia/nemotron-3.5-super-vl:free` for OpenRouter free fallback across routers and UI selectors.
+   - NEVER use `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-2.0-flash`, `gemini-2.0-flash-001`, `gemini-1.5-pro`, `llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, or `mixtral-8x7b-32768`. Google and Groq have retired or superseded these model identifiers.
+   - ALWAYS use `gemini-4-hydrogen` / `gemini-4-carbon` for Gemini, and `openai/gpt-oss-120b` / `openai/gpt-oss-20b` / `qwen/qwen3.8-27b` for Groq across all UI model dropdown selectors and backend routers.
 
 2. **Role Alternation Enforcement**:
    - Never pass consecutive `user` or consecutive `assistant` messages to `ai.models.generateContentStream()`. Always run messages through `prepareMessages()`.
@@ -219,9 +218,15 @@ User Request
    - Sending the first user message immediately triggers `onAutoTitle()` to seed a quick title and upsert `{ id, user_id, title }` into Supabase `threads` table.
    - `fetchThreads()` merges active local threads with database records so the active chat thread is never wiped out to `"No previous chats"` while typing.
 
-10. **Dark-Only Studio UI & 3-Layer Motion System**:
-    - Built exclusively in dark obsidian (`#060607` / `#0C0C0E` / `#121216`)—white theme completely removed.
-    - Follows the `motion-design` skill (Primary + Secondary + Ambient layers, deceleration entrances `[0.22, 1, 0.36, 1]`, spring popovers/sheets) + Animate UI primitives (`layoutId` sliding tabs, gliding hover highlights) and Linear/Raycast-style `⌘K` Command Palette, `SpotlightFrame`, and `CornerCrosshairs`—with zero AI-cliché flashcards or neon gradients.
+10. **Awwwards-Inspired "Creative Studio & Atelier" UI/UX Architecture**:
+    - **Design System Blueprint**: Master specification documented in [`DESIGN_BLUEPRINT.md`](file:///d:/Pramiti/DESIGN_BLUEPRINT.md).
+    - **Living Canvas**: Lightweight GPU HTML5 Canvas & CSS orbital ring ambient background (`LivingCanvas.jsx`) with theme-reactive palettes and generation-state velocity morphing.
+    - **Noir & Solar Theme (70/20/10)**: Default luxury palette combining 70% deep black (`#060607`), 20% crisp architectural white (`#FAFAFA`), and 10% solar yellow (`#FACC15`), unified across CSS variables (`--accent-primary`, `--accent-soft`, `--accent-border`, `--accent-contrast`).
+    - **Motion System (`motion.js`)**: Premium motion identity (`cubic-bezier(0.22, 1, 0.36, 1)`) powering landing choreography, scroll reveals, popover/modal transitions, persona hero cross-fades, and tactile button press feedback with OS `prefers-reduced-motion` support.
+    - **Constellation Navigation Drawer (`ConstellationMenu.jsx`)**: Full-screen slide-over session archive with 7-day auto-purge indicators, thread search, and telemetry specs, replacing traditional sidebars.
+    - **Spotlight Morphing Input (`SpotlightInput.jsx`)**: Center-stage editorial prompt greeting transitioning into a floating bottom glass bar once dialogue starts.
+    - **Editorial Feed (`EditorialFeed.jsx`)**: Replaces chat bubbles with high-fashion magazine typesetting, macOS terminal code windows, and 1-click sandbox preview.
+    - **Landing Page (`LandingPage.jsx`)**: Precision SVG astrolabe preloader, editorial hero stage, Likova-style numbered architectural chapters, and Moto Card interactive persona atelier.
 
 11. **Updating This Mind Map**:
     - Whenever any route, persona, AI provider, auth handler, or database schema is modified, **THIS FILE (`PRAMITI_MINDMAP.md`) MUST BE UPDATED IMMEDIATELY**.

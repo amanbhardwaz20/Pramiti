@@ -5,7 +5,7 @@ import { personas } from '../config/personas';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL || 'https://pramiti-backend.onrender.com';
 
-export function useChatStream({ activeThreadId, user, activePersona = 'female_assistant', activeModel = 'google/gemini-3.8-flash', onAutoTitle }) {
+export function useChatStream({ activeThreadId, user, activePersona = 'female_assistant', activeModel = 'google/gemini-4-hydrogen', onAutoTitle, isInspectionMode = false }) {
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState(null);
@@ -103,7 +103,7 @@ export function useChatStream({ activeThreadId, user, activePersona = 'female_as
     return () => {
       isMounted = false;
     };
-  }, [activeThreadId, user?.id]);
+  }, [activeThreadId, user?.id, isInspectionMode]);
 
   // Cache messages locally on every message change
   useEffect(() => {
