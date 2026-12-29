@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { MotionConfig, AnimatePresence, motion } from 'motion/react';
 import { supabase } from './config/supabaseClient';
 import { signInWithGoogle, signOut } from './services/authService';
+import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ChatProvider } from './context/ChatContext';
+import LandingPage from './components/LandingPage';
+import WorkspaceShell from './components/WorkspaceShell';
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -21,6 +26,15 @@ export default function App() {
           setIsAuthenticated(false);
         } else {
           const role = serverUser.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
+          const lastUser = localStorage.getItem('pramiti_last_active_user_id');
+          if (lastUser && lastUser !== serverUser.id) {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith('pramiti_msgs_') || k.startsWith('pramiti_active_thread')) {
+                localStorage.removeItem(k);
+              }
+            });
+          }
+          localStorage.setItem('pramiti_last_active_user_id', serverUser.id);
           setUser({ ...serverUser, role });
           setIsAuthenticated(true);
         }
@@ -36,6 +50,7 @@ export default function App() {
         const role = session.user.email === 'amankumarmishra341@gmail.com' ? 'super_admin' : 'user';
         setUser({ ...session.user, role });
         setIsAuthenticated(true);
+        setAuthError(null);
       } else {
         setUser(null);
         setIsAuthenticated(false);
@@ -49,37 +64,65 @@ export default function App() {
     };
   }, []);
 
+  const handleGoogleSignIn = async () => {
+    setAuthError(null);
+    const result = await signInWithGoogle();
+    if (result?.error) setAuthError(result.error);
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    setUser(null);
+    setIsAuthenticated(false);
+  };
+
   if (loading) {
-    return null;
+    return (
+      <div className="fixed inset-0 bg-[var(--bg)] flex items-center justify-center">
+        <span className="text-sm font-medium text-[var(--fg-muted)] font-mono-ui">
+          Pramiti
+        </span>
+      </div>
+    );
   }
 
   return (
-    <AuthProvider>
-      <ChatProvider>
-        <main className="min-h-screen w-full flex items-center justify-center p-6">
-          <div className="text-center space-y-4">
-            <h1 className="text-2xl font-semibold">Pramiti AI — Clean UI Slate</h1>
-            {!isAuthenticated ? (
-              <button
-                onClick={() => signInWithGoogle()}
-                className="px-4 py-2 rounded border border-current cursor-pointer"
-              >
-                Sign In with Google
-              </button>
-            ) : (
-              <div className="space-y-3">
-                <p className="text-sm opacity-75">Signed in as {user?.email}</p>
-                <button
-                  onClick={() => signOut()}
-                  className="px-4 py-2 rounded border border-current cursor-pointer"
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AuthProvider>
+          <ChatProvider>
+            <AnimatePresence mode="wait" initial={false}>
+              {!isAuthenticated || !user ? (
+                <motion.div
+                  key="landing"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="w-full h-full overflow-y-auto overflow-x-hidden"
                 >
-                  Sign Out
-                </button>
-              </div>
-            )}
-          </div>
-        </main>
-      </ChatProvider>
-    </AuthProvider>
+                  <LandingPage
+                    onGoogleSignIn={handleGoogleSignIn}
+                    authError={authError}
+                    isAuthenticated={isAuthenticated}
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="workspace"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="w-full h-full"
+                >
+                  <WorkspaceShell user={user} onLogout={handleLogout} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </ChatProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

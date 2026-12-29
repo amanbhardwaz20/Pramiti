@@ -1,1 +1,130 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
+
+:root,
+[data-theme="carbon"] {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --bg: #0B0B0C;
+  --bg-subtle: #111113;
+  --bg-elevated: #17171A;
+  --bg-hover: rgba(255, 255, 255, 0.055);
+  --bg-active: rgba(255, 255, 255, 0.09);
+
+  --fg: #F4F4F5;
+  --fg-secondary: #A1A1AA;
+  --fg-muted: #6C6C75;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --btn-primary-bg: #F4F4F5;
+  --btn-primary-fg: #0B0B0C;
+  --btn-primary-hover: #E4E4E7;
+
+  --code-bg: #0F0F12;
+  --code-bar: #16161A;
+  --code-fg: #E4E4E7;
+
+  --danger: #E5484D;
+  --danger-bg: rgba(229, 72, 77, 0.12);
+
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-strong);
+  --shadow-sheet: 0 0 60px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+[data-theme="paper"] {
+  --bg: #F7F6F3;
+  --bg-subtle: #FFFFFF;
+  --bg-elevated: #EFECE6;
+  --bg-hover: rgba(24, 24, 27, 0.045);
+  --bg-active: rgba(24, 24, 27, 0.08);
+
+  --fg: #18181B;
+  --fg-secondary: #52525B;
+  --fg-muted: #84817A;
+
+  --border: rgba(24, 24, 27, 0.10);
+  --border-strong: rgba(24, 24, 27, 0.18);
+
+  --btn-primary-bg: #18181B;
+  --btn-primary-fg: #FFFFFF;
+  --btn-primary-hover: #27272A;
+
+  --code-bg: #161618;
+  --code-bar: #1E1E22;
+  --code-fg: #ECECEF;
+
+  --danger: #C81E1E;
+  --danger-bg: rgba(200, 30, 30, 0.08);
+
+  --shadow-popover: 0 12px 32px rgba(24, 24, 27, 0.10), 0 0 0 1px var(--border);
+  --shadow-sheet: 0 0 50px rgba(24, 24, 27, 0.14);
+  color-scheme: light;
+}
+
+html, body, #root {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif);
+}
+
+.font-mono-ui {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle paper grain / hairline background texture — no glowing orbs */
+.bg-hairline-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 35%, transparent 100%);
+}
+
+/* Minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-muted);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}

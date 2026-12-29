@@ -1,18 +1,38 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { THEMES, DEFAULT_THEME } from '../config/themes';
 
-export const THEMES = {};
+export { THEMES };
 
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const [activeTheme, setActiveTheme] = useState('default');
+  const [activeTheme, setActiveTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('pramiti_active_theme');
+      return saved && THEMES[saved] ? saved : DEFAULT_THEME;
+    } catch {
+      return DEFAULT_THEME;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', activeTheme);
+    try {
+      localStorage.setItem('pramiti_active_theme', activeTheme);
+    } catch {}
+  }, [activeTheme]);
+
+  const toggleTheme = () => {
+    setActiveTheme((prev) => (prev === 'carbon' ? 'paper' : 'carbon'));
+  };
 
   return (
     <ThemeContext.Provider
       value={{
         activeTheme,
-        activeThemeObj: {},
-        changeTheme: setActiveTheme,
+        activeThemeObj: THEMES[activeTheme] || THEMES[DEFAULT_THEME],
+        changeTheme: (id) => THEMES[id] && setActiveTheme(id),
+        toggleTheme,
         themes: THEMES,
       }}
     >
