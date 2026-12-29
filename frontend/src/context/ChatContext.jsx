@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { personas } from '../config/personas';
 
 const ChatContext = createContext(null);
@@ -13,10 +13,15 @@ export function ChatProvider({ children }) {
 
   const [activeModel, setActiveModelState] = useState(() => {
     const cachedModel = localStorage.getItem('pramiti_active_model');
-    if (cachedModel) return cachedModel;
+    if (cachedModel) {
+      if (cachedModel.includes('gemini-3.6-flash') || cachedModel.includes('gemini-2.0')) {
+        return 'google/gemini-3.8-flash';
+      }
+      return cachedModel;
+    }
     const initialPersona = localStorage.getItem('pramiti_active_persona') || 'female_assistant';
     const personaConfig = personas[initialPersona] || personas['female_assistant'] || personas['general_assistant'];
-    return personaConfig?.defaultModelFrontend || personaConfig?.defaultModel || 'google/gemini-3.6-flash';
+    return personaConfig?.defaultModelFrontend || personaConfig?.defaultModel || 'google/gemini-3.8-flash';
   });
 
   const [personaOpen, setPersonaOpen] = useState(false);

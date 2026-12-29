@@ -13,7 +13,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey || 'placeholder');
 let routerLogHistory = [
   { timestamp: new Date(Date.now() - 3600000).toISOString(), provider: 'Groq (llama-3.3-70b-versatile)', status: 'Success', latencyMs: 142 },
   { timestamp: new Date(Date.now() - 1800000).toISOString(), provider: 'Groq (llama-3.3-70b-versatile)', status: 'Success', latencyMs: 118 },
-  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-3.6-flash)', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
+  { timestamp: new Date(Date.now() - 900000).toISOString(), provider: 'Google Gemini (gemini-3.8-flash)', status: 'Failover Triggered [Rate Limit 429]', latencyMs: 310 }
 ];
 
 export async function getAdminTelemetry(req, res) {
@@ -393,7 +393,7 @@ export async function getAdminThreadMessages(req, res) {
 
   try {
     // First verify thread exists
-    const { data: thread, error: threadErr } = await supabase
+    const { data: thread } = await supabase
       .from('threads')
       .select('id, user_id, title')
       .eq('id', threadId)

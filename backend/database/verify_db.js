@@ -33,7 +33,7 @@ async function verifyDatabase() {
 
   for (const tableName of tables) {
     try {
-      const { data, error, count } = await supabase
+      const { error, count } = await supabase
         .from(tableName)
         .select('*', { count: 'exact', head: true });
 

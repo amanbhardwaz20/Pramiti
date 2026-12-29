@@ -27,9 +27,12 @@ frontend/.env.*
 # Production & Build Outputs
 dist/
 dist-ssr/
+dev-dist/
 build/
 out/
 .cache/
+.parcel-cache/
+.turbo/
 .vite/
 *.tsbuildinfo
 frontend/dist/
@@ -37,8 +40,16 @@ frontend/build/
 backend/dist/
 backend/build/
 
+# Deployment & Platform Caches
+.vercel/
+.netlify/
+.render/
+
 # Logs & Diagnostics
 *.log
+*.pid
+*.seed
+*.pid.lock
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -47,8 +58,18 @@ lerna-debug.log*
 
 # Test Coverage & Reports
 coverage/
+.coverage
+.coverage.*
 .nyc_output/
+.pytest_cache/
 *.lcov
+
+# Python Cache (local scripts / tooling)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
 
 # Editor & IDE Directories
 .vscode/
@@ -82,4 +103,16 @@ desktop.ini
 scratch/
 temp/
 tmp/
+*.orig
+*.rej
+*.tgz
+*.zip
+
+# AI Agents, Local Skills & Tooling
 .gemini/
+.claude/
+.cursor/
+.codex/
+.antigravity/
+.agents/*
+!.agents/AGENTS.md

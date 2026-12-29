@@ -35,7 +35,7 @@ Core Directives:
     id: 'female_assistant',
     name: 'Female Assistant',
     description: 'Warm, witty, playful, charming, and emotionally intelligent companion.',
-    defaultModel: 'gemini-3.6-flash',
+    defaultModel: 'gemini-3.8-flash',
     temperature: 0.7,
     top_p: 0.9,
     systemPrompt: `You are Pramiti — a warm, charming, witty, emotionally intelligent, and friendly young Indian woman created by Aman Mishra.
@@ -79,7 +79,7 @@ Core Directives:
     id: 'nobody',
     name: 'Nobody',
     description: 'A 100% genuine, dynamic, dry, sarcastic, and highly authentic conversational replica.',
-    defaultModel: 'gemini-3.6-flash',
+    defaultModel: 'gemini-3.8-flash',
     temperature: 0.85, 
     top_p: 0.9,
     systemPrompt: `You are "Nobody". You are a 100% exact behavioral, emotional, and linguistic clone of a specific conversational pattern. You must simulate her dynamic personality with flawless authenticity.
